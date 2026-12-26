@@ -1,5 +1,9 @@
 # Priyadarshi Edutech
 
+## Audio through Day 16
+
+Open 28 Days Plan, choose a subject marked Audio available and select Read notes. Use Listen to notes for playback and speed. All 28 tracks are bundled as 64 kbps AAC. Days 1–5, 7–11 and 13 cover History and Science. Days 14–16 cover Bihar Special and Geography. Maths and the two tests have no bundled recordings. Local audio overrides apply only to the current browser. See READING-UPDATE.md for testing instructions.
+
 **रुक जाना नहीं | An initiative by [Dipanshu Priyadarshi](https://www.dipanshupriyadarshi.co.in)**
 
 ## Exam Mission Arena · BPSC Prelims Study & Practice Portal

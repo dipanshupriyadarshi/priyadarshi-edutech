@@ -1,0 +1,1 @@
+Extract Priyadarshi_Edutech_Complete.zip first. Extract this update into the same folder as index.html. Replace reading.js and README.md and merge the audio folder. Keep the 13 previous recordings. The audio folder should now contain 28 M4A files. Open index.html and try Day 16 in the 28 Days Plan. No GitHub upload is needed for testing.
