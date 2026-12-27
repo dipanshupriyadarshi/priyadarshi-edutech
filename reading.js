@@ -1,5 +1,22 @@
+// Register Day 17 with the existing lazy reader.
+DAILY28[17] = [
+  {subject:'Geography',title:'India: crops, minerals, industry, people',pages:{length:12},filename:'Endgame 72, Day 17, Geography.pdf'},
+  {subject:'Bihar Special',title:'Modern Bihar: people, press, organisations',pages:{length:5},filename:'Endgame 72, Day 17, History.pdf'},
+  {subject:'Maths',title:'Logic',pages:{length:6},filename:'Endgame 72, Day 17, Maths.pdf'}
+];
+dayFiles[17]='data/day17.js';
 (()=>{
-const bundled={"1-0": "audio/day01-history.m4a", "1-2": "audio/day01-science.m4a", "2-0": "audio/day02-history.m4a", "2-1": "audio/day02-science.m4a", "3-0": "audio/day03-history.m4a", "3-1": "audio/day03-science.m4a", "4-0": "audio/day04-history.m4a", "4-1": "audio/day04-science.m4a", "5-0": "audio/day05-history.m4a", "5-1": "audio/day05-science.m4a", "7-0": "audio/day07-history.m4a", "7-1": "audio/day07-science.m4a", "8-0": "audio/day08-history.m4a", "8-1": "audio/day08-science.m4a", "9-0": "audio/day09-history.m4a", "9-1": "audio/day09-science.m4a", "10-0": "audio/day10-history.m4a", "10-1": "audio/day10-science.m4a", "11-0": "audio/day11-history.m4a", "11-1": "audio/day11-science.m4a", "13-0": "audio/day13-history.m4a", "13-1": "audio/day13-science.m4a", "14-0": "audio/day14-bihar-special.m4a", "14-1": "audio/day14-geography.m4a", "15-0": "audio/day15-bihar-special.m4a", "15-1": "audio/day15-geography.m4a", "16-0": "audio/day16-bihar-special.m4a", "16-1": "audio/day16-geography.m4a"};
+  const home=renderHome;
+  function refreshCount(){
+    const p=document.querySelector('#app button[onclick="dailyHome()"]')?.previousElementSibling;
+    if(p?.matches('p') && p.textContent.includes('days available'))
+      p.textContent=p.textContent.replace(/\d+ days available/,dailyStats().ready+' days available');
+  }
+  renderHome=function(...args){const result=home.apply(this,args);refreshCount();return result};
+  refreshCount();
+})();
+(()=>{
+const bundled={"17-0":"audio/day17-geography.m4a","17-1":"audio/day17-bihar-history.m4a","1-0": "audio/day01-history.m4a", "1-2": "audio/day01-science.m4a", "2-0": "audio/day02-history.m4a", "2-1": "audio/day02-science.m4a", "3-0": "audio/day03-history.m4a", "3-1": "audio/day03-science.m4a", "4-0": "audio/day04-history.m4a", "4-1": "audio/day04-science.m4a", "5-0": "audio/day05-history.m4a", "5-1": "audio/day05-science.m4a", "7-0": "audio/day07-history.m4a", "7-1": "audio/day07-science.m4a", "8-0": "audio/day08-history.m4a", "8-1": "audio/day08-science.m4a", "9-0": "audio/day09-history.m4a", "9-1": "audio/day09-science.m4a", "10-0": "audio/day10-history.m4a", "10-1": "audio/day10-science.m4a", "11-0": "audio/day11-history.m4a", "11-1": "audio/day11-science.m4a", "13-0": "audio/day13-history.m4a", "13-1": "audio/day13-science.m4a", "14-0": "audio/day14-bihar-special.m4a", "14-1": "audio/day14-geography.m4a", "15-0": "audio/day15-bihar-special.m4a", "15-1": "audio/day15-geography.m4a", "16-0": "audio/day16-bihar-special.m4a", "16-1": "audio/day16-geography.m4a"};
 const $=s=>document.querySelector(s), get=(k,d)=>{try{return JSON.parse(localStorage.getItem('pe2:'+k))??d}catch{return d}},save=(k,x)=>{try{localStorage.setItem('pe2:'+k,JSON.stringify(x));return true}catch{return false}};
 const css=document.createElement('style');css.textContent=`
 #peTint,.peDialog:after{content:"";position:fixed;inset:0;pointer-events:none;background:rgba(255,155,24,var(--warm,0));mix-blend-mode:multiply;z-index:2147483647}
