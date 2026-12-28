@@ -1,5 +1,5 @@
 /* Serve the installed shell immediately. Refresh in the background. */
-const SHELL='pe-v2-shell-20261228-6',OFFLINE='pe-v2-offline-v1';
+const SHELL='pe-v2-shell-20261228-7',OFFLINE='pe-v2-offline-v1';
 const files=['./','reading.js','daily-questions.js','day17-practice.js','endgame-tests.js','endgame.js','v2.js','v21.js','portal-switch.js','economy-entry.js','offline.js','manifest.webmanifest','icon-192.png','icon-512.png','edutech-assets/item129.jpeg','edutech-assets/item1.ttf','edutech-assets/item2.ttf','edutech-assets/item3.ttf','edutech-assets/item4.ttf','edutech-assets/item5.ttf','edutech-assets/item6.ttf'];
 const economyFiles=['economy/','economy/Priyadarshi_Edutech_Economy.pdf','economy/Curve_1.pdf','economy/Curve_2.pdf','economy/Curve_3.pdf','economy/Curve_4.pdf','economy/Curve_5.pdf','economy/Economy_All_Curves.pdf'];
 
@@ -32,7 +32,16 @@ async function answerRange(r,full){
  return new Response(b.slice(first,last+1),{status:206,headers:{'Content-Type':full.headers.get('Content-Type')||b.type||'audio/mp4','Content-Range':'bytes '+first+'-'+last+'/'+size,'Content-Length':String(last-first+1),'Accept-Ranges':'bytes'}})
 }
 
+// Background freshness survives worker restarts. Shell version changes still install fresh files.
 const checked=new Map();
+const refreshed=key=>href('__pe_fresh__/'+encodeURIComponent(key));
+async function checkAge(c,key,hit){
+ const interval=pdfs.includes(key)||key===href('./')||key===href('economy/')?86400000:3600000;
+ if(Date.now()-(Date.parse(hit.headers.get('date'))||0)<interval)return;
+ const stamp=await c.match(refreshed(key));
+ if(stamp&&Date.now()-Number(await stamp.text())<interval)return;
+ await refresh(c,key);
+}
 async function refresh(c,key){
  if(Date.now()-(checked.get(key)||0)<300000)return;
  checked.set(key,Date.now());
@@ -40,6 +49,7 @@ async function refresh(c,key){
   const response=await fetch(key,{cache:'no-cache'});
   if(response.status!==200)throw Error('Unavailable');
   await c.put(key,response);
+  await c.put(refreshed(key),new Response(String(Date.now())));
  }catch{checked.delete(key)}
 }
 async function handle(r,url,key,background){
@@ -48,7 +58,7 @@ async function handle(r,url,key,background){
  const hit=await c.match(dest);
  const pdf=pdfs.includes(key);
  if(hit){
-  if(key&&!pdf&&Date.now()-(Date.parse(hit.headers.get('date'))||0)>300000)background.push(refresh(c,key));
+  if(key&&!pdf)background.push(checkAge(c,key,hit));
   return answerRange(r,hit);
  }
  const res=await fetch(r).catch(()=>new Response('Resource unavailable offline',{status:503}));
@@ -67,7 +77,7 @@ self.addEventListener('fetch',e=>{
  e.waitUntil(response.then(async res=>{
   if(key===href('economy/')&&res.ok){
    const c=await shell();
-   for(const f of pdfs){const hit=await c.match(f);if(!hit||Date.now()-(Date.parse(hit.headers.get('date'))||0)>86400000)await refresh(c,f)}
+   for(const f of pdfs){const hit=await c.match(f);if(!hit)await refresh(c,f);else await checkAge(c,f,hit)}
   }
   await Promise.allSettled(jobs);
  }));
