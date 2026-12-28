@@ -8,6 +8,24 @@ A responsive, installable BPSC preparation portal that brings together previous-
 
 **Latest release: V4.0 — Study workspace and revision tools** (29 December 2026). Hosted on GitHub Pages at the existing custom HTTPS domain. Core features run entirely in the browser; no account or backend is required.
 
+## Flashcards
+
+Open **Flashcards** on the dashboard or in the reader. Pick a collection, subject and chapter or topic. Search across both sides, shuffle, star a card, or filter for new, due and reviewed cards. Reveal before rating. Space reveals a card and the arrow keys navigate when the card area has focus.
+
+**Again** schedules tomorrow. **Known** advances through 1, 3, 7, 15 and 30 days. Ratings stay in this browser, independent of test scores and chapter completion. Switching devices does not transfer them.
+
+
+| Collection | Cards |
+| --- | ---: |
+| Study notes across 277 chapters | 13,780 |
+| PYQ notes across 44 sets | 13,616 |
+| All PYQs | 15,689 |
+| Daily practice | 1,575 |
+| Economy revision points | 360 |
+| Economy practice | 500 |
+
+Economy has a separate Flashcards button in its reader. Open a daily reader to see its page prompts in addition to the daily practice deck. Question cards use the existing source key and explanation. The 428 unscored or flagged records are reference-only. Packaged Hindi appears where available. Note prompts are generated from source lines and tables and have not been individually fact-checked. The offline shell includes the flashcard module after a successful online update.
+
 ## V4.0 study tools
 
 Open a chapter in **Study notes → Study workspace** to write alongside the original material. This uses the same on-device chapter memo as **My chapter notes**. The editor stacks above the text on small screens.

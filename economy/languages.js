@@ -6065,3 +6065,25 @@
   "Market economy": "बाज़ार अर्थव्यवस्था"
  }
 });
+
+
+(()=>{
+ const visible=node=>[...node.querySelectorAll('.econ-hi,.econ-en')].filter(n=>getComputedStyle(n).display!=='none').map(n=>n.textContent.trim()).join('\n')||node.textContent.trim();
+ const title=i=>visible(document.getElementById('ch'+i)).replaceAll('\n',' · ');
+ async function cards(ch){
+  const fc=await import('../flashcards.js?v=1');
+  const collections={'Study notes':()=>[...document.querySelectorAll('input[data-point]')].map(input=>{
+   const tr=input.closest('tr'),id=input.dataset.point,n=+tr.closest('.chapter').querySelector('h2[id]').id.slice(2);
+   const prev=tr.closest('.tablewrap')?.previousElementSibling;
+   const hint=prev?.matches('p:not(.remember)')?visible(prev):'';
+   return {group:'Economy',part:title(n),id,label:'Point '+id+(hint&&hint.length<135?' · '+hint:''),go:()=>tr.scrollIntoView({block:'center'}),get:()=>({front:visible(tr.cells[1]),answer:visible(tr.cells[2])})}
+  }),'Economy practice':()=>QBANK.map((raw,j)=>{
+   const q=window.economyView?.(raw)||raw;
+   return {group:'Economy',part:title(q.ch),id:j,label:'Practice · '+(j+1),get:()=>fc.indexed(q.q,q.o,q.a,q.e)}
+  })};
+  fc.open({name:'Economy',collections,initial:'Study notes',chapter:ch?title(ch):null})
+ }
+ function link(host,n){const b=document.createElement('button');b.type='button';b.textContent='Flashcards';b.onclick=()=>cards(n);host.append(b)}
+ link(document.querySelector('.hero .ec3'));
+ document.querySelectorAll('.chapter h2[id]').forEach(h=>{if(h.id!=='ch0')link(h.nextElementSibling,+h.id.slice(2))});
+})();

@@ -179,7 +179,7 @@ if(play){pauseOthers(player);player.play().catch(()=>{miniStatus.textContent='Pr
 function nextAudio(play){let j=audioFiles.findIndex(t=>t.id===track?.id);if(j+1>=audioFiles.length){miniStatus.textContent='End of available playlist.';return}loadTrack(audioFiles[j+1].id,play)}
 function openMini(){if(!audioFiles.length)return;loadTrack(track?.id||audioPrefs.id||audioFiles[0].id,false)}
 dailyRead=function(n,j){let re=originalDailyRead.apply(this,arguments),box=$('.peAudio'),id=n+'-'+j,t=audioFiles.find(x=>x.id===id);
-if(t&&box&&!box.querySelector('.p21-open-mini'))btn(box,'Continue in floating player',()=>{let a=box.querySelector('audio'),same=a?.getAttribute('src')===t.path;loadTrack(id,true,same&&Number.isFinite(a.currentTime)?a.currentTime:null)},'p21-open-mini');return re};
+if($('.daily-readerbar'))btn($('.daily-readerbar'),'Flashcards',()=>dailyCards(n,j),'primary');if(t&&box&&!box.querySelector('.p21-open-mini'))btn(box,'Continue in floating player',()=>{let a=box.querySelector('audio'),same=a?.getAttribute('src')===t.path;loadTrack(id,true,same&&Number.isFinite(a.currentTime)?a.currentTime:null)},'p21-open-mini');return re};
 
 /* In-reader controls use original chapters/PYQs; self-check does not replace an existing scored session. */
 let speechToken=0;
@@ -295,7 +295,7 @@ function hindiHub(){
  btn(b,'Economy · अर्थव्यवस्था (अलग भाषा विकल्प)',()=>location.assign('economy/'));
 }
 
-notePage=function(...a){stopSpeech();lastSelection='';let re=originalNotePage.apply(this,a),h=$('#noteContent'),s=noteSubject,n=NOTES[noteIndex];if(!h||!n||!notes[s])return re;let k=chapterKey(s,n);chapters[k]??={};chapters[k].visit=day();write('chapters',chapters);let tools=el('div','p21-row p21-chaptertools');h.before(tools);study3(tools,k,s);localTitles(s,n);reading31(h,tools);
+notePage=function(...a){stopSpeech();lastSelection='';let re=originalNotePage.apply(this,a),h=$('#noteContent'),s=noteSubject,n=NOTES[noteIndex];if(!h||!n||!notes[s])return re;let k=chapterKey(s,n);chapters[k]??={};chapters[k].visit=day();write('chapters',chapters);let tools=el('div','p21-row p21-chaptertools');h.before(tools);btn(tools,'Flashcards',()=>bCards(pyqNotes[s]?'PYQ notes':'Study notes',s,n.n+'. '+n.title),'primary');study3(tools,k,s);localTitles(s,n);reading31(h,tools);
 check(tools,'Mark chapter complete',chapters[k]?.done,v=>setChapter(s,n,v));let part=btn(tools,'Split-screen self-check',()=>splitReader(h,s,n,part));part.disabled=!chapterQuestions(s,n).length;
 if('speechSynthesis'in window){let language=select(tools,'Read aloud voice',[['en-IN','English'],['hi-IN','Hindi']],'en-IN',()=>{});btn(tools,'Read selection / chapter aloud',()=>speak(lastSelection||h.innerText,language.value));btn(tools,'Stop reading',stopSpeech)}
 btn(tools,'Dictionary lookup',()=>{let word=lastSelection.trim();if(!word||word.length>80||word.split(/\s+/).length>5){alert('Select a word or short term in the chapter first.');return}let a=el('a');a.href='https://en.wiktionary.org/wiki/Special:Search?search='+encodeURIComponent(word);a.target='_blank';a.rel='noopener noreferrer';a.click()});return re};
@@ -582,6 +582,80 @@ function trends3(){
   }
  }draw()
 }
+async function bCards(initial='Study notes',subject,chapter,extra){
+ const fc=await import('./flashcards.js?v=1');
+ function noteDeck(pool){
+  const out=[];
+  for(const [s,arr] of Object.entries(pool))arr.forEach((n,j)=>{
+   const part=n.n+'. '+n.title,group=s,id=s+'|'+n.n+'|',go=()=>{openNotes(s);notePage(j)};
+   const hi=noteLang==='en'?null:chapterHindi(s,n)?.[3]||(s==='Ancient History'&&n.n===1?HINDI:null);
+   const correction=hindi?.review?.[s]?.[n.n];
+   let heading='',before=out.length;
+   n.lines.forEach((l,k)=>{
+    const text=fc.clean(l.text),translated=hi?.[k];
+    if(l.rows?.length){
+     const instruments=l.kind==='instrumentTable';
+     l.rows.forEach((r,z)=>{
+      const cells=r.map(fc.clean).filter(Boolean);
+      if(!cells.length)return;
+      if(!instruments&&!z&&l.rows.length>1&&['auditTable','docTable','chemTable','derivedTable'].includes(l.kind)){heading=cells.join(' · ');return}
+      const title=heading;
+      out.push({group,part,id:id+k+'.'+z,label:title||'Table · row '+(z+1),go,get:()=>{
+       const a=instruments&&hi?.[z+1];
+       const offset=cells.length>2&&/^\d+[.)]?$/.test(cells[0])?1:0;
+       if(cells.length===1)return fc.recall(cells[0]);
+       const pair=[cells[offset],cells.slice(offset+1).join(' · ')];
+       return {front:a&&noteLang==='hi'?a[0]:pair[0],answer:a&&noteLang==='hi'?a[1]:pair[1],detail:a&&noteLang==='bilingual'?a.join(' — '):''}
+      }})
+     });return
+    }
+    if(!text||/^(?:Structured and fact.checked notes|note on method|source note|editorial note|based on (?:the )?uploaded|prepared by|fact.checked notes)/i.test(text))return;
+    if(/^\d+\.\s/.test(text)&&l.indent===0&&text.length<74&&!/[.:;!?]$/.test(text)&&n.lines[k+1]?.indent>0){heading=text;return}
+    if(l.kind==='heading'&&text.length<100){heading=text;return}
+    const title=heading;
+    out.push({group,part,id:id+k,label:title||'Recall · '+(k+1),go,get:()=>{
+     const lang=typeof translated==='string'?translated:'';
+     const card=fc.recall(noteLang==='hi'&&lang?lang:text);
+     if(lang&&noteLang==='bilingual')card.detail=[card.detail,lang].filter(Boolean).join('\n');
+     if(correction)card.detail=[card.detail,'Source check · '+correction[noteLang==='hi'?1:0]].filter(Boolean).join('\n');
+     return card
+    }})
+   });
+   if(out.length===before&&heading)out.push({group,part,id:id+'title',go,get:()=>fc.recall(heading)})
+  });
+  return out
+ }
+ function pyqs(){
+  const held=heldIds();
+  return BANK.map(q=>({group:q.subject,part:q.topic||'General',label:q.exam+' · '+q.id,id:q.id,get:()=>{
+   const hi=pyqHindi(q),lang=read('pyqLang','bilingual');
+   const pair=(en,h)=>!h||lang==='en'?en:lang==='hi'?h:en+'\n'+h;
+   const opts=Object.fromEntries(Object.entries(q.options||{}).map(([k,v],j)=>[k,pair(v,hi?.[j+1])]));
+   const card=fc.mcq(pair(q.question,hi?.[0]),opts,q.answer,pair(q.explanation,hi?.[5]));
+   if(!valid(q)||held.has(key(q))){
+    card.reference=true;card.warning='Reference only · disputed, unscored or flagged source';
+    card.answer='Source key (unverified) · '+(q.answer||'Unavailable')
+   }
+   return card
+  }}))
+ }
+ const collections={'Study notes':()=>noteDeck(generalNotes),'PYQ notes':()=>noteDeck(pyqNotes),'All PYQs':pyqs,
+ 'Daily practice':()=>Object.entries(window.dailyQuestions||{}).flatMap(([k,items])=>{
+  const [day,idx]=k.split('-').map(Number);
+  return items.map(([q,o,a,p,e],j)=>({id:k+'-'+j,group:'Day '+day,part:'Set '+(idx+1),label:'Q'+(j+1)+' · p. '+p,get:()=>fc.indexed(q,o,a,e)}))
+ })};
+ if(extra)collections['Daily notes']=extra;
+ fc.open({name:'BPSC',collections,initial,subject,chapter})
+}
+function dailyCards(n,j){
+ const data=DAILY28[n][j],k=n+'-'+j;
+ const questions=window.dailyQuestions?.[k];
+ const extra=()=>data.pages.map((src,p)=>({id:k+'-'+p,group:data.subject,part:data.title,label:'Day '+n+' · Page '+(p+1),
+  get:()=>({front:'Which key points do you remember from this page?',answer:'Check against the source page',image:host=>{const img=document.createElement('img');img.alt='Source page '+(p+1);img.src=src;host.append(img)}}),
+  go:()=>document.getElementById('daily-page-'+p)?.scrollIntoView()}));
+ bCards(questions?'Daily practice':'Daily notes',questions?'Day '+n:data.subject,questions?'Set '+(j+1):data.title,extra)
+}
+
 let loading4;
 async function study4(){
  if(!loading4)loading4=import('./study4.js?v=4').catch(e=>{loading4=null;alert('Study tools could not load. Reconnect and try again.');throw e});
@@ -665,7 +739,7 @@ function homeCoverage4(){
  return {answered,r,n:eligible.length}
 }
 function dashboard(){if($('.p21-overview')){arrangeHome();return}if(!$('.v2-dashboard'))return;let box=el('section','p21-panel p21-overview');let h=row(box,'p21-head');add(h,'h2','Preparation centre');add(h,'span','V4.0','p21-pill');add(box,'p','Your actual study progress, personalized priorities and exam practice. This device only.','p21-muted');let ch=chapterStats(generalNotes),c=homeCoverage4(),g=row(box,'p21-grid'),due=dueQuestions();stat(g,ch.done+'/'+ch.total,'Study chapters completed');stat(g,c.answered.toLocaleString()+'/'+c.n.toLocaleString(),'Eligible PYQs answered');stat(g,percent(c.r,c.answered),'Latest recorded accuracy');stat(g,String(due.length),'Revision due');
-next31(box);let nav=row(box);
+next31(box);let nav=row(box);btn(nav,'Flashcards',()=>bCards(),'primary');
  const insight=[...root.querySelectorAll('.v2-dashboard button')].find(x=>x.textContent==='Study insights');if(insight)insight.dataset.insights='1';
  btn(nav,'My Exam Readiness',ready3,'primary');btn(nav,'Exam challenges',challenges3);for(const name of ['Revision book','Mistake notebook','PYQ trends'])btn(nav,name,()=>show4(name));if(hindi)btn(nav,'हिंदी अध्ययन',hindiHub);
  const last=read('lastChapter',null);if(last&&notes[last.s]?.[last.j])btn(nav,'Continue reading · '+last.s,()=>{openNotes(last.s);notePage(last.j)});
