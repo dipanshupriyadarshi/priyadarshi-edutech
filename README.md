@@ -1,30 +1,51 @@
-# Priyadarshi Edutech
-
-## Audio through Day 16
-
-Open 28 Days Plan, choose a subject marked Audio available and select Read notes. Use Listen to notes for playback and speed. All 28 tracks are bundled as 64 kbps AAC. Days 1–5, 7–11 and 13 cover History and Science. Days 14–16 cover Bihar Special and Geography. Maths and the two tests have no bundled recordings. Local audio overrides apply only to the current browser. See READING-UPDATE.md for testing instructions.
+# Priyadarshi Edutech V2.1
 
 **रुक जाना नहीं | An initiative by [Dipanshu Priyadarshi](https://www.dipanshupriyadarshi.co.in)**
 
-## Exam Mission Arena · BPSC Prelims Study & Practice Portal
+A responsive, installable BPSC preparation portal that brings together previous-year questions, chapter-wise notes, the 28-day study programme, daily MCQs, audio lectures, original Endgame 72 tests, revision and performance intelligence.
 
-Priyadarshi Edutech is a browser-based learning and revision platform designed for aspirants preparing for the BPSC Civil Services Preliminary Examination and other examinations conducted by the Bihar Public Service Commission. It brings previous-year questions (PYQs), structured notes, timed tests, revision tracking, performance analysis and PDF tools together in one place.
+**[🌐 Open the live website](https://edutech.dipanshupriyadarshi.co.in/)** · **[Endgame 72 original tests](https://sites.google.com/view/endgame72/home)** · **[Mapping report](ENDGAME72-MAPPING.md)** · **[V2.1 audit](V21-AUDIT.md)**
 
-The portal is built with HTML, CSS and JavaScript and can be hosted as a static website through GitHub Pages. No separate backend or account is required for its core study features.
+**Latest release: V2.1 — Smart BPSC Preparation Platform** (28 December 2026). Hosted on GitHub Pages at the existing custom HTTPS domain. Core features run entirely in the browser; no account or backend is required.
 
 ## Platform at a glance
 
-| Resource | Availability |
+| Resource | Current availability |
 |---|---:|
-| Previous-year question bank | 15,689 records |
-| Chapter-wise study notes | 9 subjects · 277 chapters |
-| THE CONCLUSION: Notes Based on BPSC PYQ | 11 subjects · 44 chapters |
-| Related question-bank items mapped to THE CONCLUSION | 6,555 unique questions |
-| BPSC-labelled questions among the mapped items | 1,302 unique questions |
-| Revision planner | 28 days |
-| Currently available planner days | Day 1–16, including two tests |
+| Original PYQ bank | 15,689 records preserved |
+| Original eligible single answer keys | 15,296 |
+| Screened pool for new V2.1 sessions | 15,261 |
+| Daily study programme | 28 days |
+| Original study/test resources available | Days 01–17, including two local full-length tests |
+| Daily practice MCQs | 1,575 across 45 sets |
+| General study notes | 9 subjects · 277 chapters |
+| THE CONCLUSION (PYQ notes) | 11 subjects · 44 chapters |
+| Unique bank items mapped to THE CONCLUSION | 6,555 |
+| BPSC-labelled unique mapped items | 1,302 |
+| Bundled audio lectures | 30 |
+| Verified original Endgame daily tests | 54 (45 subject-wise + 9 cumulative/combined) |
+| Additional Current Affairs rows | 15 |
 
-## Key features
+Counts represent the available repository content, not an assertion that the official BPSC syllabus is fully covered.
+
+## What's new in V2.1?
+
+| Feature | Highlights |
+|---|---|
+| Preparation Centre | Actual local chapter/PYQ coverage, current accuracy, due revision and next daily target |
+| Performance Intelligence | Subject/topic priorities, active question time, confidence, guess accuracy, elimination observations, recent submitted test scores and negative-marking losses |
+| Study Coverage Tracker | Manual completion for 277 general study chapters and 44 PYQ chapters; separate daily and original target progress |
+| Personalized Study Planner | Daily minute/PYQ goals, weak topics, due revision, next incomplete day and a seven-day revision schedule |
+| Custom Mock & Practice | Subject, topic, exam year, BPSC-only, wrong/unanswered/bookmarked/due filters, custom question count, timer, negative marking, original/shuffled order and optional duplicate exclusion |
+| Question Bank Audit | Structural quality counts, repeated and conflicting records, review flags and JSON report export; original bank remains intact |
+| Global Content Search | Chapter titles, daily study titles, Endgame originals and PYQ questions |
+| Reading Tools | Chapter checklist, split-screen unscored self-check, browser read-aloud and explicit dictionary lookup |
+| Continuous Lecture Player | Floating player for all 30 bundled lectures, speed controls, seek, resume, manual next and optional auto-next |
+| PWA | Versioned app-shell caching, selective offline day downloads and update support |
+
+V2.0 also provides premium dashboard/navigation, confidence and review flags, spaced revision and mistake reasons, quick revision cards, reading tools, audio bookmarks, device backup export and original Endgame integration. V2.1 extends those features rather than replacing them.
+
+## Existing core features
 
 ### Exam Mission Arena — gamified PYQ mastery
 
@@ -93,15 +114,26 @@ A separate revision library organised around four chapters per subject:
 
 The 6,663 subject-level assignments represent 6,555 unique existing question IDs because a question can be relevant to more than one subject. Revision and Analysis reuse their subject's combined Set 1 and Set 2 question pool. Matches are automatically identified from available question-bank content and are not an official question-to-note index. The original exam labels and answer keys are retained, and BPSC-only coverage varies by subject and chapter.
 
-### 4. 28 Days Revision Plan
+### 4. 28 Days Daily Study Target Programme & Endgame 72
 
-Follow day-wise revision targets and monitor subject completion, available pages and overall progress. The current package includes Day 1–16 resources; the remaining days are marked as awaiting notes.
+Follow the existing day-wise subject notes, original PDF downloads, audio lectures, local practice and completion tracker. Local Day 06 and Day 12 full-length tests, bilingual papers and available solutions remain separate from the original online target tests. Day 17 includes Geography, Bihar Special History and Maths study resources and 105 new local practice MCQs.
 
-- **Day 6:** Test 1
-- **Day 12:** Test 2
-- Bilingual test question papers and available English and Hindi solutions.
-- In-page question-paper viewer and timed answer sheet.
-- Progress tracking and day-wise or overall reset options.
+**Endgame 72 original target tests** open the exact original individual test page in a new tab, without copying the external question bank. Tests and local study items have independent manual completion controls. Opening the test does not complete it and external scores/submissions are not synchronized.
+
+| Days | Verified subject/session mapping | Test type |
+|---|---|---|
+| 01–05 | History · Science · Current Affairs | Subject-wise |
+| 06 | History · Science · Current Affairs | Separate cumulative/combined section |
+| 07–11 | History · Science · Current Affairs | Subject-wise |
+| 12 | History · Science · Current Affairs | Separate cumulative/combined section |
+| 13 | History · Science · Current Affairs | Subject-wise |
+| 14–17 | Bihar Special History · Geography · Current Affairs | Subject-wise |
+| 18 | History + Bihar History · Science + Geography · Current Affairs | Separate cumulative/combined section |
+| 19–28 | 30 empty original session destinations at the inspection date | Awaiting original tests |
+
+All 28 days and 84 sessions were inspected during V2.0; 54 individual original test URLs and embedded destinations were verified. Endgame-only subjects receive extra test-only rows. Existing Maths and other materials remain unchanged. History and Bihar Special History are never interchanged. Sixteen separately numbered D-CABS tests are inventoried, but not assigned to daily rows without confirmed day/session identity.
+
+See [the complete 84-session mapping report](ENDGAME72-MAPPING.md) for original titles, links, subject codes, availability and verification details. Original online tests require internet; access or authentication remains with the source publisher.
 
 ### 5. PYQ Analysis Centre
 
@@ -124,104 +156,125 @@ Question-bank analysis describes the material available in the portal; it should
 
 Notes and PYQ result PDF generation is self-contained: no external CDN or PDF library download is needed after the portal is loaded. Generated PDFs are page images with selectable website links; use Print / Save PDF for searchable text. If automatic download is blocked, tap the explicit Download PDF link shown in the status area. Original 28-day and test PDFs download byte-for-byte in their original branding.
 
+### 7. Audio lectures through Day 17
+
+Open **28 Days Plan → Read notes → Listen to notes** on a subject marked Audio available. Use the bundled player, playback speed, seek and timestamp bookmarks or **Continue in floating player**. Days 01–05, 07–11 and 13 cover History and Science; Days 14–17 cover Bihar Special History and Geography. Maths and the two full-length local tests have no bundled audio. The 30 bundled AAC tracks and on-device local-audio attachment support remain intact.
+
+The floating player continues across internal site navigation; browser/OS policies may restrict playback when the tab or device is suspended. Installed/offline study can play saved day audio. Local audio overrides stay in the current browser. See [reading update notes](READING-UPDATE.md) for earlier reader details.
+
+## Quality, verification and known limitations
+
+The V2.1 scan reviewed all 15,689 original records structurally. The archive is unchanged.
+
+| Audit observation | Count |
+|---|---:|
+| Duplicate record IDs | 0 |
+| Repeated normalized stem + option groups | 68 |
+| Repeated stem groups | 194 |
+| Missing required content | 4 |
+| Repeated option text | 29 |
+| Conflicting eligible keys in one same-item group | 1 |
+| Missing explanations | 3,470 |
+| Existing disputed/unscored keys | 393 |
+| Additional eligible records held from new V2.1 generated sessions | 35 |
+
+The original legacy scorer and archived sessions are retained; structurally suspect records carry a review notice when encountered. The 35 held eligible records are excluded from V2.1 generated practice/mock sessions, **not deleted**. Repeated past exam questions may be intentional; session deduplication is optional. Individual factual/source verification and repair remain pending.
+
+Two browser regression suites were run on the actual repository files, including all daily routes, original target mappings, notes/PDF/audio, local practice/test modes, saved progress, custom mocks, split-screen self-check, planner, audit export, floating player, and offline Day 17 reader. Layout checks passed at 390, 768 and 1440 px. Live V2.0 and V2.1 deployments were verified on the custom domain. These are sampled Chromium checks, not exhaustive physical-device or every-question tests.
+
+| Report | Details |
+|---|---|
+| [ENDGAME72-MAPPING.md](ENDGAME72-MAPPING.md) | 28-day, 84-session source inspection and verified destination mapping |
+| [V2-REGRESSION-AUDIT.md](V2-REGRESSION-AUDIT.md) | V2.0 improvements and existing website regression results |
+| [V21-AUDIT.md](V21-AUDIT.md) | V2.1 functional and question integrity audit, source-review details and limitations |
+| [V2.1 production commit](https://github.com/dipanshupriyadarshi/priyadarshi-edutech/commit/70bc99b8eb57b75010e9c78c7b2d23007cb39131) | Tested feature release |
+| [V2.1 Pages workflow](https://github.com/dipanshupriyadarshi/priyadarshi-edutech/actions/runs/52198075029) | Verified successful build and deployment |
+
 ## Getting started
+
+### Online
+
+Visit **[edutech.dipanshupriyadarshi.co.in](https://edutech.dipanshupriyadarshi.co.in/)** and use the dashboard. The Preparation Centre links to the new V2.1 tools; the original Exam Mission Arena, notes library, PYQ sessions and 28-day planner remain available.
+
+### Install and study offline
+
+1. Open the website in a modern browser over HTTPS.
+2. Open **Offline & install**, or use the browser's Install app / Add to Home Screen option when available.
+3. Select a day and **Save offline** to cache available data and audio. A saved day can be reopened without a network connection.
+4. Original Endgame tests and any other external websites require internet.
+5. Use **Apply website update** when offered. If an older version is cached, refresh the page (or use a hard refresh, e.g. Ctrl + F5 on supported desktop browsers).
+
+Browser storage capacity, install support and background playback vary by device. The app shell and selected days were tested offline; every asset is not automatically downloaded.
 
 ### Run locally
 
-1. Extract the downloaded website ZIP archive.
-2. Keep `index.html`, the `data/` directory and `AUDIT.md` together.
-3. Open `index.html` in a modern browser.
+Clone or download the complete repository. Keep the file and directory structure intact. For GitHub Desktop select **File → Clone repository** and choose `dipanshupriyadarshi/priyadarshi-edutech`.
 
-For more consistent loading and browser storage behaviour, serve the extracted folder over a local HTTP server. With Python 3 installed, open a terminal in the extracted folder and run:
+For browser storage, lazy loading and PWA testing, run a local HTTP server from the repository root:
 
 ```bash
 python -m http.server 8000
 ```
 
-Open <http://localhost:8000> in your browser. Use the same browser and address when coming back to your saved revision progress.
-
-### Deploy to GitHub Pages (recommended: GitHub Desktop)
-
-The extracted full release is approximately 279 MiB. In this release, `index.html` (37.0 MiB) and `data/test12.js` (37.2 MiB) exceed GitHub's 25 MiB browser upload limit. All individual site files are below the 100 MiB Git limit, so no Git LFS is needed. Do not commit the complete ZIP archive itself. GitHub Pages supports this static site structure without a backend.
-
-1. Install [GitHub Desktop](https://desktop.github.com/) and sign in to your GitHub account.
-2. Create a new local repository named `priyadarshi-edutech` using **File → New repository**, or use **File → Clone repository** to clone your existing website repository.
-3. Extract the **complete website ZIP** and copy its contents (not its containing folder or the ZIP) into the repository folder. If you already have the full website and are applying the update-only ZIP, replace only the updated files and keep `data/` intact.
-4. Place this README at the repository root. Optionally add an empty `.nojekyll` file there to serve the static files directly.
-5. Review the changes, enter a commit message such as `Deploy Priyadarshi Edutech Exam Mission Arena`, and commit to the publishing branch.
-6. For a new repository click **Publish repository**. For GitHub Free, a public repository is needed for Pages. Publish publicly only if you have the required rights to distribute all included resources. For an already-published repository click **Push origin**.
-7. On GitHub.com, open the repository's **Settings → Pages**. Set **Source: Deploy from a branch**, **Branch: main** (or the intended branch), **Folder: / (root)**, and save.
-8. Wait for the deployment to finish, then open the displayed Pages URL. Check Home, Mission Arena, notes, sample PYQ practice, Day 1 and Day 12 resources, and clean/annotated PDF export.
-
-Official guidance: [GitHub Desktop](https://docs.github.com/en/desktop/overview/creating-your-first-repository-using-github-desktop), [file upload limits](https://docs.github.com/en/repositories/working-with-files/managing-files/adding-a-file-to-a-repository), [Pages publishing source](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site), [Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits).
-
-### Custom domain (recommended: a dedicated subdomain)
-
-Example proposed address: `study.dipanshupriyadarshi.co.in`. Use this only if you control the domain and want it for this project. A separate subdomain lets the existing personal website continue to use its current DNS records. Do not change the apex or `www` records.
-
-1. Optional but recommended before configuring Pages: open your GitHub **account Settings → Pages → Add a domain**. Enter your domain and add the specific TXT verification record GitHub supplies at your authoritative DNS provider. Verify it in GitHub.
-2. Open your website repository's **Settings → Pages → Custom domain**. Enter `study.dipanshupriyadarshi.co.in` (no protocol or path), then save. GitHub creates a CNAME file in the publishing branch for branch-based publishing.
-3. Open the DNS management panel for your domain. Create this record (replace the placeholder with your actual GitHub account or organization login):
-
-| DNS field | Example |
-|---|---|
-| Record type | CNAME |
-| Host / Name | study |
-| Target / Value | YOUR-GITHUB-USERNAME.github.io |
-| TTL | Auto / provider default |
-
-Do not add `https://`, a repository name or a path to the target. Avoid conflicting A, AAAA or CNAME records on the same subdomain. Do not add wildcard DNS records. If your DNS provider offers a proxy (e.g. Cloudflare), use DNS-only while configuring and verifying Pages.
-
-4. Wait for DNS checks to pass. DNS changes can take up to 24 hours. Once GitHub provides the TLS certificate, enable **Enforce HTTPS** in repository Pages settings.
-5. Open your custom HTTPS URL and test the portal. Retain the `CNAME` file when updating the repository. The final address is not considered live until you verify the actual domain configuration.
-
-Official documentation: [Custom domain setup](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site), [domain verification](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/verifying-your-custom-domain-for-github-pages), [HTTPS](https://docs.github.com/en/pages/getting-started-with-github-pages/securing-your-github-pages-site-with-https).
-
-### Future updates
-
-Use GitHub Desktop to pull the latest repository, copy the updated website files, commit, and push. Keep all required data files and the custom-domain configuration. Pages will redeploy automatically when the publishing branch changes.
-
-Before migrating from a local site or github.io URL to a custom domain, export the game's progress backup and the annotation backups. Browser-local data belongs to an origin, so it will not automatically appear at the new domain. Existing test history and other state not covered by those backup tools may need to start fresh. Serve the portal from one permanent HTTPS address once live.
-
-**Publishing caution:** Public repositories and the hosted website expose the embedded question data, notes and original PDF bytes to visitors. Keep only content you have permission to publish, preserve attribution, and never commit private user exports or credentials. GitHub Pages is suitable for a public educational project, not a commercial transaction service. Hosting limits include a 1 GB site size and a soft 100 GB monthly bandwidth limit; monitor usage if traffic grows.
+Open [http://localhost:8000](http://localhost:8000). Use the same browser profile and address to retain local progress. No npm install or backend is needed for the site.
 
 ## Repository structure
 
 ```text
 /
-├── index.html        # Main portal: interface, question bank, notes and application logic
-├── data/
-│   ├── day1.js
-│   ├── ...
-│   ├── day16.js      # Available daily revision data
-│   ├── test6.js      # Test 1 resources
-│   └── test12.js     # Test 2 resources
-├── AUDIT.md          # Integration audit and verification details
-├── FONT_LICENSE.txt  # Embedded font licence
-├── CNAME             # Added after custom-domain setup
-├── .nojekyll         # Optional static publishing marker
-└── README.md         # Project documentation
+├── index.html               # Existing main portal, PYQ bank and study notes
+├── reading.js               # Daily reader, inline audio and extension bootstrap
+├── daily-questions.js       # Original daily practice questions
+├── day17-practice.js        # Day 17 local practice additions
+├── endgame-tests.js         # Centralized verified Endgame configuration
+├── endgame.js               # Original target buttons and completion tracking
+├── v2.js                    # V2.0 dashboard, revision and reading enhancements
+├── v21.js                   # V2.1 preparation intelligence, audit and reader/audio tools
+├── offline.js               # Install and selective offline interface
+├── sw.js                    # Service worker and offline caches
+├── manifest.webmanifest     # PWA metadata; installation icons at root
+├── data/                    # Lazy-loaded daily notes, original PDFs and local tests
+├── audio/                   # Existing bundled audio lectures
+├── notes-practice/          # Existing notes-related practice resources
+├── edutech-assets/          # Fonts, existing artwork and site assets
+├── CNAME                    # Existing production custom domain
+├── ENDGAME72-MAPPING.md
+├── V2-REGRESSION-AUDIT.md
+├── V21-AUDIT.md
+└── README.md
 ```
 
-## Save and restore your study progress
+## GitHub Pages and updates
 
-The portal stores study progress, session history and annotations in your browser's local storage. These are linked to the browser profile and website address, not automatically synced to another device.
+The existing production branch is `main`, published from the repository's root with the existing domain `edutech.dipanshupriyadarshi.co.in`. Preserve the CNAME file and existing deployment settings. Do not create a separate repository or change other DNS records for this website.
 
-To protect your annotations:
+For development, pull the latest `main`, create a branch, modify only required files, test the site locally, review the diff, and publish to `main` once verified. Preserve previous commits, data, media and custom-domain configuration. Do not upload an archive of the entire website as a duplicate release.
 
-1. Open a notes chapter.
-2. Select **Export all annotations** (or **Export current chapter**) in the Backup & Restore controls.
-3. Save the downloaded JSON file somewhere safe.
-4. On the new browser or after a reset, open the portal and select **Import annotations**.
-5. Select the saved JSON file and follow the on-screen confirmation.
+Official references: [GitHub Desktop](https://docs.github.com/en/desktop), [GitHub Pages publishing source](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site), [custom domain management](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site), [Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits).
 
-Export your annotations before clearing browser data, reinstalling the browser, moving to a new hosting address or resetting annotations. The **Restore last backup** option can help recover a previously saved chapter snapshot when one is available. The JSON annotation backup is separate from PDF downloads and does not back up every test or progress record.
+**Publishing caution:** Public repositories and the hosted site expose the embedded study content and PDF data to visitors. Publish only resources you have permission to distribute, preserve source attribution, and never commit private user exports, credentials or tokens.
 
-## Quality assurance
+## Save and restore study progress
 
-The integration audit confirms the original 15,689 question-bank records, all 44 THE CONCLUSION chapter routes, related practice mappings and the original daily/test data files. JavaScript, ZIP integrity, annotation key isolation and PDF layout safeguards were checked programmatically.
+Progress, question history, daily/Endgame checkboxes, chapter coverage, preferences and annotations are stored in the current browser on the current website origin. External test results are not synchronized.
 
-See [AUDIT.md](AUDIT.md) for the mapping counts and verification details. The offline PDF engine was tested programmatically using rendered sample notes, annotations, tables, images and 120 sample practice questions. Live desktop, tablet and mobile browser click/download testing remains to be verified on the deployed website.
+- **Device backup** exports local study progress/settings as JSON. A generic one-click restore of every key is not yet implemented.
+- **Annotation Backup & Restore** supports original export/import controls. Use them before clearing browser data or changing origin.
+- **Exam Mission Arena Settings** provides its separate game backup, import and reset.
+- Local audio attachments are stored separately from progress JSON. Preserve recordings independently if needed.
+- Google login and authorized cloud sync are not yet configured.
+
+Never clear browser storage without preserving applicable backups. Changing the website origin or browser profile can make saved data unavailable.
+
+## Roadmap
+
+- Source-by-source factual question audit and validated corrections; complete missing explanations.
+- Continue verified day-wise updates as original Endgame tests become available.
+- Additional authorized Google sign-in, cloud synchronization and secure admin editing backend.
+- Advanced accessibility, automatic link monitoring, broader browser/device and offline testing.
+- Additional revision and performance features, subject to quality checks.
+
+These are planned improvements, not claims of deployed functionality.
 
 ## Credits and usage
 
