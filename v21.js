@@ -80,9 +80,12 @@ let result=originalPick.apply(this,arguments);if(expected&&mode==='practice'&&an
 eliminate=function(a){let q=list[i];if(q&&!done&&valid(q)&&Object.hasOwn(q.options,a)){tickFocus();let m=stateFor(q);if(!(elims[key(q)]||[]).includes(a)){m.elim++;if(a===q.answer)m.cross=1}}let re=originalEliminate.apply(this,arguments);flushRun();return re};
 finish=function(...a){let active=!done,kind=mode,cur=run;if(active){tickFocus();if(list[i]&&valid(list[i]))stateFor(list[i]).conf=currentConfidence()||stateFor(list[i]).conf||'';cur=run}let result=originalFinish.apply(this,a);if(active&&done&&cur&&!cur.final){const e=list.filter(valid),r=e.filter(q=>status(q)==='right').length,w=e.filter(q=>status(q)==='wrong').length;if(kind==='test')for(const q of e){let k=key(q);if(answers[k]&&!cur.logged[k]){cur.logged[k]=true;addAttempt(q,answers[k],cur.q[k]||{},'test',false)}}if(kind==='test')write('attempts',attempts);cur.final=true;
 if(kind==='test'&&e.length){summary.push({id:cur.id,date:day(),n:e.length,r,w,skipped:e.length-r-w,penalty:neg,score:r-neg*w});if(summary.length>50)summary.splice(0,summary.length-50);write('sessions',summary)}flushRun();resultPanel()}return result};
-render=function(...a){tickFocus();let re=originalRender.apply(this,a);focusTime=Date.now();focusId=list[i]?key(list[i]):null;if(!done&&list[i]&&$('.v2-quiz')){let m=stateFor(list[i]);m.conf=currentConfidence()||m.conf||''}if(list[i]&&$('.question')&&heldIds().has(key(list[i]))&&!$('.p21-quality-notice')){let n=el('p','p21-muted p21-quality-notice','Source review flagged: original key/content retained. This item is excluded from new V2.1 generated sessions.');$('.question').before(n)}if(done)resultPanel();return re};
+render=function(...a){tickFocus();let re=originalRender.apply(this,a);focusTime=Date.now();focusId=list[i]?key(list[i]):null;if(!done&&list[i]&&$('.v2-quiz')){let m=stateFor(list[i]);m.conf=currentConfidence()||m.conf||''}if(list[i]&&$('.question')&&heldIds().has(key(list[i]))&&!$('.p21-quality-notice')){let n=el('p','p21-muted p21-quality-notice','Source review flagged: original key/content retained. This item is excluded from new V2.1 generated sessions.');$('.question').before(n)}if(done)resultPanel();else tools3();return re};
 function aggregate(items){let a={n:0,r:0,sec:0,timed:0,sure:0,sureWrong:0,guess:0,guessRight:0,elim:0,cross:0,testWrong:0};for(const q of items){let v=attempts[key(q)];if(v)for(const k of Object.keys(a))a[k]+=Number(v[k])||0}return a}
-function resultPanel(){if(!done||$('.p21-result')||!$('.stats'))return;let e=list.filter(valid),wrong=e.filter(q=>status(q)==='wrong'),right=e.filter(q=>status(q)==='right'),panel=el('section','p21-panel p21-result');add(panel,'h3','Session review');let g=row(panel,'p21-grid');stat(g,percent(right.length,right.length+wrong.length),'Accuracy among attempted');stat(g,(wrong.length*neg).toFixed(2),'Marks lost to negative marking');stat(g,String(e.length-right.length-wrong.length),'Unanswered eligible');const b=row(panel);btn(b,'Retry incorrect',()=>launch(null,wrong)).disabled=!wrong.length;btn(b,'Retry unanswered',()=>launch(null,e.filter(q=>!answers[key(q)]))).disabled=!e.some(q=>!answers[key(q)]);btn(b,'Advanced analysis',analytics);$('.stats').closest('section').after(panel)}
+function resultPanel(){if(!done||$('.p21-result')||!$('.stats'))return;let e=list.filter(valid),wrong=e.filter(q=>status(q)==='wrong'),right=e.filter(q=>status(q)==='right'),panel=el('section','p21-panel p21-result');add(panel,'h3','Session review');let g=row(panel,'p21-grid');stat(g,percent(right.length,right.length+wrong.length),'Accuracy among attempted');stat(g,(wrong.length*neg).toFixed(2),'Marks lost to negative marking');stat(g,String(e.length-right.length-wrong.length),'Unanswered eligible');const b=row(panel);btn(b,'Retry incorrect',()=>launch(null,wrong)).disabled=!wrong.length;btn(b,'Retry unanswered',()=>launch(null,e.filter(q=>!answers[key(q)]))).disabled=!e.some(q=>!answers[key(q)]);btn(b,'Advanced analysis',analytics);
+ const rows=e.map((q,j)=>({number:j+1,id:key(q),topic:q.topic,outcome:status(q),seconds:Math.round(run?.q?.[key(q)]?.sec||0)}));
+ btn(b,'Question timings',()=>{let[d,body]=dialog('Question timings','Active seconds recorded for eligible questions.');for(const x of rows)add(body,'p','#'+x.number+' · '+x.topic+' · '+x.outcome+' · '+x.seconds+'s')});
+ btn(b,'Download report',()=>download('BPSC-session-'+day()+'.json',{date:day(),correct:right.length,wrong:wrong.length,negativeMarks:wrong.length*neg,questions:rows}));$('.stats').closest('section').after(panel)}
 function weakRank(g){let c=coverage(g.questions),a=aggregate(g.questions);return {g,c,a,rank:c.w*3+(a.n?Math.max(0,a.n-a.r)*.2:0),accuracy:c.answered?c.r/c.answered:null}}
 function ranked(){return [...groups.values()].map(weakRank).sort((a,b)=>b.rank-a.rank||b.c.w-a.c.w||b.g.questions.length-a.g.questions.length)}
 function analytics(){let[d,b]=dialog('Performance intelligence','Question coverage uses the latest recorded answer (including earlier versions). Response time, first-response accuracy, confidence and elimination statistics begin with V2.1. No predictive scores.');let filters=row(b),output=row(b,'');
@@ -188,17 +191,123 @@ function splitReader(host,s,n,control){let prior=$('.p21-splitwrap');if(prior){l
 function draw(){panel.replaceChildren();let q=items[pos];add(panel,'strong','Self-check '+(pos+1)+'/'+items.length);add(panel,'p','Read notes alongside questions. This self-check is not a scored session.','p21-muted');add(panel,'p',q.question);for(let [id,v] of Object.entries(q.options)){let b=btn(panel,id+'. '+v,()=>{selected=id;draw()});if(selected!==null){b.disabled=true;if(id===q.answer)b.classList.add('correctOption');else if(id===selected)b.classList.add('wrongOption')}}if(selected!==null)add(panel,'p','Answer: '+q.answer+' · '+(q.explanation||'No explanation provided.'));let r=row(panel);btn(r,'Previous',()=>{pos--;selected=null;draw()}).disabled=pos===0;btn(r,'Next',()=>{pos++;selected=null;draw()}).disabled=pos===items.length-1;btn(r,'Scored chapter practice',()=>launch(null,pool))}draw()}
 let lastSelection='';
 document.addEventListener('selectionchange',()=>{const s=window.getSelection(),h=$('#noteContent');if(h&&s?.anchorNode&&h.contains(s.anchorNode)&&h.contains(s.focusNode)&&s.toString().trim())lastSelection=s.toString().trim()});
-notePage=function(...a){stopSpeech();lastSelection='';let re=originalNotePage.apply(this,a),h=$('#noteContent'),s=noteSubject,n=NOTES[noteIndex];if(!h||!n||!notes[s])return re;let k=chapterKey(s,n);chapters[k]??={};chapters[k].visit=day();write('chapters',chapters);let tools=el('div','p21-row p21-chaptertools');h.before(tools);
+notePage=function(...a){stopSpeech();lastSelection='';let re=originalNotePage.apply(this,a),h=$('#noteContent'),s=noteSubject,n=NOTES[noteIndex];if(!h||!n||!notes[s])return re;let k=chapterKey(s,n);chapters[k]??={};chapters[k].visit=day();write('chapters',chapters);let tools=el('div','p21-row p21-chaptertools');h.before(tools);study3(tools,k,s);
 check(tools,'Mark chapter complete',chapters[k]?.done,v=>setChapter(s,n,v));let part=btn(tools,'Split-screen self-check',()=>splitReader(h,s,n,part));part.disabled=!chapterQuestions(s,n).length;
 if('speechSynthesis'in window){let language=select(tools,'Read aloud voice',[['en-IN','English'],['hi-IN','Hindi']],'en-IN',()=>{});btn(tools,'Read selection / chapter aloud',()=>speak(lastSelection||h.innerText,language.value));btn(tools,'Stop reading',stopSpeech)}
 btn(tools,'Dictionary lookup',()=>{let word=lastSelection.trim();if(!word||word.length>80||word.split(/\s+/).length>5){alert('Select a word or short term in the chapter first.');return}let a=el('a');a.href='https://en.wiktionary.org/wiki/Special:Search?search='+encodeURIComponent(word);a.target='_blank';a.rel='noopener noreferrer';a.click()});return re};
 let previousReader=false;new MutationObserver(()=>{let now=!!$('#noteContent');if(previousReader&&!now){stopSpeech();lastSelection=''}previousReader=now}).observe(root,{childList:true,subtree:false});
 
 /* A compact overview on the original dashboard; no fake percentages or duplicate progress totals. */
+const get3=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}};
+const v3css=el('style');v3css.textContent=`
+.p21-dialog .v3-bars{display:flex;align-items:stretch;gap:3px;height:145px;margin:14px 0}
+.v3-bars div{display:flex;flex:1;min-width:0;flex-direction:column;justify-content:end;text-align:center;font-size:12px}
+.v3-bars i{background:#148a82;display:block;border-radius:4px 4px 0 0;margin:3px auto;width:85%;max-width:38px}
+.v3-bars small{font-size:11px;white-space:nowrap}
+.v3-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.v3-bar button,.v3-quiz button{min-height:42px}
+.v3-area{display:block;width:100%;min-height:100px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:12px;font:inherit}
+.v3-quiz{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+@media(max-width:700px){.v3-bar button{flex:auto}.p21-dialog .v3-bars{gap:1px}.v3-bars small{font-size:9px}}
+@media print{.v3-bar,.v3-quiz{display:none}}
+`;document.head.append(v3css);
+function ready3(){
+ const [d,b]=dialog('My Exam Readiness','BPSC · Recorded on this device. Coverage refers to the Edutech library. No selection prediction.');
+ const ds=get3('pe.v2.days',{}),x=ds[day()]||{},ch=chapterStats(generalNotes),c=coverage(eligible),due=dueQuestions().filter(safeQuestion);
+ const latest=summary.at(-1),goal=get3('pe.v2.prefs',{}).goal;
+ const daysLeft=goal?Math.round((Date.parse(goal)-Date.parse(day()))/86400000):NaN;
+ if(Number.isFinite(daysLeft))add(b,'strong',daysLeft>=0?daysLeft+' days to exam · '+goal:'Exam date passed · '+goal);
+ const cards=row(b,'p21-grid');
+ stat(cards,percent(ch.done,ch.total),'General chapters · '+ch.done+'/'+ch.total);
+ stat(cards,percent(c.r,c.answered),'PYQ accuracy · '+c.answered+' answered');
+ stat(cards,String(due.length),'Due for revision · screened PYQs');
+ stat(cards,latest?Number(latest.score).toFixed(2)+' / '+latest.n:'—',latest?'Latest mock · '+latest.date:'No completed mock yet');
+ meter(b,Math.floor((x.sec||0)/60),prefs.minutes||90,'Study minutes today');
+ meter(b,x.n||0,prefs.questions||30,'PYQ attempts today');
+ const wrong=eligible.filter(q=>existingStatus(q)==='wrong'&&safeQuestion(q)),repeat=wrong.filter(q=>{let a=attempts[key(q)];return a&&a.n-a.r>=2});
+ const rec=due.length?due:repeat.length?repeat:wrong.length?wrong:eligible.filter(q=>!existingStatus(q)&&safeQuestion(q));
+ const actions=row(b,'v3-bar');
+ btn(actions,due.length?'Review due questions':repeat.length?'Retry repeated mistakes':wrong.length?'Retry mistakes':'Practice new PYQs',()=>launch(d,rec.slice(0,10)),'primary').disabled=!rec.length;
+ btn(actions,'Study goals',()=>jump(d,planner));btn(actions,'Exam date',()=>jump(d,()=>document.querySelector('.v2-dashboard button[data-insights]')?.click()));
+ btn(actions,'Revision cards',()=>jump(d,()=>cards3([...new Set([...due,...wrong])]))).disabled=!wrong.length&&!due.length;
+ btn(actions,'PYQ trends',()=>jump(d,trends3));
+ const chart=row(b,''),opts=row(b);
+ function draw(n){
+  chart.replaceChildren();const series=Array.from({length:n},(_,i)=>day(i+1-n)),mins=series.map(k=>Math.floor((ds[k]?.sec||0)/60)),max=Math.max(...mins,1);
+  add(chart,'h3',n+' days · '+mins.reduce((s,v)=>s+v,0)+' study minutes');
+  const bars=row(chart,'v3-bars');series.forEach((k,i)=>{let bar=add(bars,'div',''),v=mins[i];bar.title=k+' · '+v+' min';bar.setAttribute('aria-label',bar.title);
+   if(n===7)add(bar,'small',v+'m');add(bar,'i','').style.height=(v?Math.max(3,100*v/max):1)+'px';add(bar,'small',n===7||i%5===0?k.slice(-2):'')});
+  const total=series.reduce((sum,k)=>sum+(ds[k]?.n||0),0),right=series.reduce((sum,k)=>sum+(ds[k]?.right||0),0);
+  add(chart,'p',series[0]+' to '+day()+' · '+total+' attempts · '+percent(right,total)+' accuracy');
+ }
+ btn(opts,'7 days',()=>draw(7));btn(opts,'30 days',()=>draw(30));draw(7);
+ add(b,'h3','Study coverage');for(const [s,ns] of Object.entries(generalNotes))meter(b,ns.filter(n=>chapters[chapterKey(s,n)]?.done).length,ns.length,s);
+ const econ=get3('economyRevisionChecksV1',{});meter(b,Object.values(econ).filter(Boolean).length,360,'Economy · revision points');
+ btn(b,'Open Economy',()=>location.assign('economy/'));
+ add(b,'h3','Mock history');if(!latest)add(b,'p','Complete a timed BPSC test to see your score here.');
+ for(const m of summary.slice(-5).reverse())add(b,'p',m.date+' · '+m.r+' correct · '+m.w+' wrong · '+m.skipped+' skipped · '+Number(m.score).toFixed(2)+' / '+m.n);
+ if(latest)btn(b,'Download mock history',()=>download('BPSC-mocks.json',summary));
+ window.peSummaryTools?.(b,'BPSC',{completed:ch.done,total:ch.total,correct:c.r,answered:c.answered});
+}
+function cards3(items){
+ if(!items.length)return;const [d,b]=dialog('Revision cards','Reveal the answer for recall. Practice to update your revision schedule.');let pos=0;
+ function draw(){b.replaceChildren();const q=items[pos];add(b,'small',(pos+1)+' / '+items.length+' · '+q.topic);add(b,'h3',q.question);
+ const r=row(b);btn(r,'Reveal answer',ev=>{ev.currentTarget.disabled=true;add(b,'p',q.options[q.answer]);if(q.explanation)add(b,'p',q.explanation)});
+ btn(r,'Next card',()=>{pos=(pos+1)%items.length;draw()});btn(r,'Practice',()=>launch(d,items.slice(pos,pos+10)))}
+ draw()
+}
+function trends3(){
+ const [d,b]=dialog('PYQ trends','Frequency in eligible bank records. Years come from exam labels.');const f=row(b),out=row(b,'');
+ const sub=select(f,'Subject',[...bySub.keys()].map(s=>[s,s]),[...bySub.keys()][0],draw);
+ function draw(){
+  out.replaceChildren();const items=bySub.get(sub.value),years=new Map(),topics=new Map();
+  for(const q of items){const y=String(q.exam).match(/\b(?:19|20)\d{2}\b/)?.[0]||'Year unavailable';years.set(y,(years.get(y)||0)+1);if(!topics.has(q.topic))topics.set(q.topic,[]);topics.get(q.topic).push(q)}
+  add(out,'h3',items.length+' records');add(out,'p',[...years].sort().map(([y,n])=>y+' · '+n).join('  /  '));
+  const linked=new Map();for(const [s,ns] of Object.entries(generalNotes))ns.forEach((n,j)=>{for(const q of chapterQuestions(s,n))if(q.subject===sub.value&&!linked.has(q.topic))linked.set(q.topic,[s,j])});
+  for(const [t,a] of [...topics].sort((a,b)=>b[1].length-a[1].length)){const r=row(out,'p21-item');add(r,'strong',t+' · '+a.length+' PYQs');const c=coverage(a);add(r,'small',c.answered+' answered · '+c.w+' incorrect');let bar=row(r);
+   btn(bar,'Practice',()=>launch(d,a.filter(safeQuestion).slice(0,25))).disabled=!a.some(safeQuestion);if(linked.has(t))btn(bar,'Read notes',()=>jump(d,()=>{let [s,j]=linked.get(t);openNotes(s);notePage(j)}))
+  }
+ }draw()
+}
+function study3(tools,k,s){
+ write('lastChapter',{s,j:noteIndex});
+ btn(tools,'My chapter notes',()=>{const[d,b]=dialog('My chapter notes',s+' · '+NOTES[noteIndex].title);const field=add(b,'textarea','','v3-area');field.setAttribute('aria-label','Personal chapter notes');field.value=read('memo:'+k,'');const msg=add(b,'p','');btn(b,'Save notes',()=>{msg.textContent=write('memo:'+k,field.value)?'Saved on this device':'Storage unavailable. Copy your text before closing.'})})
+}
+function tools3(){
+ const host=$('.v2-quiz');if(!host||done||$('.v3-quiz'))return;
+ const bar=row(host,'v3-quiz');
+ if(document.fullscreenEnabled)btn(bar,'Toggle fullscreen',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{add(bar,'small','Fullscreen unavailable')}});
+ if(!deadline)btn(bar,'Pause practice',()=>{persist();renderHome()});
+}
+function challenges3(){
+ const[d,b]=dialog('Exam challenges','Daily sets use the local date. Weekly mocks use the week beginning Monday.');const pool=uniquePool(eligible.filter(safeQuestion));
+ const now=new Date(),offset=(now.getDay()+6)%7;
+ function set(label,stamp,n,mins){let seed=Number(stamp.replaceAll('-',''));const copy=pool.slice();
+ for(let j=0;j<n;j++){seed=(seed*16807)%2147483647;const k=j+seed%(copy.length-j);[copy[j],copy[k]]=[copy[k],copy[j]]}
+ btn(b,label,()=>launch(d,copy.slice(0,n),mins?'test':'practice',mins),'primary')}
+ set('Daily 10 · practice',day(),10,0);set('Weekly 50 · 40 min',day(-offset),50,40);
+ const wrong=pool.filter(q=>existingStatus(q)==='wrong');btn(b,'Retry mistakes · '+wrong.length,()=>launch(d,wrong.slice(0,20))).disabled=!wrong.length;
+ add(b,'h3','Personal bests by test length');const best=new Map();for(const m of summary)if(!best.has(m.n)||best.get(m.n).score<m.score)best.set(m.n,m);
+ if(!best.size)add(b,'p','Complete a mock to record a personal best.');for(const m of best.values())add(b,'p',m.n+' questions · '+Number(m.score).toFixed(2)+' marks · '+m.date);
+}
+
 function arrangeHome(){const hero=$(':scope > .hero'),arena=$(':scope > .mb-home'),study=$(':scope > .v2-dashboard'),prep=$(':scope > .p21-overview');if(!hero||!arena||!study||!prep)return;if(hero.nextElementSibling!==arena)hero.after(arena);if(arena.nextElementSibling!==study)arena.after(study);if(study.nextElementSibling!==prep)study.after(prep)}
-function dashboard(){if($('.p21-overview')){arrangeHome();return}if(!$('.v2-dashboard'))return;let box=el('section','p21-panel p21-overview');let h=row(box,'p21-head');add(h,'h2','Preparation centre');add(h,'span','V2.1','p21-pill');add(box,'p','Your actual study progress, personalized priorities and exam practice. This device only.','p21-muted');let ch=chapterStats(generalNotes),c=coverage(eligible),g=row(box,'p21-grid'),due=dueQuestions();stat(g,ch.done+'/'+ch.total,'Study chapters completed');stat(g,c.answered.toLocaleString()+'/'+c.n.toLocaleString(),'Eligible PYQs answered');stat(g,percent(c.r,c.answered),'Latest recorded accuracy');stat(g,String(due.length),'Revision due');
-let nav=row(box);btn(nav,'Study planner',planner,'primary');btn(nav,'Performance intelligence',analytics);btn(nav,'Syllabus tracker',syllabus);btn(nav,'Custom mock & practice',customTest);btn(nav,'Question bank audit',quality);btn(nav,'Global content search',globalSearch);btn(nav,'Lecture mini player',openMini);let next=nextDaily();if(next)btn(nav,'Continue Day '+String(next).padStart(2,'0'),()=>dailyDay(next));$('.v2-dashboard').after(box);arrangeHome()}
+function dashboard(){if($('.p21-overview')){arrangeHome();return}if(!$('.v2-dashboard'))return;let box=el('section','p21-panel p21-overview');let h=row(box,'p21-head');add(h,'h2','Preparation centre');add(h,'span','V3.0','p21-pill');add(box,'p','Your actual study progress, personalized priorities and exam practice. This device only.','p21-muted');let ch=chapterStats(generalNotes),c=coverage(eligible),g=row(box,'p21-grid'),due=dueQuestions();stat(g,ch.done+'/'+ch.total,'Study chapters completed');stat(g,c.answered.toLocaleString()+'/'+c.n.toLocaleString(),'Eligible PYQs answered');stat(g,percent(c.r,c.answered),'Latest recorded accuracy');stat(g,String(due.length),'Revision due');
+let nav=row(box);
+ const insight=[...root.querySelectorAll('.v2-dashboard button')].find(x=>x.textContent==='Study insights');if(insight)insight.dataset.insights='1';
+ btn(nav,'My Exam Readiness',ready3,'primary');btn(nav,'Exam challenges',challenges3);
+ const last=read('lastChapter',null);if(last&&notes[last.s]?.[last.j])btn(nav,'Continue reading · '+last.s,()=>{openNotes(last.s);notePage(last.j)});
+ btn(nav,'Study planner',planner,'primary');btn(nav,'Performance intelligence',analytics);btn(nav,'Syllabus tracker',syllabus);btn(nav,'Custom mock & practice',customTest);btn(nav,'Question bank audit',quality);btn(nav,'Global content search',globalSearch);btn(nav,'Lecture mini player',openMini);let next=nextDaily();if(next)btn(nav,'Continue Day '+String(next).padStart(2,'0'),()=>dailyDay(next));$('.v2-dashboard').after(box);arrangeHome()}
 renderHome=function(...a){tickFocus();flushRun();stopSpeech();let re=originalHome.apply(this,a);dashboard();return re};
 dashboard();
+const dock=row(document.body,'v3-dock');
+btn(dock,'Readiness',ready3);btn(dock,'Plan',planner);btn(dock,'Practice',customTest);btn(dock,'Revision',()=>[...root.querySelectorAll('.v2-dashboard button')].find(x=>x.textContent.startsWith('Revision due'))?.click());
+v3css.textContent+=`
+.v3-dock{display:none}
+@media screen and (max-width:760px){
+body:has(.p21-overview){padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+body:has(.p21-overview):not(:has(.p21-mini:not([hidden]))) .v3-dock{position:fixed;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));bottom:0;left:0;right:0;background:var(--paper);border-top:1px solid var(--line);z-index:40;padding:6px 3px calc(6px + env(safe-area-inset-bottom));gap:3px}
+.v3-dock button{padding:4px 1px;font-size:12px;min-height:44px}
+}`;
 window.PriyadarshiV21=Object.freeze({version:'2.1',auditSummary:()=>{const a=audit();return{heldEligible:eligible.filter(q=>heldIds().has(key(q))).length,total:a.total,eligible:a.eligible,duplicateIds:a.ids,missingContent:a.missing,disputed:a.disputed,missingExplanations:a.noExplanation,repeatedOptions:a.duplicateOptions,unusualOptions:a.malformed,exactGroups:a.duplicates.length,repeatedStemGroups:a.repeatedStems.length,conflictingGroups:a.conflicts.length}},chapterCounts:()=>({general:chapterStats(generalNotes),pyq:chapterStats(pyqNotes)}),audioCount:audioFiles.length});
 })();

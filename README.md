@@ -1,4 +1,4 @@
-# Priyadarshi Edutech V2.1
+# Priyadarshi Edutech V3.0
 
 **रुक जाना नहीं | An initiative by [Dipanshu Priyadarshi](https://www.dipanshupriyadarshi.co.in)**
 
@@ -6,7 +6,15 @@ A responsive, installable BPSC preparation portal that brings together previous-
 
 **[🌐 Open the live website](https://edutech.dipanshupriyadarshi.co.in/)** · **[Endgame 72 original tests](https://sites.google.com/view/endgame72/home)** · **[Mapping report](ENDGAME72-MAPPING.md)** · **[V2.1 audit](V21-AUDIT.md)**
 
-**Latest release: V2.1 — Smart BPSC Preparation Platform** (28 December 2026). Hosted on GitHub Pages at the existing custom HTTPS domain. Core features run entirely in the browser; no account or backend is required.
+**Latest release: V3.0 — Smart BPSC Preparation Platform** (28 December 2026). Hosted on GitHub Pages at the existing custom HTTPS domain. Core features run entirely in the browser; no account or backend is required.
+
+## V3.0 study tools
+
+Open **Preparation centre → My Exam Readiness** for 7/30-day activity, chapter and Economy coverage, mock history, due questions, revision cards and exam-year counts. These are local learning records, not a selection forecast. Only explicit four-digit years in exam labels are grouped by year.
+
+**Exam challenges** offers a daily practice set and a weekly timed mock. Session review includes tracked question times and a downloadable JSON report. Untimed practice can be paused and resumed. Timed tests retain their deadline. Personal chapter notes stay in this browser. Economy speech playback requires a supported voice.
+
+Use **Export summary** and **Import summary** in the two readiness views to compare locally saved counts. This is a manual snapshot, not a sign-in or a full backup. Browser storage controls and update checks are under Offline & install.
 
 ## Connected exam portals
 

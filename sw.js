@@ -1,5 +1,5 @@
 /* Serve the installed shell immediately. Refresh in the background. */
-const SHELL='pe-v2-shell-20261228-8',OFFLINE='pe-v2-offline-v1';
+const SHELL='pe-v2-shell-20261228-9',OFFLINE='pe-v2-offline-v1';
 const files=['./','reading.js','daily-questions.js','day17-practice.js','endgame-tests.js','endgame.js','v2.js','v21.js','portal-switch.js','economy-entry.js','offline.js','manifest.webmanifest','icon-192.png','icon-512.png','edutech-assets/item129.jpeg','edutech-assets/item1.ttf','edutech-assets/item2.ttf','edutech-assets/item3.ttf','edutech-assets/item4.ttf','edutech-assets/item5.ttf','edutech-assets/item6.ttf'];
 const economyFiles=['economy/','economy/Priyadarshi_Edutech_Economy.pdf','economy/Curve_1.pdf','economy/Curve_2.pdf','economy/Curve_3.pdf','economy/Curve_4.pdf','economy/Curve_5.pdf','economy/Economy_All_Curves.pdf'];
 

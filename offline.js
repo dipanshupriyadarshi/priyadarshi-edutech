@@ -5,7 +5,10 @@ let manifest=document.createElement('link');manifest.rel='manifest';manifest.hre
 let theme=document.createElement('meta');theme.name='theme-color';theme.content='#132541';document.head.append(theme);
 let installPrompt=null,registration=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e});
-navigator.serviceWorker.register('sw.js').then(r=>{registration=r}).catch(e=>console.warn('Edutech offline unavailable',e));
+navigator.serviceWorker.register('sw.js').then(r=>{registration=r;
+ const notify=()=>{const x=[...document.querySelectorAll('.v2-dashboard button')].find(b=>b.textContent.includes('Offline & install'));if(x&&r.waiting)x.textContent='Offline & install · Update ready'};
+ const watch=()=>r.installing?.addEventListener('statechange',notify);
+ watch();r.addEventListener('updatefound',watch);new MutationObserver(notify).observe(document.getElementById('app'),{childList:true});notify()}).catch(e=>console.warn('Edutech offline unavailable',e));
 const audio=window.peBundledAudio||{};
 function files(n){return [...new Set([dayFiles[n],...Object.entries(audio).filter(([k])=>k.startsWith(n+'-')).map(([,v])=>v)].filter(Boolean))]}
 window.peOffline=async function(){
@@ -15,6 +18,8 @@ window.peOffline=async function(){
  function p(t){let el=document.createElement('p');el.textContent=t;body.append(el);return el}
  p('Save individual days for offline reading and listening. Original Endgame tests require internet. Browser storage limits apply.');
  btn(body,'Install app',async()=>{if(installPrompt){await installPrompt.prompt();installPrompt=null}else p('Use your browser’s Install app / Add to Home Screen menu when available.')});
+ if(navigator.storage?.estimate)navigator.storage.estimate().then(({usage,quota})=>{if(quota)p('Browser storage · '+Math.round(usage/1048576)+' MB used of '+Math.round(quota/1048576)+' MB available quota')}).catch(()=>{});
+ if(registration)btn(body,'Check for updates',async()=>{try{await registration.update();p(registration.waiting?'Update ready. Reopen this menu to apply.':registration.installing?'Downloading update. Reopen this menu when ready.':'No pending update.')}catch{p('Could not check for updates. Connect to the internet and try again.')}});
  if(registration?.waiting)btn(body,'Apply website update',()=>{navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true});registration.waiting.postMessage('PE_ACTIVATE_UPDATE')});
  let cache;try{cache=await caches.open('pe-v2-offline-v1')}catch(e){p('Browser cache unavailable.');return}
  for(let n=1;n<=28;n++){let paths=files(n);if(!paths.length)continue;let r=document.createElement('div');r.className='v2-row v2-item';body.append(r);

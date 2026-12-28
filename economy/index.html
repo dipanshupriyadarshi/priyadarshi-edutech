@@ -3845,4 +3845,43 @@ header #openQuiz{max-width:34vw;font-size:13px}
 main .chapter{scroll-margin-top:8px}
 main .chapter-index td.chapter-actions{min-width:0}
 main .chapter-launch{min-height:44px}
-}</style></body></html>
+}</style><style>
+.ec3{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.ec3 button,.ec3 select{min-height:44px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:7px 12px;font:inherit}
+.ec3 textarea{flex:1 0 100%;width:100%;min-height:96px;background:var(--paper);color:var(--ink);padding:10px;border:1px solid var(--line);border-radius:9px;font:inherit}
+body.ec3-large main :is(td,p,li){font-size:19px!important;line-height:1.85!important}
+@media print{.ec3{display:none!important}}
+</style>
+<script>
+(()=>{
+ const make=(host,tag,t)=>{const el=document.createElement(tag);el.textContent=t;host.append(el);return el};
+ const load=(k)=>{try{return localStorage.getItem('pe.v3.economy.'+k)||''}catch{return ''}};
+ const save=(k,t)=>{try{localStorage.setItem('pe.v3.economy.'+k,t);return true}catch{return false}};
+ let speaking=0;
+ function stop(){speaking++;window.speechSynthesis?.cancel()}
+ window.addEventListener('pagehide',stop);
+ const container=make(document.querySelector('main .hero'),'div','');container.className='ec3';
+ const large=make(container,'button','Larger text');
+ function apply(v){document.body.classList.toggle('ec3-large',v);large.setAttribute('aria-pressed',String(v));large.textContent=v?'Standard text':'Larger text'}
+ apply(load('large')==='yes');large.onclick=()=>{const v=!document.body.classList.contains('ec3-large');apply(v);save('large',v?'yes':'no')};
+ const last=load('last');if(/^ch\d+$/.test(last)&&document.getElementById(last))make(container,'button','Continue chapter '+last.slice(2)).onclick=()=>document.getElementById(last).scrollIntoView();
+ const observer=new IntersectionObserver(items=>{for(const item of items)if(item.isIntersecting)save('last',item.target.id)},{rootMargin:'0px 0px -30% 0px'});
+ document.querySelectorAll('.chapter h2[id]').forEach(h=>{
+  if(h.id==='ch0')return;observer.observe(h);
+  const bar=document.createElement('div');bar.className='ec3';h.after(bar);
+  const memo=make(bar,'button','My chapter notes');memo.onclick=()=>{
+   let edit=bar.querySelector('textarea');if(edit){edit.focus();return}
+   edit=make(bar,'textarea','');edit.setAttribute('aria-label','Personal chapter notes');edit.value=load(h.id);edit.focus();
+   const btn=make(bar,'button','Save notes'),msg=make(bar,'span','');msg.setAttribute('role','status');btn.onclick=()=>msg.textContent=save(h.id,edit.value)?'Saved on this device':'Storage unavailable';
+  };
+  if('speechSynthesis' in window){
+   const lang=make(bar,'select','');lang.setAttribute('aria-label','Reading language');lang.add(new Option('Hindi','hi-IN'));lang.add(new Option('English','en-IN'));
+   make(bar,'button','Read aloud').onclick=()=>{stop();const id=speaking;const parts=[...h.closest('.chapter').querySelectorAll('tbody tr:not([hidden])')].map(r=>r.innerText).filter(Boolean);
+    const next=()=>{if(id!==speaking||!parts.length)return;const v=new SpeechSynthesisUtterance(parts.shift());v.lang=lang.value;v.onend=next;speechSynthesis.speak(v)};next()};
+   make(bar,'button','Stop reading').onclick=stop;
+  }
+ });
+ document.querySelector('#openQuiz').addEventListener('click',stop);
+})();
+</script>
+</body></html>
