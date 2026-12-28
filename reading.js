@@ -71,5 +71,5 @@ new MutationObserver(()=>{if(!$('.peAudio')){cleanup();cleanup=()=>{}}}).observe
 /* Load independent extensions after the existing reader has initialized. */
 window.peV2Ready=(async()=>{
  const load=src=>new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.onload=resolve;s.onerror=()=>reject(new Error(src+' failed to load'));document.head.append(s)});
- for(const src of ['endgame-tests.js','endgame.js','day17-practice.js','offline.js','v2.js','v21.js','portal-switch.js']){try{await load(src+'?v=20261228-4')}catch(e){console.error(e.message)}}
+ for(const src of ['endgame-tests.js','endgame.js','day17-practice.js','offline.js','v2.js','v21.js','portal-switch.js','economy-entry.js']){try{await load(src+'?v=20261228-5')}catch(e){console.error(e.message)}}
 })();

@@ -25,7 +25,8 @@ The exam selector in the header area links both portals directly. Each portal ke
 | Daily study programme | 28 days |
 | Original study/test resources available | Days 01–17, including two local full-length tests |
 | Daily practice MCQs | 1,575 across 45 sets |
-| General study notes | 9 subjects · 277 chapters |
+| Study notes library | 10 subjects · 298 chapters (277 native + 21 Economy) |
+| Economy module | 21 chapters · 500 practice/test MCQs · 360 revision points |
 | THE CONCLUSION (PYQ notes) | 11 subjects · 44 chapters |
 | Unique bank items mapped to THE CONCLUSION | 6,555 |
 | BPSC-labelled unique mapped items | 1,302 |
@@ -91,7 +92,7 @@ Open **Exam Mission Arena** from Home or the exam-wise Practice area of PYQ Anal
 
 ### 2. Chapter-wise study notes
 
-The main study library contains 277 chapters across nine subjects: Ancient History, Medieval History, Modern History, Indian Polity, Indian Geography, World Geography, Physics, Chemistry and Biology.
+The main study library contains 298 chapters across ten subjects: Ancient History, Medieval History, Modern History, Indian Polity, Indian Geography, World Geography, Physics, Chemistry, Biology and Economy. The original native reader retains its 277 chapters and existing progress tracker; the [Economy reader](https://edutech.dipanshupriyadarshi.co.in/economy/) adds 21 chapters, 500 original supplied practice/test MCQs, 360 revision checkboxes, one 66-page notes PDF and six graph PDF files. Its revision records and quiz sessions are separate from the native PYQ analytics. It is accessible directly from Study notes and uses the original Economy storage keys. Economy assets are cached by the updated service worker for offline use after successful installation.
 
 Read and revise notes, search within chapters, annotate content, and access related practice where a question-bank mapping is available.
 
