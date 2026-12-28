@@ -17,6 +17,7 @@ dayFiles[17]='data/day17.js';
 })();
 (()=>{
 const bundled={"17-0":"audio/day17-geography.m4a","17-1":"audio/day17-bihar-history.m4a","1-0": "audio/day01-history.m4a", "1-2": "audio/day01-science.m4a", "2-0": "audio/day02-history.m4a", "2-1": "audio/day02-science.m4a", "3-0": "audio/day03-history.m4a", "3-1": "audio/day03-science.m4a", "4-0": "audio/day04-history.m4a", "4-1": "audio/day04-science.m4a", "5-0": "audio/day05-history.m4a", "5-1": "audio/day05-science.m4a", "7-0": "audio/day07-history.m4a", "7-1": "audio/day07-science.m4a", "8-0": "audio/day08-history.m4a", "8-1": "audio/day08-science.m4a", "9-0": "audio/day09-history.m4a", "9-1": "audio/day09-science.m4a", "10-0": "audio/day10-history.m4a", "10-1": "audio/day10-science.m4a", "11-0": "audio/day11-history.m4a", "11-1": "audio/day11-science.m4a", "13-0": "audio/day13-history.m4a", "13-1": "audio/day13-science.m4a", "14-0": "audio/day14-bihar-special.m4a", "14-1": "audio/day14-geography.m4a", "15-0": "audio/day15-bihar-special.m4a", "15-1": "audio/day15-geography.m4a", "16-0": "audio/day16-bihar-special.m4a", "16-1": "audio/day16-geography.m4a"};
+window.peBundledAudio=Object.freeze({...bundled});
 const $=s=>document.querySelector(s), get=(k,d)=>{try{return JSON.parse(localStorage.getItem('pe2:'+k))??d}catch{return d}},save=(k,x)=>{try{localStorage.setItem('pe2:'+k,JSON.stringify(x));return true}catch{return false}};
 const css=document.createElement('style');css.textContent=`
 #peTint,.peDialog:after{content:"";position:fixed;inset:0;pointer-events:none;background:rgba(255,155,24,var(--warm,0));mix-blend-mode:multiply;z-index:2147483647}
@@ -65,4 +66,10 @@ const day=dailyDay,read=dailyRead;
 dailyDay=function(n){const result=day(n);Promise.resolve(result).then(()=>{document.querySelectorAll('.daily-subject').forEach(card=>{const btn=card.querySelector('button[onclick^="dailyRead"]'),m=btn?.getAttribute('onclick').match(/dailyRead\((\d+),(\d+)\)/);if(m&&+m[1]===+n&&!card.querySelector('.pePractice')){if(bundled[n+'-'+m[2]]){let badge=document.createElement('small');badge.textContent=' · ♫ Audio available';badge.style.cssText='font-weight:500;font-size:13px;color:var(--muted)';card.querySelector('h3').append(badge)}practice(+n,+m[2],btn.parentNode);let check=card.querySelector('.daily-check');if(check)check.parentNode.append(check)}})});return result};
 dailyRead=function(n,i){cleanup();read(n,i);addWarm($('.daily-readerbar'));sound(n,i)};
 new MutationObserver(()=>{if(!$('.peAudio')){cleanup();cleanup=()=>{}}}).observe($('#app'),{childList:true});
+})();
+
+/* Load independent extensions after the existing reader has initialized. */
+window.peV2Ready=(async()=>{
+ const load=src=>new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.onload=resolve;s.onerror=()=>reject(new Error(src+' failed to load'));document.head.append(s)});
+ for(const src of ['endgame-tests.js','endgame.js','day17-practice.js','offline.js','v2.js']){try{await load(src+'?v=20261228-1')}catch(e){console.error(e.message)}}
 })();
