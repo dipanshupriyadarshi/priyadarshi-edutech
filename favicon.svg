@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <title>Priyadarshi Edutech</title>
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="#0E2037"/>
+  <path d="M29 23c-4-4-9-5-15-5v25c6 0 11 1 15 5z" fill="#F5FBFF"/>
+  <path d="M35 23c4-4 9-5 15-5v25c-6 0-11 1-15 5z" fill="#45DBC5"/>
+</svg>

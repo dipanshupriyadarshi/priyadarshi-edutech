@@ -1,5 +1,16 @@
 (()=>{
 'use strict';
+// Publish tab and home screen icons even without service worker support.
+for(const [rel,href,sizes,type] of [
+ ['icon','favicon-32.png','32x32','image/png'],
+ ['icon','favicon.svg','any','image/svg+xml'],
+ ['apple-touch-icon','apple-touch-icon.png','180x180','image/png']
+]){
+ const link=document.createElement('link');
+ Object.assign(link,{rel,href,type});
+ link.setAttribute('sizes',sizes);
+ document.head.append(link);
+}
 if(!('serviceWorker' in navigator)||!('caches' in window))return;
 let manifest=document.createElement('link');manifest.rel='manifest';manifest.href='manifest.webmanifest';document.head.append(manifest);
 let theme=document.createElement('meta');theme.name='theme-color';theme.content='#132541';document.head.append(theme);
