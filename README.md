@@ -8,6 +8,30 @@ A responsive, installable BPSC preparation portal that brings together previous-
 
 **Latest release: V3.1 — Daily study and exam review** (28 December 2026). Hosted on GitHub Pages at the existing custom HTTPS domain. Core features run entirely in the browser; no account or backend is required.
 
+## हिंदी अध्ययन · Hindi reading and PYQs
+
+Open **Preparation centre → हिंदी अध्ययन**. Choose **हिंदी**, **English + हिंदी** or **English**. Select a chapter, practise one subject, or start a timed test. In Study Notes, **हिंदी उपलब्ध** identifies chapters with Hindi body text.
+
+All **277 general chapter titles** are translated. **16 of 277 chapters** have Hindi body text, including Ancient History 1 from the earlier release. The other 261 have Hindi titles only. The separate Economy reader has its own language switch.
+
+| General subject | Chapters with Hindi text |
+| --- | --- |
+| Ancient History | 1, 13 |
+| Medieval History | 5 |
+| Modern History | 20, 28, 32, 33, 38, 42 |
+| Physics | 2, including the 70 instrument entries |
+| Chemistry | 17 |
+| Biology | 6 |
+| Polity | 4 |
+| Indian Geography | 5, 21 |
+| World Geography | 38 |
+
+**40 original PYQs** have Hindi questions, options and concise explanations, five each in Environment, Geography, Polity, Science, Modern History, Ancient History, Medieval History and Indian Geography. Review flags can reduce the eligible count. These questions use existing IDs, scoring, bookmarks and progress. Test mode keeps explanations hidden until submission.
+
+The new translations were checked against the English source and original key positions. This is a language review, not independent verification of historical claims or official answers. The pack does not translate all PYQs, separate PYQ notes or source PDFs.
+
+[Hindi data](hindi.js) ships with the offline shell after a successful online update. The reader matches source text before applying a translation. If a chapter or question changes, review its translation and source fields together. Optional browser translation remains available for uncovered content on supported devices.
+
 ## What changed in V3.1
 
 - **Preparation centre** shows the exam countdown when you set a target in Study insights. Start with due revision, then continue the next incomplete day. Review now takes up to ten screened questions.
@@ -295,7 +319,7 @@ Never clear browser storage without preserving applicable backups. Changing the 
 
 ## Roadmap
 
-- Review Hindi translations for the remaining subjects and package them for devices without native translation.
+- Extend the Hindi pack to remaining chapter bodies, PYQ notes and questions after source review.
 
 - Source-by-source factual question audit and validated corrections; complete missing explanations.
 - Continue verified day-wise updates as original Endgame tests become available.
