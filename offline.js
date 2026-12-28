@@ -33,11 +33,62 @@ window.peOffline=async function(){
  if(registration)btn(body,'Check for updates',async()=>{try{await registration.update();p(registration.waiting?'Update ready. Reopen this menu to apply.':registration.installing?'Downloading update. Reopen this menu when ready.':'No pending update.')}catch{p('Could not check for updates. Connect to the internet and try again.')}});
  if(registration?.waiting)btn(body,'Apply website update',()=>{navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true});registration.waiting.postMessage('PE_ACTIVATE_UPDATE')});
  let cache;try{cache=await caches.open('pe-v2-offline-v1')}catch(e){p('Browser cache unavailable.');return}
- for(let n=1;n<=28;n++){let paths=files(n);if(!paths.length)continue;let r=document.createElement('div');r.className='v2-row v2-item';body.append(r);
- let label=document.createElement('strong');label.textContent='Day '+n;r.append(label);
- let output=document.createElement('small');r.append(output);const check=async()=>{let count=0;for(let f of paths)if(await cache.match(f))count++;output.textContent=count+'/'+paths.length+' files saved';return count};await check();
- let download=btn(r,'Save offline',async()=>{download.disabled=true;try{for(let f of paths){if(await cache.match(f))continue;output.textContent='Saving '+f.split('/').pop()+'…';let res=await fetch(f,{cache:'no-cache'});if(!res.ok||res.status===206)throw Error('Unavailable');await cache.put(f,res)}await check()}catch(e){output.textContent='Save incomplete. Retry online or free browser storage.'}finally{download.disabled=false}});
- btn(r,'Remove offline copies',async()=>{if(!confirm('Remove only Day '+n+' offline copies? Study progress stays saved.'))return;for(let f of paths)await cache.delete(f);await check()});
+ const saved=new Set((await cache.keys()).map(k=>k.url));
+ const cached=f=>saved.has(new URL(f,document.baseURI).href);
+ for(let n=1;n<=28;n++){
+  const paths=files(n);
+  if(!paths.length)continue;
+  const r=document.createElement('div');r.className='v2-row v2-item';body.append(r);
+  const label=document.createElement('strong');label.textContent='Day '+n;r.append(label);
+  const output=document.createElement('small');output.setAttribute('role','status');r.append(output);
+  const pieces=new Map();
+  function refresh(){
+   output.textContent=paths.filter(cached).length+'/'+paths.length+' files saved';
+   for(const [file,{button,name}] of pieces){
+    button.disabled=cached(file);
+    button.textContent=cached(file)?'✓ '+name:name;
+   }
+  }
+  async function saveFiles(selection){
+   const buttons=r.querySelectorAll('button');
+   buttons.forEach(x=>x.disabled=true);
+   let failed=false;
+   try{
+    for(const file of selection){
+     if(!await cache.match(file)){
+      output.textContent='Saving '+file.split('/').pop()+'…';
+      const response=await fetch(file,{cache:'no-cache'});
+      if(response.status!==200)throw Error('Incomplete download');
+      await cache.put(file,response);
+     }
+     saved.add(new URL(file,document.baseURI).href);
+    }
+   }catch{failed=true}
+   finally{
+    buttons.forEach(x=>x.disabled=false);refresh();
+    if(failed)output.textContent+=' · Incomplete. Connect or free storage and retry.';
+   }
+  }
+  btn(r,'Save offline',()=>saveFiles(paths));
+  btn(r,'Remove offline copies',async()=>{
+   if(!confirm('Remove only Day '+n+' offline copies? Study progress stays saved.'))return;
+   try{for(const file of paths){await cache.delete(file);saved.delete(new URL(file,document.baseURI).href)}refresh()}
+   catch{refresh();output.textContent+=' · Removal incomplete.'}
+  });
+  if(paths.length>1){
+   const details=document.createElement('details'),title=document.createElement('summary');
+   title.textContent='Choose files';title.style.cursor='pointer';details.style.flexBasis='100%';
+   details.append(title);r.append(details);
+   for(const file of paths){
+    const id=Object.keys(audio).find(k=>audio[k]===file);
+    const subject=id&&DAILY28[n]?.[Number(id.split('-')[1])]?.subject;
+    const name=file===dayFiles[n]?'Save notes only':'Audio · '+(subject||file.split('/').pop());
+    const button=btn(details,name,()=>saveFiles([file]));
+    button.style.margin='6px 6px 0 0';
+    pieces.set(file,{button,name});
+   }
+  }
+  refresh();
  }
 };
 })();

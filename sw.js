@@ -1,5 +1,5 @@
 /* Serve the installed shell immediately. Refresh in the background. */
-const SHELL='pe-v2-shell-20261228-11',OFFLINE='pe-v2-offline-v1';
+const SHELL='pe-v2-shell-20261228-12',OFFLINE='pe-v2-offline-v1';
 const files=['./','favicon.ico','favicon.svg','favicon-32.png','apple-touch-icon.png','economy/languages.js','reading.js','daily-questions.js','day17-practice.js','endgame-tests.js','endgame.js','v2.js','v21.js','portal-switch.js','economy-entry.js','offline.js','manifest.webmanifest','icon-192.png','icon-512.png','edutech-assets/item129.jpeg','edutech-assets/item1.ttf','edutech-assets/item2.ttf','edutech-assets/item3.ttf','edutech-assets/item4.ttf','edutech-assets/item5.ttf','edutech-assets/item6.ttf'];
 const economyFiles=['economy/','economy/Priyadarshi_Edutech_Economy.pdf','economy/Curve_1.pdf','economy/Curve_2.pdf','economy/Curve_3.pdf','economy/Curve_4.pdf','economy/Curve_5.pdf','economy/Economy_All_Curves.pdf'];
 
@@ -7,7 +7,9 @@ const href=f=>new URL(f,self.registration.scope).href;
 const pages=new Map([...files,...economyFiles].map(f=>[href(f),href(f)]));
 for(const f of ['./','economy/'])pages.set(href(f+'index.html'),href(f));
 const pdfs=economyFiles.slice(1).map(href);
-const shell=()=>caches.open(SHELL);
+// Share one handle across concurrent shell requests. Retry transient storage errors.
+let opened;
+const shell=()=>opened??=caches.open(SHELL).catch(err=>{opened=null;throw err});
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await shell();
  await c.addAll([...files,'economy/'].map(f=>new Request(href(f),{cache:'no-cache'})));
@@ -53,7 +55,7 @@ async function refresh(c,key){
  }catch{checked.delete(key)}
 }
 async function handle(r,url,key,background){
- const c=await caches.open(key?SHELL:OFFLINE);
+ const c=await (key?shell():caches.open(OFFLINE));
  const dest=key||url;
  const hit=await c.match(dest);
  const pdf=pdfs.includes(key);

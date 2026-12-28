@@ -1,4 +1,4 @@
-# Priyadarshi Edutech V3.0
+# Priyadarshi Edutech V3.1
 
 **रुक जाना नहीं | An initiative by [Dipanshu Priyadarshi](https://www.dipanshupriyadarshi.co.in)**
 
@@ -6,7 +6,17 @@ A responsive, installable BPSC preparation portal that brings together previous-
 
 **[🌐 Open the live website](https://edutech.dipanshupriyadarshi.co.in/)** · **[Endgame 72 original tests](https://sites.google.com/view/endgame72/home)** · **[Mapping report](ENDGAME72-MAPPING.md)** · **[V2.1 audit](V21-AUDIT.md)**
 
-**Latest release: V3.0 — Smart BPSC Preparation Platform** (28 December 2026). Hosted on GitHub Pages at the existing custom HTTPS domain. Core features run entirely in the browser; no account or backend is required.
+**Latest release: V3.1 — Daily study and exam review** (28 December 2026). Hosted on GitHub Pages at the existing custom HTTPS domain. Core features run entirely in the browser; no account or backend is required.
+
+## What changed in V3.1
+
+- **Preparation centre** shows the exam countdown when you set a target in Study insights. Start with due revision, then continue the next incomplete day. Review now takes up to ten screened questions.
+- **My Exam Readiness → 12 weeks** shows 84 dates from local study history. Select a day for study minutes, attempts and accuracy. Open **Subject accuracy & weak topics** for the latest answer breakdown and short retry sets.
+- **PYQ sessions** offer Focus mode and optional Swipe questions. Swipe left or right on question text to move forward or back. Buttons remain available. Focus mode hides the palette during practice without stopping the clock.
+- **Session review → Confidence & negative marks** groups scored responses by Sure, Doubtful, Guess or Unrated. Each group shows deductions and net marks at the selected penalty. Retry screened errors or download the session JSON with per-question confidence and penalty.
+- **Chapter reader** remembers Compact, Comfortable or Wide line spacing. On browsers with an on-device English-to-Hindi translator, select Hindi or Bilingual and request a translation of visible source lines. In supported PYQ sessions choose **हिन्दी सहायता** for the current question and options. Explanations are included only when revealed. The browser may need to download a model. Machine translations are temporary and require verification. They do not replace the original notes, print content, keys or the existing Economy language pack.
+- **Offline & install → Choose files** saves just the day notes or an individual bundled lecture. Save the notes too if you need to reopen that day offline. The full-day option remains available.
+- The service worker reuses its shell cache handle. Independent extensions can load without waiting for the ordered scripts. Existing offline days, bookmarks and progress keep their storage keys. The open-book favicon is shared across the main site and Economy.
 
 ## V3.0 study tools
 
@@ -211,13 +221,13 @@ Two browser regression suites were run on the actual repository files, including
 
 ### Online
 
-Visit **[edutech.dipanshupriyadarshi.co.in](https://edutech.dipanshupriyadarshi.co.in/)** and use the dashboard. The Preparation Centre links to the new V2.1 tools; the original Exam Mission Arena, notes library, PYQ sessions and 28-day planner remain available.
+Visit **[edutech.dipanshupriyadarshi.co.in](https://edutech.dipanshupriyadarshi.co.in/)** and use the dashboard. The Preparation Centre links to the study tools; the original Exam Mission Arena, notes library, PYQ sessions and 28-day planner remain available.
 
 ### Install and study offline
 
 1. Open the website in a modern browser over HTTPS.
 2. Open **Offline & install**, or use the browser's Install app / Add to Home Screen option when available.
-3. Select a day and **Save offline** to cache available data and audio. A saved day can be reopened without a network connection.
+3. Select a day and **Save offline** to cache available data and audio, or use **Choose files** for individual downloads. A saved day can be reopened without a network connection.
 4. Original Endgame tests and any other external websites require internet.
 5. Use **Apply website update** when offered. If an older version is cached, refresh the page (or use a hard refresh, e.g. Ctrl + F5 on supported desktop browsers).
 
@@ -284,6 +294,8 @@ Progress, question history, daily/Endgame checkboxes, chapter coverage, preferen
 Never clear browser storage without preserving applicable backups. Changing the website origin or browser profile can make saved data unavailable.
 
 ## Roadmap
+
+- Review Hindi translations for the remaining subjects and package them for devices without native translation.
 
 - Source-by-source factual question audit and validated corrections; complete missing explanations.
 - Continue verified day-wise updates as original Endgame tests become available.
