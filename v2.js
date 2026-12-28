@@ -58,14 +58,14 @@ function schedule(q,weak,m){
 }
 function record(q){
  let k=key(q),m=details(q),a=answers[k];if(!valid(q)||!a||m.logged)return;
- m.logged=true;let correct=a===q.answer,x=today();x.n++;if(correct)x.right++;
+ m.logged=true;let correct=a===q.answer,x=today();x.n++;if(x.restart)x.afterReset=true;if(correct)x.right++;
  schedule(q,!correct||m.conf==='Guess'||m.conf==='Doubtful'||m.flag,m);put('review',review);dirty=true;flush()
 }
 setInterval(()=>{
  if(document.hidden||Date.now()-inputAt>90000&&!Array.from(root.querySelectorAll('audio')).some(a=>!a.paused))return;
  let qtime=$s('#v2-qtime');if(qtime&&!done&&list[i])qtime.textContent=clock(++details(list[i]).sec);
  else if(!$s('.daily-reader,#noteContent,.daily-shell,.test-split-shell')&&!document.querySelector('.peDialog'))return;
- today().sec++;dirty=true;if(today().sec%15===0)flush()
+ today().sec++;if(today().restart)today().afterReset=true;dirty=true;if(today().sec%15===0)flush()
 },1000);
 window.addEventListener('scroll',()=>{if(readKey&&($s('.daily-reader')||$s('#noteContent'))){positions[readKey]=window.scrollY;dirty=true}},{passive:true});
 function dialog(title){let d=node('dialog','v2-dlg'),h=row(d);text(h,title,'h2');button(h,'Close',()=>d.close());let body=row(d,'v2-body');document.body.append(d);d.onclose=()=>d.remove();d.showModal();return [d,body]}
@@ -156,12 +156,74 @@ function localBackup(){let [d,b]=dialog('Device backup');text(b,'Export study se
  button(b,'Export progress backup',()=>{let x={};for(let i=0;i<localStorage.length;i++){let k=localStorage.key(i);if(/^(bpsc|priyadarshi|edutech\.|pe\.|pe2:|peStudy)/i.test(k))x[k]=localStorage.getItem(k)}let u=URL.createObjectURL(new Blob([JSON.stringify({format:'priyadarshi-progress-v2',data:x},null,2)],{type:'application/json'})),a=node('a');a.href=u;a.download='Priyadarshi-progress-'+date()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),10000)});
  text(b,'Cloud synchronization requires an authorized backend and Google OAuth configuration. It is not currently connected.');
 }
-function streak(){let n=0;for(let i=0;i<366;i++){let a=days[date(-i)];if(a?.sec||a?.n)n++;else if(i===0)continue;else break}return n}
+function streak(){
+ let n=0;
+ for(let i=0;i<366;i++){
+  const a=days[date(-i)];
+  if(a?.restart){if(a.afterReset)n++;break}
+  if(a?.sec||a?.n||a?.studied)n++;else if(i)break;
+ }
+ return n
+}
+function drawMetrics(m){
+ const x=today();m.replaceChildren();
+ for(const [v,l] of [[Math.floor(x.sec/60)+'m','Study today'],[String(x.n),'PYQs attempted'],[pct(x.right,x.n),'Today’s accuracy'],[String(streak()),'Day streak']]){
+  const q=row(m,'');text(q,v,'strong');text(q,l,'small')
+ }
+}
+function replaceDays(next){
+ for(const k of Object.keys(days))delete days[k];
+ Object.assign(days,next);
+ const m=$s('.v2-dashboard .v2-metrics');if(m)drawMetrics(m)
+}
+window.addEventListener('storage',e=>{
+ if(e.key===prefix+'days'&&e.newValue){
+  const next=get('days',null);
+  if(next&&next._resetId!==days._resetId)replaceDays(next)
+ }
+});
+function resetDashboard(){
+ const [d,b]=dialog('Reset dashboard');
+ d.setAttribute('aria-label','Reset dashboard');d.style.maxWidth='min(94vw,540px)';
+ const choices=[
+  ['Reset today’s activity','Clear today’s time, attempts and accuracy. Earlier days remain.'],
+  ['Reset study time','Clear only today’s study time. Keep attempts, accuracy and streak.'],
+  ['Reset performance','Clear only today’s PYQ attempts and accuracy. Keep study time and streak.'],
+  ['Reset day streak','Start at zero. Your next recorded activity starts a new streak. Keep all daily records.'],
+  ['Reset all dashboard statistics','Erase daily time, PYQ counts, accuracy and streak for all dates, including the Study insights activity chart.']
+ ];
+ function menu(){
+  b.replaceChildren();text(b,'Choose what to reset on this device. Notes, bookmarks, highlights, test results and revision history stay saved.');
+  for(const [i,[label,info]] of choices.entries()){
+   const item=row(b,'v2-item');button(item,label,()=>confirmReset(i)).style.minHeight='44px';text(item,info,'p')
+  }
+ }
+ function confirmReset(i){
+  const [label,info]=choices[i];b.replaceChildren();text(b,label+'?','h3');text(b,info);text(b,'This cannot be undone. Only this device is affected.');
+  const actions=row(b);button(actions,'Cancel',()=>d.close()).focus();
+  const confirm=button(actions,'Confirm reset',()=>{
+   flush();
+   const day=date(),next=i===4?{}:{...days},a={...today()};
+   if(i===0){next[day]={sec:0,n:0,right:0,restart:!!a.restart}}
+   if(i===1||i===2){
+    a.studied=!!(a.studied||a.sec||a.n);
+    if(i===1)a.sec=0;else a.n=a.right=0;
+    next[day]=a
+   }
+   if(i===3)next[day]={...a,restart:true,afterReset:false};
+   next._resetId=String(Date.now());
+   if(!put('days',next)){text(b,'Could not save. Check browser storage and try again.');return}
+   replaceDays(next);d.close()
+  });confirm.style.cssText='background:#b42318;color:white;min-height:44px'
+ }
+ menu()
+}
 function dashboard(){
  if($s('.v2-dashboard'))return;const hero=$s('.hero');if(!hero)return;let x=today(),box=node('section','v2-dashboard');
  text(box,'Your study dashboard','h2');text(box,'Activity recorded on this device from V2 onward. Existing revision history is preserved.');
- let m=row(box,'v2-metrics');for(let [v,l] of [[Math.floor(x.sec/60)+'m','Study today'],[String(x.n),'PYQs attempted'],[pct(x.right,x.n),'Today’s accuracy'],[String(streak()),'Day streak']]){let q=row(m,'');text(q,v,'strong');text(q,l,'small')}
+ drawMetrics(row(box,'v2-metrics'));
  let bar=row(box);button(bar,'Daily targets',()=>dailyHome());button(bar,'Revision due · '+due().length,notebook);button(bar,'Study insights',insights);button(bar,'Search · Ctrl+K',search);button(bar,'Reading preferences',showPreferences);button(bar,'Reading notebook',studyNotebook);button(bar,'Device backup',localBackup);if(window.peOffline)button(bar,'Offline & install',()=>window.peOffline());
+ button(bar,'Reset dashboard',resetDashboard);
  hero.after(box)
 }
 renderHome=function(...args){readKey=null;flush();let res=baseHome.apply(this,args);dashboard();return res};
