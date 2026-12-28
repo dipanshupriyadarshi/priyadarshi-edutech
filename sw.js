@@ -1,7 +1,7 @@
 /* Core files network-first; selective offline copies persist across app updates. */
-const SHELL='pe-v2-shell-20261228-1',OFFLINE='pe-v2-offline-v1';
-const files=['./','reading.js','daily-questions.js','day17-practice.js','endgame-tests.js','endgame.js','v2.js','offline.js','manifest.webmanifest','icon-192.png','icon-512.png','edutech-assets/item129.jpeg','edutech-assets/item1.ttf','edutech-assets/item2.ttf','edutech-assets/item3.ttf','edutech-assets/item4.ttf','edutech-assets/item5.ttf','edutech-assets/item6.ttf'];
-self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(SHELL);await c.addAll(files)})()));
+const SHELL='pe-v2-shell-20261228-2',OFFLINE='pe-v2-offline-v1';
+const files=['./','reading.js','daily-questions.js','day17-practice.js','endgame-tests.js','endgame.js','v2.js','v21.js','offline.js','manifest.webmanifest','icon-192.png','icon-512.png','edutech-assets/item129.jpeg','edutech-assets/item1.ttf','edutech-assets/item2.ttf','edutech-assets/item3.ttf','edutech-assets/item4.ttf','edutech-assets/item5.ttf','edutech-assets/item6.ttf'];
+self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(SHELL);await c.addAll(files.map(f=>new Request(f,{cache:'reload'})))})()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('pe-v2-shell-')&&k!==SHELL)await caches.delete(k);await clients.claim()})()));
 self.addEventListener('message',e=>{if(e.data==='PE_ACTIVATE_UPDATE')self.skipWaiting()});
 async function cached(r){return (await caches.open(OFFLINE)).match(r,{ignoreSearch:true})}
@@ -21,6 +21,6 @@ self.addEventListener('fetch',e=>{
    return new Response('Resource unavailable offline',{status:503})
   }
   const c=await caches.open(SHELL);
-  try{let res=await fetch(r);if(res.ok){let k=r.mode==='navigate'?new URL('./',self.registration.scope):new URL(u.origin+u.pathname);await c.put(k.toString(),res.clone())}return res}catch{let hit=r.mode==='navigate'?await c.match(new URL('./',self.registration.scope).toString()):await c.match(new URL(u.origin+u.pathname).toString());return hit||new Response('Not cached',{status:503})}
+  try{let res=await fetch(new Request(r,{cache:'no-cache'}));if(res.ok){let k=r.mode==='navigate'?new URL('./',self.registration.scope):new URL(u.origin+u.pathname);await c.put(k.toString(),res.clone())}return res}catch{let hit=r.mode==='navigate'?await c.match(new URL('./',self.registration.scope).toString()):await c.match(new URL(u.origin+u.pathname).toString());return hit||new Response('Not cached',{status:503})}
  })())
 });
