@@ -12,23 +12,23 @@ A responsive, installable BPSC preparation portal that brings together previous-
 
 Open **Preparation centre → हिंदी अध्ययन**. Choose **हिंदी**, **English + हिंदी** or **English**. Select a chapter, practise one subject, or start a timed test. In Study Notes, **हिंदी उपलब्ध** identifies chapters with Hindi body text.
 
-All **277 general chapter titles** are translated. **16 of 277 chapters** have Hindi body text, including Ancient History 1 from the earlier release. The other 261 have Hindi titles only. The separate Economy reader has its own language switch.
+All **277 general chapter titles** are translated. **24 of 277 chapters** have Hindi body text, including Ancient History 1 from the earlier release. The other 253 have Hindi titles only. The separate Economy reader has its own language switch.
 
 | General subject | Chapters with Hindi text |
 | --- | --- |
 | Ancient History | 1, 13 |
 | Medieval History | 5 |
-| Modern History | 20, 28, 32, 33, 38, 42 |
+| Modern History | 19, 20, 28, 30, 32, 33, 38, 40, 42, 43, 50, 53 |
 | Physics | 2, including the 70 instrument entries |
 | Chemistry | 17 |
 | Biology | 6 |
-| Polity | 4 |
+| Polity | 4, 32, 33 |
 | Indian Geography | 5, 21 |
 | World Geography | 38 |
 
-**40 original PYQs** have Hindi questions, options and concise explanations, five each in Environment, Geography, Polity, Science, Modern History, Ancient History, Medieval History and Indian Geography. Review flags can reduce the eligible count. These questions use existing IDs, scoring, bookmarks and progress. Test mode keeps explanations hidden until submission.
+**64 of 15,689 original PYQ records** have packaged Hindi questions, options and concise explanations. This includes 19 Polity, 15 Modern History and five each in Environment, Geography, Science, Ancient History, Medieval History and Indian Geography. The remaining 15,625 records are outside this pack. Review flags can reduce the eligible count. These questions use existing IDs, scoring, bookmarks and progress. Test mode keeps explanations hidden until submission.
 
-The new translations were checked against the English source and original key positions. This is a language review, not independent verification of historical claims or official answers. The pack does not translate all PYQs, separate PYQ notes or source PDFs.
+The new translations were checked against the English source and original key positions. **Source check / तथ्य जाँच** appears in 13 chapters. The links support specific points in those callouts. They do not certify all statements in the chapter or the complete question bank. Corrections cover the September 1939 declaration, the Fifteenth Finance Commission reporting periods and former NITI Aayog officeholders. Original English text and scoring keys are preserved. Source links require a connection. The pack does not translate all PYQs, separate PYQ notes or source PDFs.
 
 [Hindi data](hindi.js) ships with the offline shell after a successful online update. The reader matches source text before applying a translation. If a chapter or question changes, review its translation and source fields together. Optional browser translation remains available for uncovered content on supported devices.
 

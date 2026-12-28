@@ -379,7 +379,39 @@ window.PEHindi={
    ],
    "19": [
     "Lucknow Session Of Congress (The Lucknow Pact)",
-    "कांग्रेस का लखनऊ अधिवेशन और लखनऊ समझौता"
+    "कांग्रेस का लखनऊ अधिवेशन और लखनऊ समझौता",
+    [
+     "CONTEXT OF THE SESSION",
+     " In December 1916, both the Indian National Congress and the Muslim League held their sessions in Lucknow.",
+     "OUTCOMES OF THE SESSION",
+     " Both parties passed separate resolutions demanding constitutional reforms and agreed to a pact to collaborate politically on a common program, known as the Lucknow Pact or Congress-League Programme.",
+     " Ambika Charan Mazumdar served as the president of Congress during this session.",
+     "SIGNIFICANCE OF THE LUCKNOW SESSION",
+     " The Lucknow session was significant for two primary reasons:",
+     "1. The Extremists, who had been expelled from Congress in 1907, were reintegrated into the Congress party.",
+     "2. A pact was established between the Congress and the League.",
+     " Notable figures such as Annie Besant and Bal Gangadhar Tilak played crucial roles in the return of the Extremists to Congress, while Muhammad Ali Jinnah and Tilak were instrumental in forming the Congress-League Pact.",
+     "DURATION OF THE ALLIANCE",
+     " The period from 1916 to 1922 marked a phase of consensus between Congress and the League, although the Lucknow Pact was essentially a temporary arrangement.",
+     " Despite this alliance, the Muslim League maintained its own identity and continued to advocate for Muslim interests independently.",
+     " The cooperation between the League and Congress lasted until 1922."
+    ],
+    [
+     "अधिवेशन की पृष्ठभूमि",
+     "दिसंबर 1916 में भारतीय राष्ट्रीय कांग्रेस और मुस्लिम लीग दोनों के अधिवेशन लखनऊ में हुए।",
+     "अधिवेशन के परिणाम",
+     "दोनों संगठनों ने संवैधानिक सुधारों के लिए अलग-अलग प्रस्ताव पारित किए और साझा राजनीतिक कार्यक्रम पर सहयोग करने का समझौता किया। इसे लखनऊ समझौता या कांग्रेस-लीग कार्यक्रम कहा गया।",
+     "इस अधिवेशन में कांग्रेस के अध्यक्ष अंबिका चरण मजूमदार थे।",
+     "लखनऊ अधिवेशन का महत्त्व",
+     "यह अधिवेशन मुख्यतः दो कारणों से महत्त्वपूर्ण था।",
+     "1. 1907 में कांग्रेस से अलग हुए गरम दल के नेता फिर कांग्रेस में शामिल हुए।",
+     "2. कांग्रेस और मुस्लिम लीग में समझौता हुआ।",
+     "गरम दल की वापसी में एनी बेसेंट और बाल गंगाधर तिलक की प्रमुख भूमिका थी। कांग्रेस-लीग समझौता कराने में मुहम्मद अली जिन्ना और तिलक ने महत्त्वपूर्ण भूमिका निभाई।",
+     "गठबंधन की अवधि",
+     "मूल पाठ 1916 से 1922 तक के समय को कांग्रेस और लीग की सहमति का दौर मानता है। लखनऊ समझौता अस्थायी व्यवस्था थी।",
+     "गठबंधन के दौरान भी मुस्लिम लीग ने अपनी अलग पहचान बनाए रखी और मुसलमानों के हितों की स्वतंत्र रूप से पैरवी की।",
+     "मूल पाठ के अनुसार लीग और कांग्रेस के बीच सहयोग 1922 तक चला।"
+    ]
    ],
    "20": [
     "Grand Delhi Darbar And Changes In Bengal",
@@ -447,7 +479,33 @@ window.PEHindi={
    ],
    "30": [
     "Independence (1929)",
-    "स्वाधीनता (1929)"
+    "स्वाधीनता (1929)",
+    [
+     " Historical Context: At the Ahmedabad Session of Congress in 1921, Maulana Hasrat Mohani defined Swaraj as complete independence from all forms of foreign control. He proposed a resolution demanding Congress adopt complete independence as its ultimate goal.",
+     " Leadership: C.R. Das was elected as the President of the Congress's Ahmedabad session, but the session was presided over by Hakeem Azmal Khan due to C.R. Das being in jail.",
+     " Calcutta Session of Congress (1928): At the Calcutta Session of Congress, a significant ultimatum was presented to the British Government: accept the recommendations of the Nehru Report or face a mass movement.",
+     " Lahore Session (1929): Due to the government's inaction regarding the Nehru Report, the Congress declared ‘Poorna Swaraj’ (Complete Independence) as its goal during the historic Lahore Session held in 1929 and headed by Jawahar Lal Nehru.",
+     "o Flag Hoisting: On 31st December 1929, with the stroke of midnight, Congress President Pt. Jawaharlal Nehru hoisted the Indian flag of Independence on the banks of the Ravi River.",
+     "o Resolutions Passed: In a sitting of the Congress Working Committee on 2nd January 1930, it was decided to celebrate 26th January 1930 as ‘Poorna Swaraj Day’ (Complete Independence Day) and to observe 26th January annually as ‘Poorna Swadhinta Divas’. In his presidential address, Nehru stated, \"We have one and only goal, that is complete independence.\"",
+     " Key Resolutions of the Lahore Session:",
+     "1. There is no benefit from the Round Table Conference.",
+     "2. Renunciation of the plan for a Dominion State in the Nehru Report.",
+     "3. The term Swaraj means Complete Independence.",
+     "4. The All India Congress will commence the Civil Disobedience Movement when deemed necessary."
+    ],
+    [
+     "ऐतिहासिक पृष्ठभूमि — 1921 में कांग्रेस के अहमदाबाद अधिवेशन में मौलाना हसरत मोहानी ने स्वराज का अर्थ हर प्रकार के विदेशी नियंत्रण से पूरी स्वतंत्रता बताया। उन्होंने पूर्ण स्वतंत्रता को कांग्रेस का अंतिम लक्ष्य बनाने का प्रस्ताव रखा।",
+     "अध्यक्षता — सी. आर. दास अध्यक्ष चुने गए थे। उनके जेल में होने के कारण हकीम अजमल ख़ाँ ने अधिवेशन की अध्यक्षता की।",
+     "कलकत्ता अधिवेशन (1928) — कांग्रेस ने ब्रिटिश सरकार को चेतावनी दी कि वह नेहरू रिपोर्ट की सिफारिशें स्वीकार करे, अन्यथा जन आंदोलन होगा।",
+     "लाहौर अधिवेशन (1929) — नेहरू रिपोर्ट पर सरकार की निष्क्रियता के बाद जवाहरलाल नेहरू की अध्यक्षता में कांग्रेस ने पूर्ण स्वराज को अपना लक्ष्य घोषित किया।",
+     "ध्वजारोहण — 31 दिसंबर 1929 की आधी रात को कांग्रेस अध्यक्ष जवाहरलाल नेहरू ने रावी नदी के किनारे स्वतंत्रता का झंडा फहराया।",
+     "प्रस्ताव — 2 जनवरी 1930 की बैठक में कांग्रेस कार्यसमिति ने 26 जनवरी 1930 को पूर्ण स्वराज दिवस और हर वर्ष 26 जनवरी को पूर्ण स्वाधीनता दिवस मनाने का निर्णय लिया। नेहरू ने अपने अध्यक्षीय भाषण में पूर्ण स्वतंत्रता को एकमात्र लक्ष्य बताया।",
+     "लाहौर अधिवेशन के मुख्य प्रस्ताव",
+     "1. गोलमेज सम्मेलन में शामिल होने से कोई लाभ नहीं होगा।",
+     "2. नेहरू रिपोर्ट में प्रस्तावित डोमिनियन दर्जे की योजना छोड़ दी जाए।",
+     "3. स्वराज का अर्थ पूर्ण स्वतंत्रता है।",
+     "4. अखिल भारतीय कांग्रेस उचित समय पर सविनय अवज्ञा आंदोलन शुरू करेगी।"
+    ]
    ],
    "31": [
     "Civil Disobedience Movement",
@@ -541,7 +599,27 @@ window.PEHindi={
    ],
    "40": [
     "Second World War",
-    "द्वितीय विश्वयुद्ध"
+    "द्वितीय विश्वयुद्ध",
+    [
+     " Beginning of World War II: World War II commenced in September 1939, marked by Germany's attack on Poland on September 1, 1939. The war lasted for six years, concluding in September 1945.",
+     " Congress's Demands: In response to the war, the Indian National Congress demanded India’s independence as a condition for participation in the conflict.",
+     " Viceroy's Actions: Lord Linlithgow, the Viceroy of India, unilaterally committed India to the war without the consent of the Congress and declared a state of emergency in the country.",
+     " Congress Working Committee's Response: The Congress Working Committee called for a clear announcement of the war's objectives and reiterated its demand for India's independence following the conclusion of the war.",
+     " Condemnation of Nazi Ideology: Congress passed a resolution condemning the Nazi attack on Poland and denounced the ideologies of Nazism and Fascism. The resolution emphasized that India could not participate in any war purportedly fought for the protection of democracy while it was itself striving for independence from British colonial rule.",
+     " Declaration of War Against Germany: On October 17, 1939, Lord Linlithgow announced that India would stand against Germany in the war, further solidifying India's involvement.",
+     " Consequences for Congress Provincial Cabinets: The inclusion of India in the war, without the authorization of Indian Provincial Cabinets, led to the resignation of all Congress provincial cabinets in protest.",
+     " Leadership During the War: Winston Churchill served as the British Prime Minister during World War II, holding office from 1940 to 1945, and again from 1951 to 1955."
+    ],
+    [
+     "द्वितीय विश्वयुद्ध की शुरुआत — 1 सितंबर 1939 को जर्मनी ने पोलैंड पर हमला किया। छह वर्ष बाद सितंबर 1945 में युद्ध समाप्त हुआ।",
+     "कांग्रेस की माँग — भारतीय राष्ट्रीय कांग्रेस ने युद्ध में भाग लेने के लिए भारत की स्वतंत्रता को शर्त बनाया।",
+     "वायसराय का निर्णय — लॉर्ड लिनलिथगो ने कांग्रेस की सहमति लिए बिना भारत को युद्ध में शामिल कर दिया और देश में आपातकाल घोषित किया।",
+     "कांग्रेस कार्यसमिति ने युद्ध के उद्देश्य स्पष्ट करने को कहा और युद्ध समाप्त होने पर भारत को स्वतंत्रता देने की माँग दोहराई।",
+     "नाज़ीवाद की निंदा — कांग्रेस ने पोलैंड पर हमले की निंदा करते हुए नाज़ीवाद और फ़ासीवाद का विरोध किया। उसका तर्क था कि स्वयं ब्रिटिश शासन से आज़ादी के लिए लड़ रहा भारत लोकतंत्र की रक्षा के नाम पर युद्ध में कैसे शामिल हो सकता है।",
+     "तिथि सुधार — लॉर्ड लिनलिथगो ने जर्मनी के विरुद्ध युद्ध में भारत के शामिल होने की घोषणा 3 सितंबर 1939 को की थी। मूल पंक्ति में दी गई 17 अक्टूबर की तारीख युद्ध में प्रवेश की नहीं है।",
+     "प्रांतीय मंत्रिमंडलों की सहमति के बिना भारत को युद्ध में शामिल करने के विरोध में कांग्रेस के सभी प्रांतीय मंत्रिमंडलों ने इस्तीफ़ा दे दिया।",
+     "युद्धकालीन नेतृत्व — विंस्टन चर्चिल 1940 से 1945 तक और फिर 1951 से 1955 तक ब्रिटेन के प्रधानमंत्री रहे।"
+    ]
    ],
    "41": [
     "Demand For Pakistan",
@@ -563,7 +641,27 @@ window.PEHindi={
    ],
    "43": [
     "Cripps Mission (1942)",
-    "क्रिप्स मिशन (1942)"
+    "क्रिप्स मिशन (1942)",
+    [
+     " Background: In light of Japan's rising power and international pressure from countries like the United States, China, and Australia, Britain was compelled to consider granting freedom to India. Consequently, Stafford Cripps arrived in India in March 1942 to negotiate with Indian political leaders.",
+     " Major Recommendations of the Cripps Proposal: Upon his arrival, Cripps presented a proposal with several key recommendations:",
+     "1. After the Second World War, India should be granted Dominion Status, free from any external authority.",
+     "2. Indians should have the right to form their own Constitution, with a Council for Constitution-making established after the war.",
+     "3. Provinces not agreeing to the new Constitution would have the right to opt out of the proposed Union and could establish their own separate Constitution.",
+     "4. An interim government comprising different Indian political parties would be formed during the Second World War, though defense and external affairs would remain the sole responsibility of the Viceroy.",
+     " Gandhi's Perspective: Mahatma Gandhi referred to this deal as a \"post-dated cheque,\" indicating skepticism about its viability.",
+     " Negotiators from Congress: Pt. Jawaharlal Nehru and Maulana Azad served as the official negotiators representing the Congress in discussions with the Cripps Mission."
+    ],
+    [
+     "पृष्ठभूमि — जापान की बढ़ती शक्ति और अमेरिका, चीन व ऑस्ट्रेलिया जैसे देशों के दबाव के कारण ब्रिटेन को भारत की स्वतंत्रता पर विचार करना पड़ा। मार्च 1942 में स्टैफर्ड क्रिप्स भारतीय नेताओं से वार्ता करने भारत आए।",
+     "क्रिप्स प्रस्ताव की मुख्य सिफारिशें",
+     "1. द्वितीय विश्वयुद्ध के बाद भारत को बाहरी नियंत्रण से मुक्त स्वशासी डोमिनियन का दर्जा दिया जाए।",
+     "2. भारतीय अपना संविधान स्वयं बनाएँ। युद्ध के बाद इसके लिए एक संविधान-निर्मात्री संस्था गठित हो।",
+     "3. नए संविधान से असहमत प्रांत प्रस्तावित संघ से बाहर रह सकें और अलग संविधान बना सकें।",
+     "4. मूल नोट्स में युद्ध के दौरान विभिन्न भारतीय दलों की अंतरिम सरकार का उल्लेख है। रक्षा और विदेश मामलों का नियंत्रण वायसराय के पास रहने की बात कही गई है।",
+     "गांधीजी का मत — उन्होंने प्रस्ताव को आगे की तारीख वाला चेक कहकर उसके अमल पर संदेह व्यक्त किया।",
+     "कांग्रेस के वार्ताकार — पं. जवाहरलाल नेहरू और मौलाना आज़ाद ने क्रिप्स मिशन के साथ वार्ता में कांग्रेस का आधिकारिक प्रतिनिधित्व किया।"
+    ]
    ],
    "44": [
     "Quit India Movement",
@@ -591,7 +689,33 @@ window.PEHindi={
    ],
    "50": [
     "Constitutional Development Of India",
-    "भारत का संवैधानिक विकास"
+    "भारत का संवैधानिक विकास",
+    [
+     "EARLY MEASURES",
+     " Regulating Act of 1773: Enacted by the British Government to curb rampant corruption and misgovernance. Key features included:",
+     "o Madras and Bombay Presidencies came under the Calcutta Presidency.",
+     "o The Governor of Bengal became the Governor-General of Bengal; Warren Hastings was appointed as the first Governor-General.",
+     "o The act aimed to supervise the activities of the East India Company in India.",
+     "ESTABLISHMENT OF THE JUDICIARY",
+     " Supreme Court of Calcutta: Established by the Regulating Act of 1773 with a Chief Justice and three other judges.",
+     "o The Supreme Court began operations in 1774, with Elijah Impey as Chief Justice and Robert Chambers, Le Maistre, and John Hyde as justices.",
+     "CORNWALLIS REFORMS",
+     " Governor-Generalship of Cornwallis (1786): A bill was presented to make Cornwallis the Governor-General of Bengal, granting him veto power over council decisions in special cases.",
+     " Separation of Powers: Cornwallis aimed to limit the power of District Magistrates through the principle of separation of powers."
+    ],
+    [
+     "आरंभिक उपाय",
+     "1773 का रेग्युलेटिंग एक्ट — व्यापक भ्रष्टाचार और कुशासन पर अंकुश लगाने के लिए ब्रिटिश सरकार ने यह कानून बनाया। इसके मुख्य प्रावधान निम्नलिखित थे।",
+     "मद्रास और बंबई प्रेसीडेंसियों को युद्ध और संधि जैसे मामलों में कलकत्ता के अधीन किया गया।",
+     "बंगाल का गवर्नर अब बंगाल का गवर्नर जनरल कहलाया। वॉरेन हेस्टिंग्स पहले गवर्नर जनरल बने।",
+     "उद्देश्य भारत में ईस्ट इंडिया कंपनी की गतिविधियों पर निगरानी रखना था।",
+     "न्यायपालिका की स्थापना",
+     "1773 के रेग्युलेटिंग एक्ट के अंतर्गत कलकत्ता में एक मुख्य न्यायाधीश और तीन अन्य न्यायाधीशों वाले सर्वोच्च न्यायालय की स्थापना का प्रावधान हुआ।",
+     "1774 में न्यायालय ने काम शुरू किया। एलिजाह इम्पे मुख्य न्यायाधीश थे और रॉबर्ट चैंबर्स, ले मेस्त्र तथा जॉन हाइड अन्य न्यायाधीश थे।",
+     "कॉर्नवालिस के सुधार",
+     "1786 में कॉर्नवालिस को बंगाल का गवर्नर जनरल बनाने के लिए विधेयक पेश हुआ। विशेष परिस्थितियों में उन्हें परिषद के निर्णयों को अस्वीकार करने का अधिकार मिला।",
+     "शक्तियों का पृथक्करण — कॉर्नवालिस इस सिद्धांत के माध्यम से जिला मजिस्ट्रेटों की शक्तियों को सीमित करना चाहते थे।"
+    ]
    ],
    "51": [
     "Charter Acts",
@@ -603,7 +727,35 @@ window.PEHindi={
    ],
    "53": [
     "Government Of India Act, 1935",
-    "भारत शासन अधिनियम, 1935"
+    "भारत शासन अधिनियम, 1935",
+    [
+     " Represented the lengthiest enactment in British India’s history, containing 14 parts, 321 articles, and 10 schedules.",
+     " Main Provisions:",
+     "1. Establishment of a Federal Government.",
+     "2. Introduction of Dyarchy at the Centre and abolition at the provinces.",
+     "3. Restoration of provincial autonomy.",
+     "4. Establishment of a bicameral central legislature.",
+     "5. Definition of the system of provincial government.",
+     "6. Creation of Provincial Legislative Assemblies.",
+     "7. Division of powers between the Centre and provinces.",
+     "8. Establishment of a federal court.",
+     " Jawahar Lal Nehru’s Critique: Described the 1935 Act as a \"Car with brakes but without an engine.\" He criticized it in his address to Congress during the Lucknow Session (1936), labeling it as a “warrant of slavery.” The session was chaired by him.",
+     " Instrument of Instructions: Incorporated as Directive Principles of State Policy in the Indian Constitution of 1950."
+    ],
+    [
+     "ब्रिटिश भारत में यह सबसे विस्तृत अधिनियम था। इसमें 14 भाग, 321 धाराएँ और 10 अनुसूचियाँ थीं।",
+     "प्रमुख प्रावधान",
+     "1. संघीय सरकार की स्थापना का प्रस्ताव।",
+     "2. केंद्र में द्वैध शासन का प्रस्ताव और प्रांतों में इसकी समाप्ति।",
+     "3. प्रांतीय स्वायत्तता की व्यवस्था।",
+     "4. केंद्र में द्विसदनीय विधायिका का प्रावधान।",
+     "5. प्रांतीय शासन व्यवस्था का निर्धारण।",
+     "6. प्रांतीय विधानसभाओं के गठन का प्रावधान।",
+     "7. केंद्र और प्रांतों के बीच शक्तियों का विभाजन।",
+     "8. संघीय न्यायालय की स्थापना।",
+     "जवाहरलाल नेहरू की आलोचना — मूल पाठ के अनुसार नेहरू ने 1935 के अधिनियम की तुलना ऐसी गाड़ी से की जिसमें ब्रेक तो हैं लेकिन इंजन नहीं है। अपनी अध्यक्षता में हुए कांग्रेस के लखनऊ अधिवेशन (1936) में उन्होंने इसे गुलामी का परवाना कहा।",
+     "निर्देशों का प्रपत्र — मूल पाठ ने इसकी तुलना 1950 में लागू भारतीय संविधान के राज्य की नीति के निदेशक तत्त्वों से की है।"
+    ]
    ],
    "54": [
     "Modern History: Miscellaneous",
@@ -1751,11 +1903,103 @@ window.PEHindi={
    ],
    "32": [
     "Finance Commission",
-    "वित्त आयोग"
+    "वित्त आयोग",
+    [
+     "THE FINANCE COMMISSION",
+     "Constitutional Provision:",
+     "Article 280 of the Constitution mandates the establishment of a Finance Commission by the President of India every fifth year, or at an earlier time as deemed necessary.",
+     "Functions:",
+     "The Finance Commission is responsible for making recommendations on:",
+     "Distribution of the net proceeds of taxes to be shared between the Centre and states.",
+     "Allocation of respective shares among states.",
+     "Principles governing grants-in-aid from the Centre to the states.",
+     "Historical Context:",
+     "First Finance Commission:",
+     "Constituted under the chairmanship of K.C. Neogy on November 22, 1951.",
+     "14th Finance Commission:",
+     "Chaired by Shri Y.V. Reddy.",
+     "Recommended increasing the share of states in the net tax proceeds from 32% to 42%.",
+     "Its recommendations were enforced for the five-year period from 2015 to 2020.",
+     "15th Finance Commission:",
+     "Chaired by N.K. Singh.",
+     "Its recommendations are applicable from 2020 to 2025.",
+     "Submitted two reports:",
+     "First report: Recommendations for the financial year 2020-21.",
+     "Final report: Recommendations for the period 2021-2026.",
+     "Structure:",
+     "The Finance Commission, constituted under Article 280(1), comprises a chairman and four other members appointed by the President."
+    ],
+    [
+     "वित्त आयोग",
+     "संवैधानिक प्रावधान",
+     "संविधान के अनुच्छेद 280 के अनुसार राष्ट्रपति हर पाँचवें वर्ष या आवश्यकता पड़ने पर उससे पहले वित्त आयोग का गठन करते हैं।",
+     "कार्य",
+     "वित्त आयोग निम्नलिखित विषयों पर सिफारिशें करता है।",
+     "केंद्र और राज्यों के बीच बाँटे जाने वाले करों की शुद्ध आय का वितरण।",
+     "अलग-अलग राज्यों के हिस्सों का निर्धारण।",
+     "केंद्र से राज्यों को दिए जाने वाले सहायता अनुदानों के सिद्धांत।",
+     "ऐतिहासिक पृष्ठभूमि",
+     "पहला वित्त आयोग",
+     "इसका गठन 22 नवंबर 1951 को के. सी. नियोगी की अध्यक्षता में हुआ।",
+     "14वाँ वित्त आयोग",
+     "इसके अध्यक्ष वाई. वी. रेड्डी थे।",
+     "इसने विभाज्य करों की शुद्ध आय में राज्यों का हिस्सा 32% से बढ़ाकर 42% करने की सिफारिश की।",
+     "इसकी सिफारिशें 2015 से 2020 तक पाँच वर्षों के लिए लागू हुईं।",
+     "15वाँ वित्त आयोग",
+     "इसके अध्यक्ष एन. के. सिंह थे।",
+     "आरंभिक कार्यादेश 2020 से 2025 तक का था। संशोधन के बाद सिफारिशों में वित्त वर्ष 2025–26 भी शामिल हुआ।",
+     "आयोग ने दो रिपोर्टें सौंपीं।",
+     "पहली रिपोर्ट में वित्त वर्ष 2020–21 की सिफारिशें थीं।",
+     "अंतिम रिपोर्ट में वित्त वर्ष 2021–22 से 2025–26 तक की सिफारिशें थीं।",
+     "संरचना",
+     "अनुच्छेद 280(1) के अनुसार वित्त आयोग में राष्ट्रपति द्वारा नियुक्त एक अध्यक्ष और चार अन्य सदस्य होते हैं।"
+    ]
    ],
    "33": [
     "Planning Commission and NITI Aayog",
-    "योजना आयोग और नीति आयोग"
+    "योजना आयोग और नीति आयोग",
+    [
+     "THE PLANNING COMMISSION / NITI AAYOG",
+     "Establishment:",
+     "The Planning Commission was established by an executive resolution of the Government of India on March 15, 1950.",
+     "It is neither a constitutional body nor a statutory body.",
+     "Its formation was based on the recommendations of an advisory planning board chaired by K.C. Neogy.",
+     "Leadership:",
+     "The Prime Minister serves as the ex-officio chairman.",
+     "The first Vice-Chairman of the Planning Commission was Guljari Lal Nanda.",
+     "Functions:",
+     "The main function of the Planning Commission was to prepare five-year plans for the central government.",
+     "Transition to NITI Aayog:",
+     "The Planning Commission was replaced by the NITI Aayog on January 1, 2015.",
+     "NITI stands for National Institution for Transforming India.",
+     "Current Leadership:",
+     "The current Vice-Chairman of NITI Aayog is Rajiv Kumar.",
+     "The Chief Executive Officer is Amitabh Kant.",
+     "The status of the Vice-Chairperson is equivalent to that of a Cabinet Minister.",
+     "National Development Council:",
+     "Established on August 6, 1952, as a platform for cooperative federalism and to discuss matters related to the socio-economic development of the country"
+    ],
+    [
+     "योजना आयोग और नीति आयोग",
+     "स्थापना",
+     "भारत सरकार ने 15 मार्च 1950 को एक कार्यकारी संकल्प द्वारा योजना आयोग की स्थापना की।",
+     "यह न तो संवैधानिक निकाय था, न ही किसी अधिनियम से गठित सांविधिक निकाय।",
+     "इसका गठन के. सी. नियोगी की अध्यक्षता वाले सलाहकार योजना बोर्ड की सिफारिशों पर हुआ।",
+     "नेतृत्व",
+     "प्रधानमंत्री इसके पदेन अध्यक्ष होते थे।",
+     "योजना आयोग के पहले उपाध्यक्ष गुलजारीलाल नंदा थे।",
+     "कार्य",
+     "योजना आयोग का मुख्य कार्य केंद्र सरकार के लिए पंचवर्षीय योजनाएँ तैयार करना था।",
+     "नीति आयोग की स्थापना",
+     "1 जनवरी 2015 को योजना आयोग की जगह नीति आयोग ने ली।",
+     "NITI का पूरा नाम नेशनल इंस्टीट्यूशन फॉर ट्रांसफॉर्मिंग इंडिया (भारत परिवर्तन के लिए राष्ट्रीय संस्था) है।",
+     "मूल नोट्स में वर्णित तत्कालीन नेतृत्व",
+     "डॉ. राजीव कुमार नीति आयोग के उपाध्यक्ष रह चुके हैं।",
+     "अमिताभ कांत इसके मुख्य कार्यकारी अधिकारी रह चुके हैं।",
+     "उपाध्यक्ष का दर्जा कैबिनेट मंत्री के समकक्ष है।",
+     "राष्ट्रीय विकास परिषद",
+     "6 अगस्त 1952 को इसकी स्थापना सहकारी संघवाद को बढ़ावा देने और देश के सामाजिक व आर्थिक विकास पर चर्चा के लिए हुई।"
+    ]
    ],
    "34": [
     "Constitutional and Statutory Bodies",
@@ -3093,6 +3337,641 @@ window.PEHindi={
     "सतलुज",
     "भाखड़ा बाँध सतलुज नदी पर बनाया गया है।"
    ]
+  ],
+  "P33-004": [
+   [
+    "Polity",
+    "Under which one of the following Articles is the formation of Finance Commission laid down?",
+    {
+     "A": "Article 280",
+     "B": "Article 269",
+     "C": "Article 268",
+     "D": "Article 265"
+    },
+    "A",
+    "Article 280."
+   ],
+   [
+    "वित्त आयोग के गठन का प्रावधान किस अनुच्छेद में है?",
+    "अनुच्छेद 280",
+    "अनुच्छेद 269",
+    "अनुच्छेद 268",
+    "अनुच्छेद 265",
+    "अनुच्छेद 280 के अंतर्गत राष्ट्रपति वित्त आयोग का गठन करते हैं।"
+   ]
+  ],
+  "O81-006": [
+   [
+    "Modern History",
+    "Who was the British Prime Minister of Britain during\nthe Second World War?",
+    {
+     "A": "Clement Attlee",
+     "B": "Anthony Eden",
+     "C": "Winston Churchill",
+     "D": "Herald Wilson"
+    },
+    "C",
+    "Winston Churchill was PM for most of the Second World War."
+   ],
+   [
+    "द्वितीय विश्वयुद्ध के दौरान ब्रिटेन के प्रधानमंत्री कौन थे?",
+    "क्लेमेंट एटली",
+    "एंथनी ईडन",
+    "विंस्टन चर्चिल",
+    "हैरल्ड विल्सन",
+    "मूल कुंजी में चर्चिल हैं। वे 1940 से 1945 तक युद्ध के अधिकांश समय प्रधानमंत्री रहे। जुलाई 1945 में एटली ने पद सँभाला।"
+   ]
+  ],
+  "O84-006": [
+   [
+    "Modern History",
+    "Who viewed the Cripps proposal as a post-dated\ncheque upon a crashing bank'?",
+    {
+     "A": "Mahatma Gandhi",
+     "B": "Jawaharlal Nehru",
+     "C": "J.B. Kriplani",
+     "D": "Jaiprakash Narayan"
+    },
+    "A",
+    "Gandhi called the Cripps offer a post-dated cheque on a crashing bank."
+   ],
+   [
+    "क्रिप्स प्रस्ताव को किसने डूबते बैंक पर आगे की तारीख का चेक बताया था?",
+    "महात्मा गांधी",
+    "जवाहरलाल नेहरू",
+    "जे. बी. कृपलानी",
+    "जयप्रकाश नारायण",
+    "परीक्षा की मूल कुंजी इसे महात्मा गांधी से जोड़ती है। आशय था कि भविष्य के वादे पर भरोसा नहीं किया जा सकता।"
+   ]
+  ],
+  "O91-001": [
+   [
+    "Modern History",
+    "The Regulating Act was passed in –",
+    {
+     "A": "1773",
+     "B": "1774",
+     "C": "1785",
+     "D": "1793"
+    },
+    "A",
+    "The Regulating Act was passed in 1773."
+   ],
+   [
+    "रेग्युलेटिंग एक्ट कब पारित हुआ?",
+    "1773",
+    "1774",
+    "1785",
+    "1793",
+    "अधिनियम 1773 में पारित हुआ। कलकत्ता का सर्वोच्च न्यायालय 1774 में स्थापित हुआ।"
+   ]
+  ],
+  "P33-002": [
+   [
+    "Polity",
+    "Which of the following Article is related to the appointment of a Finance Commission by the President\nof India?",
+    {
+     "A": "200",
+     "B": "250",
+     "C": "280",
+     "D": "None of the above"
+    },
+    "C",
+    "Article 280."
+   ],
+   [
+    "राष्ट्रपति द्वारा वित्त आयोग की नियुक्ति से कौन-सा अनुच्छेद संबंधित है?",
+    "200",
+    "250",
+    "280",
+    "इनमें से कोई नहीं",
+    "भारतीय संविधान में वित्त आयोग का प्रावधान अनुच्छेद 280 में है।"
+   ]
+  ],
+  "P33-009": [
+   [
+    "Polity",
+    "Finance Commission is constituted after every –",
+    {
+     "A": "3 years",
+     "B": "2 years",
+     "C": "5 years",
+     "D": "4 years"
+    },
+    "C",
+    "Every five years, or earlier if the President thinks fit."
+   ],
+   [
+    "सामान्यतः कितने वर्ष बाद वित्त आयोग का गठन होता है?",
+    "3 वर्ष",
+    "2 वर्ष",
+    "5 वर्ष",
+    "4 वर्ष",
+    "हर पाँचवें वर्ष या राष्ट्रपति के आवश्यक समझने पर इससे पहले भी गठन हो सकता है।"
+   ]
+  ],
+  "P33-010": [
+   [
+    "Polity",
+    "The Finance Commission is constituted for a period of–",
+    {
+     "A": "4 years",
+     "B": "5 years",
+     "C": "7 years",
+     "D": "10 years"
+    },
+    "B",
+    "Each Commission covers a five-year award period."
+   ],
+   [
+    "वित्त आयोग के गठन की सामान्य अवधि कितनी है?",
+    "4 वर्ष",
+    "5 वर्ष",
+    "7 वर्ष",
+    "10 वर्ष",
+    "मूल कुंजी में पाँच वर्ष हैं। अनुच्छेद 280 गठन का सामान्य अंतराल बताता है। हर आयोग की सिफारिशों की अवधि अनिवार्य रूप से पाँच वर्ष नहीं होती।"
+   ]
+  ],
+  "P33-020": [
+   [
+    "Polity",
+    "Who was the Chairman of the Twelfth Finance Commission?",
+    {
+     "A": "A.M. Khusro",
+     "B": "K.C. Pant",
+     "C": "Montek Singh",
+     "D": "C. Rangarajan"
+    },
+    "D",
+    "C. Rangarajan chaired the 12th Finance Commission (2005-10)."
+   ],
+   [
+    "बारहवें वित्त आयोग के अध्यक्ष कौन थे?",
+    "ए. एम. खुसरो",
+    "के. सी. पंत",
+    "मोंटेक सिंह अहलूवालिया",
+    "सी. रंगराजन",
+    "सी. रंगराजन की अध्यक्षता वाले बारहवें वित्त आयोग की सिफारिशें 2005–10 के लिए थीं।"
+   ]
+  ],
+  "P33-022": [
+   [
+    "Polity",
+    "Who was the Chairman of the 13 Finance Commission?",
+    {
+     "A": "Indira Rajaraman",
+     "B": "C. Rangarajan",
+     "C": "Vijay Kelkar",
+     "D": "None of the above"
+    },
+    "C",
+    "Vijay Kelkar chaired the 13th Finance Commission (2010-15)."
+   ],
+   [
+    "तेरहवें वित्त आयोग के अध्यक्ष कौन थे?",
+    "इंदिरा राजारमन",
+    "सी. रंगराजन",
+    "विजय केलकर",
+    "इनमें से कोई नहीं",
+    "तेरहवें वित्त आयोग (2010–15) के अध्यक्ष विजय केलकर थे।"
+   ]
+  ],
+  "P33-023": [
+   [
+    "Polity",
+    "Who among the following was the Chairman of 14th Finance Commission?",
+    {
+     "A": "Shanta Kumar",
+     "B": "C. Rangarajan",
+     "C": "Y. V. Reddy",
+     "D": "None of the above"
+    },
+    "C",
+    "Y.V. Reddy chaired the 14th Finance Commission (2015-20), which raised the States' share to 42%."
+   ],
+   [
+    "चौदहवें वित्त आयोग की अध्यक्षता किसने की?",
+    "शांता कुमार",
+    "सी. रंगराजन",
+    "वाई. वी. रेड्डी",
+    "इनमें से कोई नहीं",
+    "वाई. वी. रेड्डी की अध्यक्षता वाले चौदहवें वित्त आयोग ने राज्यों का हिस्सा 42% करने की सिफारिश की।"
+   ]
+  ],
+  "P33-024": [
+   [
+    "Polity",
+    "Who has been nominated as the chairman of the 15th Finance Commission.",
+    {
+     "A": "N.K. Singh",
+     "B": "Shashikant Das",
+     "C": "Ashoka Lavasa",
+     "D": "Ratan Watal"
+    },
+    "A",
+    "N.K. Singh chaired the 15th Finance Commission."
+   ],
+   [
+    "पंद्रहवें वित्त आयोग का अध्यक्ष किसे नामित किया गया था?",
+    "एन. के. सिंह",
+    "शशिकांत दास",
+    "अशोक लवासा",
+    "रतन वाटल",
+    "पंद्रहवें वित्त आयोग के अध्यक्ष एन. के. सिंह थे।"
+   ]
+  ],
+  "P33-025": [
+   [
+    "Polity",
+    "The Finance Commission consists of a Chairman and",
+    {
+     "A": "Seven other member",
+     "B": "Five other members",
+     "C": "Four other members",
+     "D": "Such other members as may be decided by the President from time to time"
+    },
+    "C",
+    "A chairman and four other members."
+   ],
+   [
+    "वित्त आयोग में अध्यक्ष के अतिरिक्त कितने सदस्य होते हैं?",
+    "सात अन्य सदस्य",
+    "पाँच अन्य सदस्य",
+    "चार अन्य सदस्य",
+    "राष्ट्रपति समय-समय पर जितने सदस्य तय करें",
+    "अनुच्छेद 280(1) के अनुसार एक अध्यक्ष और चार अन्य सदस्य होते हैं।"
+   ]
+  ],
+  "P33-028": [
+   [
+    "Polity",
+    "Which one of the following statements about a State Finance Commission is true?",
+    {
+     "A": "It is an Informal body.",
+     "B": "It is a Constitutional body.",
+     "C": "It is an Administrative body.",
+     "D": "None of the above"
+    },
+    "B",
+    "It is a constitutional body under Article 243-I."
+   ],
+   [
+    "राज्य वित्त आयोग के बारे में कौन-सा कथन सही है?",
+    "यह अनौपचारिक निकाय है।",
+    "यह संवैधानिक निकाय है।",
+    "यह प्रशासनिक निकाय है।",
+    "इनमें से कोई नहीं",
+    "राज्य वित्त आयोग के गठन का प्रावधान संविधान के अनुच्छेद 243-I में है।"
+   ]
+  ],
+  "P33-029": [
+   [
+    "Polity",
+    "The State Finance Commission is a –",
+    {
+     "A": "Legal body",
+     "B": "Non-statutory body",
+     "C": "Constitutional body",
+     "D": "None of the above"
+    },
+    "C",
+    "A constitutional body."
+   ],
+   [
+    "राज्य वित्त आयोग किस प्रकार का निकाय है?",
+    "विधिक निकाय",
+    "गैर-सांविधिक निकाय",
+    "संवैधानिक निकाय",
+    "इनमें से कोई नहीं",
+    "अनुच्छेद 243-I के अंतर्गत गठित होने के कारण यह संवैधानिक निकाय है।"
+   ]
+  ],
+  "P34-003": [
+   [
+    "Polity",
+    "Replacing planning commission on which of the following day 'NITI Aayog' came into existence?",
+    {
+     "A": "15th August 2014",
+     "B": "6th December 2014",
+     "C": "1th January 2015",
+     "D": "26th January 2015"
+    },
+    "C",
+    "1 January 2015."
+   ],
+   [
+    "योजना आयोग के स्थान पर नीति आयोग किस दिन अस्तित्व में आया?",
+    "15 अगस्त 2014",
+    "6 दिसंबर 2014",
+    "1 जनवरी 2015",
+    "26 जनवरी 2015",
+    "नीति आयोग की स्थापना 1 जनवरी 2015 को हुई।"
+   ]
+  ],
+  "P34-005": [
+   [
+    "Polity",
+    "Who was the first Vice-Chairman of NITI Aayog?",
+    {
+     "A": "Rajiv Kumar",
+     "B": "Amitabh Kant",
+     "C": "Arvind Pangariya",
+     "D": "Rao Inderjit Singh"
+    },
+    "C",
+    "Arvind Panagariya was the first Vice-Chairman (2015-17)."
+   ],
+   [
+    "नीति आयोग के पहले उपाध्यक्ष कौन थे?",
+    "राजीव कुमार",
+    "अमिताभ कांत",
+    "अरविंद पनगढ़िया",
+    "राव इंद्रजीत सिंह",
+    "अरविंद पनगढ़िया 2015 में नीति आयोग के पहले उपाध्यक्ष बने।"
+   ]
+  ],
+  "P41-178": [
+   [
+    "Polity",
+    "Under which Article of the Indian Constitution the State Finance Commission is established –",
+    {
+     "A": "Article 243(H)",
+     "B": "Article 243(I)",
+     "C": "Article 243(J)",
+     "D": "Article 243(K)"
+    },
+    "B",
+    "Article 243I."
+   ],
+   [
+    "भारतीय संविधान के किस अनुच्छेद के तहत राज्य वित्त आयोग का गठन होता है?",
+    "अनुच्छेद 243-H",
+    "अनुच्छेद 243-I",
+    "अनुच्छेद 243-J",
+    "अनुच्छेद 243-K",
+    "अनुच्छेद 243-I के अनुसार राज्यपाल राज्य वित्त आयोग का गठन करते हैं।"
+   ]
+  ],
+  "O61-003": [
+   [
+    "Modern History",
+    "The famous ‘Lucknow Pact’ was signed between the\nCongress and Muslim League in:",
+    {
+     "A": "1913",
+     "B": "1914",
+     "C": "1915",
+     "D": "1916"
+    },
+    "D",
+    "1916."
+   ],
+   [
+    "कांग्रेस और मुस्लिम लीग के बीच प्रसिद्ध लखनऊ समझौता किस वर्ष हुआ?",
+    "1913",
+    "1914",
+    "1915",
+    "1916",
+    "कांग्रेस और मुस्लिम लीग ने 1916 में लखनऊ समझौता किया।"
+   ]
+  ],
+  "O71-019": [
+   [
+    "Modern History",
+    "For the first time, Purna Swaraj was declared by the\nCongress at :",
+    {
+     "A": "Lahore",
+     "B": "Amritsar",
+     "C": "Lucknow",
+     "D": "Tripura"
+    },
+    "A",
+    "Lahore."
+   ],
+   [
+    "कांग्रेस ने पहली बार पूर्ण स्वराज को अपना लक्ष्य कहाँ घोषित किया?",
+    "लाहौर",
+    "अमृतसर",
+    "लखनऊ",
+    "त्रिपुरा",
+    "1929 के लाहौर अधिवेशन में पूर्ण स्वराज का प्रस्ताव पारित हुआ।"
+   ]
+  ],
+  "O84-001": [
+   [
+    "Modern History",
+    "In which year did the Cripps Mission come to India?",
+    {
+     "A": "1940",
+     "B": "1942",
+     "C": "1944",
+     "D": "1946"
+    },
+    "B",
+    "March 1942."
+   ],
+   [
+    "क्रिप्स मिशन किस वर्ष भारत आया?",
+    "1940",
+    "1942",
+    "1944",
+    "1946",
+    "स्टैफर्ड क्रिप्स मार्च 1942 में भारत आए।"
+   ]
+  ],
+  "O84-008": [
+   [
+    "Modern History",
+    "Who of the following Prime Ministers sent Cripps\nMission to India?",
+    {
+     "A": "James Ramsay MacDonald",
+     "B": "Stanley Baldwin",
+     "C": "Neville Chamberlain",
+     "D": "Winston Churchill"
+    },
+    "D",
+    "Churchill."
+   ],
+   [
+    "किस ब्रिटिश प्रधानमंत्री ने क्रिप्स मिशन भारत भेजा?",
+    "जेम्स रैम्ज़े मैकडोनाल्ड",
+    "स्टैनली बाल्डविन",
+    "नेविल चेम्बरलेन",
+    "विंस्टन चर्चिल",
+    "विंस्टन चर्चिल ने मार्च 1942 में क्रिप्स को भारत भेजने की घोषणा की।"
+   ]
+  ],
+  "O87-005": [
+   [
+    "Modern History",
+    "Who arrived India, in 1946 after Second World War?",
+    {
+     "A": "Cripps Mission",
+     "B": "Cabinet Mission",
+     "C": "Wavell Mission",
+     "D": "Simon Commission"
+    },
+    "B",
+    "The Cabinet Mission came in March 1946."
+   ],
+   [
+    "द्वितीय विश्वयुद्ध के बाद 1946 में कौन-सा मिशन भारत आया?",
+    "क्रिप्स मिशन",
+    "कैबिनेट मिशन",
+    "वेवेल मिशन",
+    "साइमन आयोग",
+    "ब्रिटिश सरकार ने मार्च 1946 में कैबिनेट मिशन भारत भेजा।"
+   ]
+  ],
+  "O91-003": [
+   [
+    "Modern History",
+    "In which year Regulating Act was passed?",
+    {
+     "A": "1753",
+     "B": "1757",
+     "C": "1764",
+     "D": "1773"
+    },
+    "D",
+    "1773."
+   ],
+   [
+    "रेग्युलेटिंग एक्ट किस वर्ष पारित हुआ था?",
+    "1753",
+    "1757",
+    "1764",
+    "1773",
+    "रेग्युलेटिंग एक्ट 1773 में पारित हुआ था।"
+   ]
+  ],
+  "O92-146": [
+   [
+    "Modern History",
+    "The correct order of the following :\nA. Regulating Act\nB. Surat Split\nC. Partition of Bengal\nD. Establishment of Muslim League",
+    {
+     "A": "ABCD",
+     "B": "ACDB",
+     "C": "ACBD",
+     "D": "ADCB"
+    },
+    "B",
+    "1773, 1905, 1906, 1907."
+   ],
+   [
+    "सही कालक्रम चुनिए। A. रेग्युलेटिंग एक्ट, B. सूरत विभाजन, C. बंगाल विभाजन, D. मुस्लिम लीग की स्थापना",
+    "ABCD",
+    "ACDB",
+    "ACBD",
+    "ADCB",
+    "पहले रेग्युलेटिंग एक्ट (1773), फिर बंगाल विभाजन (1905), मुस्लिम लीग की स्थापना (1906) और सूरत विभाजन (1907) हुए।"
+   ]
   ]
+ },
+ "review": {
+  "Ancient History": {
+   "13": [
+    "UNESCO lists Thanjavur among three Great Living Chola Temples. Its listing does not establish a national height or size record.",
+    "यूनेस्को की सूची में तंजावुर का मंदिर तीन महान चोल मंदिरों में शामिल है। इससे भारत में सबसे ऊँचा या सबसे बड़ा होने की पुष्टि नहीं होती।",
+    [
+     "https://whc.unesco.org/document/5301#page=62"
+    ]
+   ]
+  },
+  "Medieval History": {
+   "5": [
+    "Babur defeated Ibrahim Lodi at Panipat on 21 April 1526.",
+    "21 अप्रैल 1526 को पानीपत में बाबर ने इब्राहिम लोदी को हराया।",
+    [
+     "https://panipat.gov.in/first-battle/"
+    ]
+   ]
+  },
+  "Modern History": {
+   "19": [
+    "Congress and the Muslim League adopted the Lucknow Pact in 1916.",
+    "कांग्रेस और मुस्लिम लीग ने 1916 में लखनऊ समझौता स्वीकार किया।",
+    [
+     "https://ignca.gov.in/Asi_data/42249.pdf#page=175"
+    ]
+   ],
+   "30": [
+    "Distinguish the 1929 Lahore resolution from the public declaration on 26 January 1930.",
+    "लाहौर में प्रस्ताव 1929 में पारित हुआ। सार्वजनिक घोषणा 26 जनवरी 1930 को हुई।",
+    [
+     "https://www.constitutionofindia.net/historical-constitution/declaration-of-purna-swaraj-indian-national-congress-1930/"
+    ]
+   ],
+   "32": [
+    "The 5 March 1931 statement records the agreement to discontinue civil disobedience.",
+    "5 मार्च 1931 के वक्तव्य में सविनय अवज्ञा आंदोलन रोकने की सहमति दर्ज है।",
+    [
+     "https://api.parliament.uk/historic-hansard/commons/1931/mar/05/conversations-between-the-governor"
+    ]
+   ],
+   "33": [
+    "Purna Swaraj was already a goal in 1929. Karachi in 1931 spelled out rights and economic commitments.",
+    "पूर्ण स्वराज 1929 में ही लक्ष्य बन चुका था। 1931 के कराची प्रस्ताव में अधिकारों और आर्थिक कार्यक्रम की रूपरेखा दी गई।",
+    [
+     "https://www.constitutionofindia.net/historical-constitution/declaration-of-purna-swaraj-indian-national-congress-1930/",
+     "https://www.constitutionofindia.net/historical-constitution/karachi-resolution-1931/"
+    ]
+   ],
+   "38": [
+    "Bose won the Congress presidency in 1938 and 1939. Distinguish resignation from the presidency from leaving the party.",
+    "बोस 1938 और 1939 में कांग्रेस अध्यक्ष चुने गए। अध्यक्ष पद से इस्तीफ़ा देने और पार्टी छोड़ने में अंतर है।",
+    [
+     "https://culture.gov.in/netaji-subhas-chandra-bose"
+    ]
+   ],
+   "40": [
+    "Correction — India’s entry into the war was announced on 3 September 1939, not 17 October. Churchill took office in 1940.",
+    "सुधार — भारत के युद्ध में प्रवेश की घोषणा 3 सितंबर 1939 को हुई, 17 अक्टूबर को नहीं। चर्चिल 1940 में प्रधानमंत्री बने।",
+    [
+     "https://sites.lsa.umich.edu/deanyang/wp-content/uploads/sites/205/2024/02/parvathaneni-yang-2024-war-mobilization-india.pdf#page=2",
+     "https://www.gov.uk/government/history/past-prime-ministers/winston-churchill"
+    ]
+   ],
+   "43": [
+    "The March 1942 offer envisaged a Dominion after the war.",
+    "मार्च 1942 के प्रस्ताव में युद्ध के बाद डोमिनियन का दर्जा देने की बात थी।",
+    [
+     "https://www.mea.gov.in/Images/CPV/Volume10.pdf#page=473",
+     "https://nehruarchive.in/documents/to-stafford-cripps-20-march-1942-gzjx1"
+    ]
+   ],
+   "50": [
+    "The Act was passed in 1773. The charter establishing the Calcutta court followed in 1774.",
+    "कानून 1773 में बना। कलकत्ता में न्यायालय की स्थापना का चार्टर 1774 में जारी हुआ।",
+    [
+     "https://www.lkouniv.ac.in/site/writereaddata/siteContent/202003291608410129harushchandra_ram_EAST_INDIA_COMPANY_law.pdf#page=7"
+    ]
+   ],
+   "53": [
+    "The Act uses sections. Section 5 makes the establishment of the federation conditional.",
+    "अधिनियम में धाराएँ हैं। धारा 5 में संघ की स्थापना के लिए शर्तें दी गई थीं।",
+    [
+     "https://www.constitutionofindia.net/historical-constitution/government-of-india-act-1935/"
+    ]
+   ]
+  },
+  "Polity": {
+   "32": [
+    "Correction — the original 2020–25 remit changed. The first report covered 2020–21 and the final report covered 2021–22 through 2025–26.",
+    "सुधार — आरंभिक 2020–25 की अवधि बदली गई। पहली रिपोर्ट 2020–21 की और अंतिम रिपोर्ट 2021–22 से 2025–26 तक की है।",
+    [
+     "https://www.pib.gov.in/pressreleasepage.aspx?lang=2&prid=1671384&reg=48",
+     "https://www.legislative.gov.in/static/uploads/2025/08/b9a933fb88c0a5afba254256bc55a3f0.pdf#page=193"
+    ]
+   ],
+   "33": [
+    "Historical roles only. Rajiv Kumar and Amitabh Kant are former officeholders.",
+    "मूल पाठ में दिए पद ऐतिहासिक हैं। राजीव कुमार पूर्व उपाध्यक्ष और अमिताभ कांत पूर्व मुख्य कार्यकारी अधिकारी हैं।",
+    [
+     "https://www.pib.gov.in/PressReleaseIframePage.aspx?PRID=1821686&lang=2&reg=48",
+     "https://www.amitabhkant.co.in/profile.php",
+     "https://www.pib.gov.in/newsite/PrintRelease.aspx?lang=2&reg=48&relid=114268"
+    ]
+   ]
+  }
  }
 };

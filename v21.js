@@ -206,7 +206,7 @@ function showHindi(node,text,lang,prefix=''){
 const sourceHTML=noteHTML;
 noteHTML=function(n){
  const out=sourceHTML(n);
- if(noteLang==='en')return out;
+ if(noteLang==='en'&&!hindi?.review?.[noteSubject]?.[n.n])return out;
  const hi=chapterHindi(noteSubject,n)?.[3];
  if(!hi)return out;
  const t=document.createElement('template');t.innerHTML=out;
@@ -218,6 +218,20 @@ noteHTML=function(n){
  });
  t.content.querySelectorAll('.instrumentTable th').forEach((x,j)=>showHindi(x,['उपकरण','उपयोग'][j],noteLang));
  t.content.querySelector('.translationNotice')?.remove();
+ const check=hindi.review?.[noteSubject]?.[n.n];
+ if(check&&chapterHindi(noteSubject,n)?.[3]){
+  const box=el('aside','p21-muted');
+  box.style.cssText='border-inline-start:4px solid #139987;padding:10px 14px;margin-block:12px;overflow-wrap:anywhere';
+  if(noteLang!=='hi')add(box,'div','Source check · '+check[0]);
+  if(noteLang!=='en')add(box,'div','तथ्य जाँच · '+check[1]).lang='hi';
+  check[2].forEach((url,k)=>{
+   const link=add(box,'a',(noteLang==='en'?'Source ':'स्रोत ')+(k+1)+' ↗');
+   link.href=url;link.target='_blank';link.rel='noopener noreferrer';
+   link.style.cssText='display:inline-block;padding:8px 12px 8px 0;color:inherit;text-decoration:underline';
+   link.title=new URL(url).hostname;
+  });
+  t.content.prepend(box);
+ }
  return t.innerHTML;
 };
 function translated(s,n){return (s==='Ancient History'&&n.n===1)||!!chapterHindi(s,n)?.[3]}
