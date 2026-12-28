@@ -35,6 +35,7 @@ The exam selector in the header area links both portals directly. Each portal ke
 | Daily practice MCQs | 1,575 across 45 sets |
 | Study notes library | 10 subjects · 298 chapters (277 native + 21 Economy) |
 | Economy module | 21 chapters · 500 practice/test MCQs · 360 revision points |
+| Economy languages | Hindi, English or both for web notes, MCQs, options and explanations. The reader and quiz share a device preference. Original PDF downloads retain their original language. |
 | THE CONCLUSION (PYQ notes) | 11 subjects · 44 chapters |
 | Unique bank items mapped to THE CONCLUSION | 6,555 |
 | BPSC-labelled unique mapped items | 1,302 |
