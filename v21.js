@@ -74,7 +74,7 @@ let ticks=0;setInterval(()=>{tickFocus();if(++ticks%10===0&&run&&!run.final)flus
 window.addEventListener('pagehide',()=>{tickFocus();flushRun()});
 const originalBegin=begin,originalPick=pick,originalFinish=finish,originalEliminate=eliminate,originalRender=render,originalHome=renderHome,originalNotePage=notePage,originalDailyRead=dailyRead;
 begin=function(...args){if(args[1]?.length){tickFocus();flushRun();run=newRun(args[0]);focusTime=Date.now();focusId=null;flushRun()}return originalBegin.apply(this,args)};
-function addAttempt(q,answer,meta,kind,persist=true){if(!valid(q)||!Object.hasOwn(q.options,answer))return;const k=key(q);let a=attempts[k]??={n:0,r:0,sec:0,timed:0,sure:0,sureWrong:0,guess:0,guessRight:0,elim:0,cross:0,testWrong:0,last:''};let right=answer===q.answer;a.n++;if(right)a.r++;if(meta.sec>0){a.sec+=Math.round(meta.sec);a.timed++}if(meta.conf==='Sure'){a.sure++;if(!right)a.sureWrong++}if(meta.conf==='Guess'){a.guess++;if(right)a.guessRight++}if(meta.elim>0)a.elim++;if(meta.cross)a.cross++;if(kind==='test'&&!right)a.testWrong++;a.last=day();if(persist&&!write('attempts',attempts))storageWarning=true}
+function addAttempt(q,answer,meta,kind,persist=true){if(!valid(q)||!Object.hasOwn(q.options,answer))return;const k=key(q);let a=attempts[k]??={n:0,r:0,sec:0,timed:0,sure:0,sureWrong:0,guess:0,guessRight:0,elim:0,cross:0,testWrong:0,last:''};let right=answer===q.answer;a.lastRight=right;a.lastConfidence=meta.conf||'Unrated';a.n++;if(right)a.r++;if(meta.sec>0){a.sec+=Math.round(meta.sec);a.timed++}if(meta.conf==='Sure'){a.sure++;if(!right)a.sureWrong++}if(meta.conf==='Guess'){a.guess++;if(right)a.guessRight++}if(meta.elim>0)a.elim++;if(meta.cross)a.cross++;if(kind==='test'&&!right)a.testWrong++;a.last=day();if(persist&&!write('attempts',attempts))storageWarning=true}
 pick=function(a){let q=list[i],m=null,expected=q&&!done&&valid(q)&&Object.hasOwn(q.options,a)&&!(elims[key(q)]||[]).includes(a);if(expected){tickFocus();m=stateFor(q);m.conf=currentConfidence();m.elim=Math.max(m.elim,(elims[key(q)]||[]).length);m.cross=+(!!m.cross||(elims[key(q)]||[]).includes(q.answer))}
 let result=originalPick.apply(this,arguments);if(expected&&mode==='practice'&&answers[key(q)]===a&&!ensureRun().logged[key(q)]){run.logged[key(q)]=true;addAttempt(q,a,m,'practice');flushRun()}else if(expected)flushRun();return result};
 eliminate=function(a){let q=list[i];if(q&&!done&&valid(q)&&Object.hasOwn(q.options,a)){tickFocus();let m=stateFor(q);if(!(elims[key(q)]||[]).includes(a)){m.elim++;if(a===q.answer)m.cross=1}}let re=originalEliminate.apply(this,arguments);flushRun();return re};
@@ -123,10 +123,10 @@ const norm=v=>String(v??'').normalize('NFKC').toLocaleLowerCase().replace(/[\p{P
 function fingerprint(q){return norm(q.question)+'\u001e'+Object.values(q.options||{}).map(norm).sort().join('\u001f')}
 let auditCache=null;
 function audit(){if(auditCache)return auditCache;let byFingerprint=new Map(),byStem=new Map(),issues=[],seen=new Set(),ids=0,missing=0,disputed=0,noExplanation=0,duplicateOptions=0,malformed=0;
-for(const q of BANK){let id=key(q),opt=Object.entries(q.options||{}),unique=new Set(opt.map(([,v])=>norm(v)));if(seen.has(id)){ids++;issues.push({type:'Duplicate ID',id})}seen.add(id);if(!q.question?.trim()||!q.subject||!q.topic||!q.id||opt.length<2||opt.some(([,v])=>!String(v).trim())){missing++;issues.push({type:'Missing content',id})}if(!valid(q)){disputed++;issues.push({type:'Disputed/unscored key',id,answer:q.answer})}if(!q.explanation?.trim()){noExplanation++;issues.push({type:'Missing explanation',id})}if(unique.size<opt.length){duplicateOptions++;issues.push({type:'Repeated option text',id})}if(opt.length<4||opt.some(([k])=>!['A','B','C','D','E'].includes(k))){malformed++;issues.push({type:'Unusual option structure',id})}let f=fingerprint(q),a=byFingerprint.get(f)||[];a.push(q);byFingerprint.set(f,a);let stem=norm(q.question),items=byStem.get(stem)||[];items.push(q);byStem.set(stem,items)}
+for(const q of BANK){let id=key(q),opt=Object.entries(q.options||{}),normalized=opt.map(([,v])=>norm(v)),unique=new Set(normalized);if(seen.has(id)){ids++;issues.push({type:'Duplicate ID',id})}seen.add(id);if(!q.question?.trim()||!q.subject||!q.topic||!q.id||opt.length<2||opt.some(([,v])=>!String(v).trim())){missing++;issues.push({type:'Missing content',id})}if(!valid(q)){disputed++;issues.push({type:'Disputed/unscored key',id,answer:q.answer})}if(!q.explanation?.trim()){noExplanation++;issues.push({type:'Missing explanation',id})}if(unique.size<opt.length){duplicateOptions++;issues.push({type:'Repeated option text',id})}if(opt.length<4||opt.some(([k])=>!['A','B','C','D','E'].includes(k))){malformed++;issues.push({type:'Unusual option structure',id})}let stem=norm(q.question),f=stem+'\u001e'+normalized.sort().join('\u001f'),a=byFingerprint.get(f)||[];a.push(q);byFingerprint.set(f,a);let items=byStem.get(stem)||[];items.push(q);byStem.set(stem,items)}
 const duplicates=[...byFingerprint.values()].filter(a=>a.length>1),repeatedStems=[...byStem.values()].filter(a=>a.length>1),conflicts=duplicates.filter(a=>new Set(a.filter(valid).map(q=>norm(q.options[q.answer]))).size>1);
 auditCache={total:BANK.length,eligible:eligible.length,ids,missing,disputed,noExplanation,duplicateOptions,malformed,duplicates,repeatedStems,conflicts,issues,byFingerprint};return auditCache}
-function heldIds(){const a=audit();if(!a.held){a.held=new Set([...a.issues.filter(x=>['Duplicate ID','Missing content','Repeated option text','Unusual option structure'].includes(x.type)).map(x=>x.id),...a.conflicts.flatMap(g=>g.map(key))]);}return a.held}
+let heldCache4;function heldIds(){if(heldCache4)return heldCache4;const a=audit();if(!a.held){a.held=new Set([...a.issues.filter(x=>['Duplicate ID','Missing content','Repeated option text','Unusual option structure'].includes(x.type)).map(x=>x.id),...a.conflicts.flatMap(g=>g.map(key))]);}return heldCache4=a.held}
 function safeQuestion(q){return valid(q)&&!heldIds().has(key(q))}
 function uniquePool(pool){let by=new Map();for(const q of pool){let f=fingerprint(q);if(!by.has(f))by.set(f,q)}return [...by.values()]}
 function quality(){let[d,b]=dialog('Question bank quality audit','Structural audit of every current bank record. Repeated exam questions and disputed answer keys are retained. A flagged item is a prompt for human verification, not a factual correction.');const a=audit(),g=row(b,'p21-grid');
@@ -582,9 +582,60 @@ function trends3(){
   }
  }draw()
 }
+let loading4;
+async function study4(){
+ if(!loading4)loading4=import('./study4.js?v=4').catch(e=>{loading4=null;alert('Study tools could not load. Reconnect and try again.');throw e});
+ await loading4;
+ return window.PEStudy4
+}
+function questions4(){
+ const due=get3('pe.v2.review',{});
+ return eligible.filter(safeQuestion).map(q=>{
+  const id=key(q),a=attempts[id],state=existingStatus(q),rev=due[id];
+  return {id,subject:q.subject,title:q.subject+' · '+q.topic,exam:q.exam,text:q.question,pyq:true,
+   graded:['right','wrong'].includes(state),wrong:state==='wrong',repeat:a&&a.n-a.r>=2,
+   lucky:a?.lastConfidence==='Guess'?a.lastRight:(!a?.lastConfidence&&a?.guessRight>0&&state==='right'),
+   sureWrong:a?.lastConfidence==='Sure'&&!a.lastRight,due:rev?.due<=day(),reason:state==='wrong'&&rev?.reason!=='Unclassified'?rev?.reason:''}
+ })
+}
+function entries4(){
+ const out=[],stored=new Set();
+ try{for(let i=0;i<localStorage.length;i++)stored.add(localStorage.key(i))}catch{}
+ for(const [s,chapters] of Object.entries(notes))chapters.forEach((n,j)=>{
+  const title=s+' · '+n.title,go=()=>{openNotes(s);notePage(j)};
+  const mk='memo:'+chapterKey(s,n),text=stored.has(P+mk)?read(mk,''):'';
+  if(text.trim())out.push({title,text,go,type:'Chapter note'});
+  const prefix=conclusionNewKeys[s]||({'Ancient History':'','Medieval History':'medieval:','Modern History':'modern:',Physics:'physics:',Chemistry:'chemistry:',Biology:'biology:',Polity:'polity:','Indian Geography':'geography:','World Geography':'worldgeography:'})[s];
+  if(prefix===undefined)return;
+  for(const lang of ['en','hi','bilingual']){
+   let html;
+   const ak='bpscAnnotationV1:'+prefix+n.n+':'+lang;if(!stored.has(ak))continue;try{html=localStorage.getItem(ak)}catch{}
+   if(!html?.includes('annMark'))continue;
+   const template=document.createElement('template');template.innerHTML=html;
+   const lines=[...template.content.querySelectorAll('.annMark')].map(x=>x.textContent.trim()).filter(Boolean);
+   if(lines.length)out.push({type:'Highlights',title:title+' · '+lang,text:lines.join('\n'),go:()=>{noteLang=lang;go()}})
+  }
+ });
+ for(const x of get3('pe.v2.excerpts',[]))out.push({title:x.source,text:x.text,type:'Excerpt'});
+ for(const id of Object.keys(marks)){
+  const q=qsById.get(id);if(!marks[id]||!q)continue;
+  out.push({id:safeQuestion(q)?id:null,type:'Bookmark',title:q.subject+' · '+q.topic,text:q.question})
+ }
+ return out
+}
+async function show4(mode){
+ (await study4()).open({label:'BPSC',hint:'Screened PYQs by topic. Shares use the filtered bank. Accuracy uses the latest graded answers. Exam labels are not a prediction.',questions:questions4,entries:entries4,reason:window.peStudyReason4,start:(d,ids)=>launch(d,ids.map(id=>qsById.get(id)))},mode)
+}
+async function pad4(h,s,n,k){
+ const api=await study4();if(!h.isConnected)return;
+ const go=()=>noteQuiz('practice');
+ api.workspace(h,{name:s+' · '+n.title,value:read('memo:'+k,''),save:value=>write('memo:'+k,value),book:()=>show4(),practice:chapterQuestions(s,n).length?go:null})
+}
+
 function study3(tools,k,s){
  write('lastChapter',{s,j:noteIndex});
- btn(tools,'My chapter notes',()=>{const[d,b]=dialog('My chapter notes',s+' · '+NOTES[noteIndex].title);const field=add(b,'textarea','','v3-area');field.setAttribute('aria-label','Personal chapter notes');field.value=read('memo:'+k,'');const msg=add(b,'p','');btn(b,'Save notes',()=>{msg.textContent=write('memo:'+k,field.value)?'Saved on this device':'Storage unavailable. Copy your text before closing.'})})
+ btn(tools,'Study workspace',()=>pad4($('#noteContent'),s,NOTES[noteIndex],k),'primary');
+ btn(tools,'My chapter notes',()=>{const[d,b]=dialog('My chapter notes',s+' · '+NOTES[noteIndex].title);const field=add(b,'textarea','','v3-area');field.setAttribute('aria-label','Personal chapter notes');field.value=read('memo:'+k,'');const msg=add(b,'p','');btn(b,'Save notes',()=>{const saved=write('memo:'+k,field.value);msg.textContent=saved?'Saved on this device':'Storage unavailable. Copy your text before closing.';if(saved&&$('.s4pad textarea'))$('.s4pad textarea').value=field.value})})
 }
 function tools3(){
  const host=$('.v2-quiz');if(!host||done||$('.v3-quiz'))return;
@@ -605,10 +656,18 @@ function challenges3(){
 }
 
 function arrangeHome(){const hero=$(':scope > .hero'),arena=$(':scope > .mb-home'),study=$(':scope > .v2-dashboard'),prep=$(':scope > .p21-overview');if(!hero||!arena||!study||!prep)return;if(hero.nextElementSibling!==arena)hero.after(arena);if(arena.nextElementSibling!==study)arena.after(study);if(study.nextElementSibling!==prep)study.after(prep)}
-function dashboard(){if($('.p21-overview')){arrangeHome();return}if(!$('.v2-dashboard'))return;let box=el('section','p21-panel p21-overview');let h=row(box,'p21-head');add(h,'h2','Preparation centre');add(h,'span','V3.1','p21-pill');add(box,'p','Your actual study progress, personalized priorities and exam practice. This device only.','p21-muted');let ch=chapterStats(generalNotes),c=coverage(eligible),g=row(box,'p21-grid'),due=dueQuestions();stat(g,ch.done+'/'+ch.total,'Study chapters completed');stat(g,c.answered.toLocaleString()+'/'+c.n.toLocaleString(),'Eligible PYQs answered');stat(g,percent(c.r,c.answered),'Latest recorded accuracy');stat(g,String(due.length),'Revision due');
+function homeCoverage4(){
+ let answered=0,r=0;
+ for(const id of Object.keys(history)){
+  if(!validSet.has(id))continue;
+  if(history[id]==='right'){r++;answered++}else if(history[id]==='wrong')answered++;
+ }
+ return {answered,r,n:eligible.length}
+}
+function dashboard(){if($('.p21-overview')){arrangeHome();return}if(!$('.v2-dashboard'))return;let box=el('section','p21-panel p21-overview');let h=row(box,'p21-head');add(h,'h2','Preparation centre');add(h,'span','V4.0','p21-pill');add(box,'p','Your actual study progress, personalized priorities and exam practice. This device only.','p21-muted');let ch=chapterStats(generalNotes),c=homeCoverage4(),g=row(box,'p21-grid'),due=dueQuestions();stat(g,ch.done+'/'+ch.total,'Study chapters completed');stat(g,c.answered.toLocaleString()+'/'+c.n.toLocaleString(),'Eligible PYQs answered');stat(g,percent(c.r,c.answered),'Latest recorded accuracy');stat(g,String(due.length),'Revision due');
 next31(box);let nav=row(box);
  const insight=[...root.querySelectorAll('.v2-dashboard button')].find(x=>x.textContent==='Study insights');if(insight)insight.dataset.insights='1';
- btn(nav,'My Exam Readiness',ready3,'primary');btn(nav,'Exam challenges',challenges3);if(hindi)btn(nav,'हिंदी अध्ययन',hindiHub);
+ btn(nav,'My Exam Readiness',ready3,'primary');btn(nav,'Exam challenges',challenges3);for(const name of ['Revision book','Mistake notebook','PYQ trends'])btn(nav,name,()=>show4(name));if(hindi)btn(nav,'हिंदी अध्ययन',hindiHub);
  const last=read('lastChapter',null);if(last&&notes[last.s]?.[last.j])btn(nav,'Continue reading · '+last.s,()=>{openNotes(last.s);notePage(last.j)});
  btn(nav,'Study planner',planner,'primary');btn(nav,'Performance intelligence',analytics);btn(nav,'Syllabus tracker',syllabus);btn(nav,'Custom mock & practice',customTest);btn(nav,'Question bank audit',quality);btn(nav,'Global content search',globalSearch);btn(nav,'Lecture mini player',openMini);let next=nextDaily();if(next)btn(nav,'Continue Day '+String(next).padStart(2,'0'),()=>dailyDay(next));$('.v2-dashboard').after(box);arrangeHome()}
 renderHome=function(...a){tickFocus();flushRun();stopSpeech();let re=originalHome.apply(this,a);dashboard();return re};

@@ -1,4 +1,4 @@
-# Priyadarshi Edutech V3.1
+# Priyadarshi Edutech V4.0
 
 **रुक जाना नहीं | An initiative by [Dipanshu Priyadarshi](https://www.dipanshupriyadarshi.co.in)**
 
@@ -6,7 +6,19 @@ A responsive, installable BPSC preparation portal that brings together previous-
 
 **[🌐 Open the live website](https://edutech.dipanshupriyadarshi.co.in/)** · **[Endgame 72 original tests](https://sites.google.com/view/endgame72/home)** · **[Mapping report](ENDGAME72-MAPPING.md)** · **[V2.1 audit](V21-AUDIT.md)**
 
-**Latest release: V3.1 — Daily study and exam review** (28 December 2026). Hosted on GitHub Pages at the existing custom HTTPS domain. Core features run entirely in the browser; no account or backend is required.
+**Latest release: V4.0 — Study workspace and revision tools** (29 December 2026). Hosted on GitHub Pages at the existing custom HTTPS domain. Core features run entirely in the browser; no account or backend is required.
+
+## V4.0 study tools
+
+Open a chapter in **Study notes → Study workspace** to write alongside the original material. This uses the same on-device chapter memo as **My chapter notes**. The editor stacks above the text on small screens.
+
+- **Revision book** gathers chapter notes, saved excerpts, text highlights, underlines and bookmarked questions. Annotations remain in their source language view.
+- **Mistake notebook** filters incorrect answers, correct guesses, repeated mistakes, confident errors and due items. Assign a reason and retry up to 20 items in the existing practice engine. Historical guess totals may be shown for older records without an individual confidence label.
+- **PYQ trends** groups 15,261 screened questions into 266 subject/topic groups. Each group links to a practice set of up to 15 questions. The original bank and scoring keys are unchanged.
+
+Find these three tools on the dashboard. Search and filter the revision book, then use **Print / Save PDF** for a text copy. Calculator results and rough-sheet drawings are temporary. Personal notes stay in browser storage on this device. Use the existing backup tools before clearing site data. Question shares are calculated from the filtered records and do not predict the next exam.
+
+The workspace module loads on demand. The offline shell includes this module after an online update. Dashboard counts use saved answers and the question audit reuses normalized text.
 
 ## हिंदी अध्ययन · Hindi reading and PYQs
 

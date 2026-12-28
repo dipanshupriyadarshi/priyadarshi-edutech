@@ -54,7 +54,7 @@ function schedule(q,weak,m){
  let step=weak?0:(old?.step??-1)+1;
  if(step>=intervals.length){delete review[k];return}
  review[k]={step,due:date(intervals[step]),reason:old?.reason||'Unclassified'};
- if(m?.conf==='Guess'&&!old?.reason)review[k].reason='Incorrect guess';
+ if(m?.conf==='Guess'&&answers[k]!==q.answer&&!old?.reason)review[k].reason='Incorrect guess';
 }
 function record(q){
  let k=key(q),m=details(q),a=answers[k];if(!valid(q)||!a||m.logged)return;
@@ -70,6 +70,11 @@ setInterval(()=>{
 window.addEventListener('scroll',()=>{if(readKey&&($s('.daily-reader')||$s('#noteContent'))){positions[readKey]=window.scrollY;dirty=true}},{passive:true});
 function dialog(title){let d=node('dialog','v2-dlg'),h=row(d);text(h,title,'h2');button(h,'Close',()=>d.close());let body=row(d,'v2-body');document.body.append(d);d.onclose=()=>d.remove();d.showModal();return [d,body]}
 function launch(d,qs,test=false){if(!qs.length)return;if(session?.ids?.length&&!session.done&&!confirm('Replace the unfinished PYQ session? Existing bookmarks, progress and history stay saved.'))return;d.close();begin(test?'test':'practice',qs,test?Math.max(1,Math.ceil(qs.length*.8)):0,1/3);window.scrollTo(0,0)}
+window.peStudyReason4=(k,reason)=>{
+ if(!questions.has(k)||!reasons.includes(reason))return;
+ review[k]??={step:0,due:date(1)};
+ review[k].reason=reason;return put('review',review)
+};
 function reasonControl(h,q){let k=key(q);select(h,'Mistake type',reasons,review[k]?.reason||reasons[0],v=>{review[k]??={step:0,due:date(1),reason:'Unclassified'};review[k].reason=v;put('review',review)})}
 const baseBegin=begin,basePick=pick,baseFinish=finish,baseRender=render,baseHome=renderHome;
 begin=function(...a){if(a[1]?.length){attempt={};put('attempt',attempt)}return baseBegin.apply(this,a)};
