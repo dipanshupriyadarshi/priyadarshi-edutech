@@ -8,6 +8,13 @@ A responsive, installable BPSC preparation portal that brings together previous-
 
 **Latest release: V2.1 — Smart BPSC Preparation Platform** (28 December 2026). Hosted on GitHub Pages at the existing custom HTTPS domain. Core features run entirely in the browser; no account or backend is required.
 
+## Connected exam portals
+
+- **[BPSC · General Studies](https://edutech.dipanshupriyadarshi.co.in/)** — this repository and the main preparation platform.
+- **[RRB JE · Civil Engineering](https://dipanshupriyadarshi.github.io/rrb-je-ce/)** — companion [repository](https://github.com/dipanshupriyadarshi/rrb-je-ce), with a matching study dashboard, 11 study subjects, 115 chapters, 4,260 book exercises, 700 indexed PYQs excluding the cancelled shift, and 608 extra drills.
+
+The exam selector in the header area links both portals directly. Each portal keeps its original URL, study data and storage keys. No question banks or PDF archives are duplicated; scores, reading progress and theme preferences are device-local and are not synchronized between the two origins. Both projects are independently deployed through GitHub Pages.
+
 ## Platform at a glance
 
 | Resource | Current availability |
@@ -288,3 +295,4 @@ This resource is intended for educational and examination-preparation purposes. 
 Copyright © Dipanshu Priyadarshi 2026 — platform branding and original content. Third-party material remains subject to the rights of its respective owners.
 
 **रुक जाना नहीं।**
+

@@ -1,6 +1,6 @@
 /* Core files network-first; selective offline copies persist across app updates. */
-const SHELL='pe-v2-shell-20261228-3',OFFLINE='pe-v2-offline-v1';
-const files=['./','reading.js','daily-questions.js','day17-practice.js','endgame-tests.js','endgame.js','v2.js','v21.js','offline.js','manifest.webmanifest','icon-192.png','icon-512.png','edutech-assets/item129.jpeg','edutech-assets/item1.ttf','edutech-assets/item2.ttf','edutech-assets/item3.ttf','edutech-assets/item4.ttf','edutech-assets/item5.ttf','edutech-assets/item6.ttf'];
+const SHELL='pe-v2-shell-20261228-4',OFFLINE='pe-v2-offline-v1';
+const files=['./','reading.js','daily-questions.js','day17-practice.js','endgame-tests.js','endgame.js','v2.js','v21.js','portal-switch.js','offline.js','manifest.webmanifest','icon-192.png','icon-512.png','edutech-assets/item129.jpeg','edutech-assets/item1.ttf','edutech-assets/item2.ttf','edutech-assets/item3.ttf','edutech-assets/item4.ttf','edutech-assets/item5.ttf','edutech-assets/item6.ttf'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(SHELL);await c.addAll(files.map(f=>new Request(f,{cache:'reload'})))})()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('pe-v2-shell-')&&k!==SHELL)await caches.delete(k);await clients.claim()})()));
 self.addEventListener('message',e=>{if(e.data==='PE_ACTIVATE_UPDATE')self.skipWaiting()});
