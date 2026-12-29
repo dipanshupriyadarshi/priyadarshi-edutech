@@ -1,4 +1,11 @@
-# Priyadarshi Edutech V5.0
+# Priyadarshi Edutech V5.1
+
+## History & Culture and Master Reset
+
+Open [History & Culture](https://edutech.dipanshupriyadarshi.co.in/history/) from Study Notes. The separate collection includes 70 chapters, 2,735 practice questions in 912 groups, flashcards, timelines and a personal notebook. Existing subject cards remain in place. The four original PDFs load on demand. Open each online before offline reading. Use Save edited PDF for marked copies and My Notes → Export notes for journal backups. The History progress backup is separate from the journal. See [reader licenses](history/licenses.txt).
+
+**Dashboard → Master Reset → Reset everything** permanently clears this dedicated site's browser storage, including plans, progress, attempts, settings, personal notes, annotations, attached recordings and offline downloads. Close other tabs first. Export important data before confirming. Cancel leaves progress intact. The installed shell, original content, exported files, other devices and separate RRB site remain available. Use Reset dashboard for narrower statistics resets.
+
 
 **रुक जाना नहीं | An initiative by [Dipanshu Priyadarshi](https://www.dipanshupriyadarshi.co.in)**
 

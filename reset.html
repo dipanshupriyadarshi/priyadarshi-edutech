@@ -1,0 +1,62 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Master Reset | Priyadarshi Edutech</title><link rel="icon" href="favicon.svg">
+<style>
+:root{color-scheme:light dark}body{margin:0;font:16px/1.55 system-ui;background:#f2f5fa;color:#17243b}header{background:#132541;color:white;padding:20px 4%;font-weight:750;font-size:21px}main{max-width:540px;margin:6vh auto;padding:clamp(18px,4vw,36px);border-radius:18px;background:white;box-shadow:0 8px 28px #13254112}h1{margin:0;font-size:28px}li{margin:6px 0}strong,#status{color:#ad2424}a,button{font:600 15px system-ui;display:inline-block;margin:6px 6px 0 0;background:#e4ecfb;color:#132541;padding:13px 18px;border-radius:10px;text-decoration:none;border:0;cursor:pointer}button{background:#b42328;color:white}button:disabled{opacity:.6} @media(prefers-color-scheme:dark){body{background:#091525;color:#edf4ff}main{background:#182941}strong,#status{color:#ffa69f}}
+</style>
+<header>Priyadarshi Edutech</header>
+<main><h1>Master Reset</h1><p><strong>This permanently erases all Edutech data in this browser on this site.</strong> Export important notes and backups first.</p>
+<ul><li>Daily targets, plans, study time, streaks and rewards</li><li>Attempts, performance, mistakes, revision and flashcard progress</li><li>Personal cards, notes, highlights, PDF edits, bookmarks and attached recordings</li><li>History &amp; Culture and Economy data, preferences and offline downloads</li></ul>
+<p>Original study material, exported files, other devices and the separate RRB JE site stay unchanged.</p>
+<p>Close other Edutech tabs and app windows first.</p>
+<a href="./" id="cancel">Cancel</a><button id="erase">Reset everything</button>
+<div role="status" id="status"></div></main>
+<script>
+const action=document.querySelector('#erase'),info=document.querySelector('#status');
+async function otherTabs(){
+ const worker=navigator.serviceWorker?.controller;
+ if(!worker)return false;
+ return new Promise(resolve=>{
+  const channel=new MessageChannel();
+  const timeout=setTimeout(()=>resolve(true),3000);
+  channel.port1.onmessage=e=>{clearTimeout(timeout);resolve(e.data)};
+  worker.postMessage('pe-check-tabs',[channel.port2]);
+ });
+}
+function clearAudio(){
+ return new Promise((resolve,reject)=>{
+  const req=indexedDB.open('peStudyRecordings',1);
+  req.onupgradeneeded=()=>req.result.createObjectStore('tracks');
+  req.onerror=()=>reject(req.error);
+  req.onsuccess=()=>{
+   const db=req.result,tx=db.transaction('tracks','readwrite');
+   tx.oncomplete=()=>{db.close();resolve()};
+   tx.onabort=()=>{db.close();reject(tx.error)};
+   tx.objectStore('tracks').clear();
+  }
+ });
+}
+action.onclick=async()=>{
+ if(window!==top||action.disabled)return;
+ if(location.pathname!=='/reset.html'){info.textContent='Use Master Reset on the dedicated Edutech domain.';return}
+ action.disabled=true;
+ document.querySelector('#cancel').hidden=true;
+ document.querySelector('#cancel').style.display='none';
+ info.textContent='Checking open windows…';
+ try{
+  if(await otherTabs()){info.textContent='Close other Edutech tabs or app windows, then retry. If the app just updated, reload this page.';return}
+  info.textContent='Resetting…';
+  await clearAudio();
+  if(window.caches){
+   for(const k of await caches.keys()){
+    if(k.startsWith('pe-v2-offline-')||k.startsWith('history-v8-'+location.origin+'/history/'))await caches.delete(k);
+    if(k.startsWith('pe-v2-shell-')){
+     const c=await caches.open(k);
+     for(const r of await c.keys())if(/\/(history\/|economy\/[^/]+\.pdf$)/i.test(new URL(r.url).pathname))await c.delete(r);
+    }
+   }
+  }
+  sessionStorage.clear();sessionStorage.setItem('pe.resetAt',String(Date.now()));localStorage.clear();
+  location.replace('./');
+ }catch(e){info.textContent='Reset incomplete. Some data may have been cleared. Check browser storage permissions and retry.'}
+ finally{action.disabled=false;document.querySelector('#cancel').hidden=false;document.querySelector('#cancel').style.display=''}
+};
+</script></html>

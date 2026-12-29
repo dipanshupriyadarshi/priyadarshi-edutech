@@ -229,8 +229,10 @@ function dashboard(){
  drawMetrics(row(box,'v2-metrics'));
  let bar=row(box);button(bar,'Daily targets',()=>dailyHome());button(bar,'Revision due · '+due().length,notebook);button(bar,'Study insights',insights);button(bar,'Search · Ctrl+K',search);button(bar,'Reading preferences',showPreferences);button(bar,'Reading notebook',studyNotebook);button(bar,'Device backup',localBackup);if(window.peOffline)button(bar,'Offline & install',()=>window.peOffline());
  button(bar,'Reset dashboard',resetDashboard);
+ button(bar,'Master Reset',()=>location.assign('reset.html')).style.borderColor='#fb998b';
  hero.after(box)
 }
 renderHome=function(...args){readKey=null;flush();let res=baseHome.apply(this,args);dashboard();return res};
 dashboard();
 })();
+;(()=>{try{const stamp=sessionStorage.getItem('pe.resetAt');window.addEventListener('pageshow',e=>{if(e.persisted&&stamp!==sessionStorage.getItem('pe.resetAt'))location.reload()})}catch{}})();
