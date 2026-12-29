@@ -1,6 +1,6 @@
 /* Serve the installed shell immediately. Refresh in the background. */
-const SHELL='pe-v2-shell-20261229-5',OFFLINE='pe-v2-offline-v1';
-const files=['./','favicon.ico','favicon.svg','favicon-32.png','apple-touch-icon.png','economy/languages.js','reading.js','daily-questions.js','day17-practice.js','endgame-tests.js','endgame.js','v2.js','flashcards.js','study4.js','hindi.js','v21.js','portal-switch.js','economy-entry.js','offline.js','manifest.webmanifest','icon-192.png','icon-512.png','edutech-assets/item129.jpeg','edutech-assets/item1.ttf','edutech-assets/item2.ttf','edutech-assets/item3.ttf','edutech-assets/item4.ttf','edutech-assets/item5.ttf','edutech-assets/item6.ttf'];
+const SHELL='pe-v2-shell-20261229-6',OFFLINE='pe-v2-offline-v1';
+const files=['./','favicon.ico','favicon.svg','favicon-32.png','apple-touch-icon.png','economy/languages.js','reading.js','daily-questions.js','day17-practice.js','endgame-tests.js','endgame.js','v2.js','studyPlan.js','readerPlus.js','flashcards.js','study4.js','hindi.js','v21.js','portal-switch.js','economy-entry.js','offline.js','manifest.webmanifest','icon-192.png','icon-512.png','edutech-assets/item129.jpeg','edutech-assets/item1.ttf','edutech-assets/item2.ttf','edutech-assets/item3.ttf','edutech-assets/item4.ttf','edutech-assets/item5.ttf','edutech-assets/item6.ttf'];
 const economyFiles=['economy/','economy/Priyadarshi_Edutech_Economy.pdf','economy/Curve_1.pdf','economy/Curve_2.pdf','economy/Curve_3.pdf','economy/Curve_4.pdf','economy/Curve_5.pdf','economy/Economy_All_Curves.pdf'];
 
 const href=f=>new URL(f,self.registration.scope).href;

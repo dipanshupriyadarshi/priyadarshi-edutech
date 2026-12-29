@@ -6071,7 +6071,7 @@
  const visible=node=>[...node.querySelectorAll('.econ-hi,.econ-en')].filter(n=>getComputedStyle(n).display!=='none').map(n=>n.textContent.trim()).join('\n')||node.textContent.trim();
  const title=i=>visible(document.getElementById('ch'+i)).replaceAll('\n',' · ');
  async function cards(ch){
-  const fc=await import('../flashcards.js?v=1');
+  const fc=await import('../flashcards.js?v=2');
   const collections={'Study notes':()=>[...document.querySelectorAll('input[data-point]')].map(input=>{
    const tr=input.closest('tr'),id=input.dataset.point,n=+tr.closest('.chapter').querySelector('h2[id]').id.slice(2);
    const prev=tr.closest('.tablewrap')?.previousElementSibling;
@@ -6085,5 +6085,8 @@
  }
  function link(host,n){const b=document.createElement('button');b.type='button';b.textContent='Flashcards';b.onclick=()=>cards(n);host.append(b)}
  link(document.querySelector('.hero .ec3'));
+ const host=document.querySelector('main');
+ const tools=document.createElement('button');tools.textContent='Reader tools';tools.onclick=async()=>{(await import('../readerPlus.js?v=2')).reader({host,text:()=>[...host.querySelectorAll('input[data-point]')].map(x=>x.closest('tr')).filter(r=>r.getBoundingClientRect().bottom>0&&r.getBoundingClientRect().top<innerHeight).map(r=>r.innerText).join(' ')})};
+ document.querySelector('.hero .ec3').append(tools);
  document.querySelectorAll('.chapter h2[id]').forEach(h=>{if(h.id!=='ch0')link(h.nextElementSibling,+h.id.slice(2))});
 })();

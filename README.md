@@ -1,4 +1,4 @@
-# Priyadarshi Edutech V4.0
+# Priyadarshi Edutech V5.0
 
 **रुक जाना नहीं | An initiative by [Dipanshu Priyadarshi](https://www.dipanshupriyadarshi.co.in)**
 
@@ -6,7 +6,17 @@ A responsive, installable BPSC preparation portal that brings together previous-
 
 **[🌐 Open the live website](https://edutech.dipanshupriyadarshi.co.in/)** · **[Endgame 72 original tests](https://sites.google.com/view/endgame72/home)** · **[Mapping report](ENDGAME72-MAPPING.md)** · **[V2.1 audit](V21-AUDIT.md)**
 
-**Latest release: V4.0 — Study workspace and revision tools** (29 December 2026). Hosted on GitHub Pages at the existing custom HTTPS domain. Core features run entirely in the browser; no account or backend is required.
+**V5.0 — Flashcards and reading tools** (29 December 2026). Hosted on GitHub Pages at the existing custom HTTPS domain. Core features run entirely in the browser; no account or backend is required.
+
+## V5 study tools
+
+**Flashcards → My cards** stores personal cards locally. Tap a card to reveal its answer. After reveal, swipe left for Again or right for Known. Two Again ratings put a card in Difficult. Daily goals count distinct rated cards per portal and local calendar date. Mastery shows the share marked Known in each subject. Quick tests use up to ten eligible cards, with self-check for text answers and automatic marking for matching option keys. Print up to 200 text cards at a time.
+
+**Exam strategy** includes 90, 60, 30, 15, 7 and one-day windows, optional exam date, practice priorities, the last ten recorded timed tests, a notebook with diagrams and image import, local milestones, Sepia and AMOLED palettes and browser storage estimates. Save entries before changing tabs. Print the notebook for a separate copy. Browser storage is limited. Avoid clearing site data.
+
+**Live classes** inside Exam strategy currently saves local planning drafts only. Times are entered in IST. Calendar downloads are tentative and contain no meeting credentials. Google login, secure batch approval, shared schedules and cloud sync have not been configured. Do not put join links or private data in this public repository.
+
+**Reader tools** in Study Notes, Daily Notes and Economy provides adjustable scrolling, a ruler and full screen where available. Use Selection → card in chapter notes for selected text. Daily source pages support two-page previews and image clipping. Speech uses browser voices for available text. Scans have no OCR or speech. The offline shell includes the new modules after a successful update.
 
 ## Flashcards
 
