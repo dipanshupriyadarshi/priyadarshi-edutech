@@ -1,6 +1,20 @@
 window.Endgame72Config = {
   "source": "https://sites.google.com/view/endgame72/home",
   "checkedOn": "2026-12-28",
+  "papers": [
+    {
+      "id": "eg72-d18-test3-c",
+      "day": 18,
+      "session": "Test 3",
+      "subjectName": "General Studies",
+      "title": "Endgame 72 · Test 3 · General Studies · Booklet C",
+      "details": "Days 1–17 · 150 questions · 150 marks · 2 hours · 62 pages",
+      "url": "Endgame72-Test3-Question-Paper-C.pdf",
+      "testType": "combined",
+      "availability": "available",
+      "verification": "Uploaded PDF checked against booklet cover"
+    }
+  ],
   "tests": [
     {
       "id": "eg72-d01-s01",

@@ -1,4 +1,4 @@
-/* Endgame integration — links only. Original tests stay with their publisher. */
+/* Publisher links and separately supplied local question papers. */
 (()=>{
 'use strict';
 const config=window.Endgame72Config;
@@ -10,6 +10,10 @@ const tests=config.tests.filter(t=>{
  if(u.protocol!=='https:'||u.host!=='sites.google.com'||!u.pathname.startsWith('/view/endgame72/subject-')||u.search||u.hash||!u.pathname.endsWith('/'+t.session.toLowerCase()+'-day-'+String(t.day).padStart(2,'0')))return false;
  seen.add(t.id);seenUrls.add(t.url);return true;
 });
+for(const paper of config.papers||[]){
+ if(paper.availability!=='available'||paper.testType!=='combined'||!Number.isInteger(paper.day)||paper.day<1||paper.day>28||!/^Endgame72-[a-z0-9-]+\.pdf$/i.test(paper.url)||seen.has(paper.id)||seenUrls.has(paper.url))continue;
+ tests.push({...paper,pdf:true});seen.add(paper.id);seenUrls.add(paper.url);
+}
 const byDay=n=>tests.filter(t=>t.day===Number(n));
 const key='pe.endgame72.completed.v1';
 function read(){try{let v=JSON.parse(localStorage.getItem(key)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}catch{return {}}}
@@ -34,7 +38,7 @@ function update(n){
  const host=document.querySelector('.daily-shell:not(.test-split-shell)');
  if(!host)return;
  const ts=n?byDay(n):tests,box=host.querySelector('.eg-summary');
- if(box){box.querySelector('strong').textContent=(n?'Original target tests · ':'Endgame 72 · ')+count(ts)+' / '+ts.length+' completed';box.querySelector('p').textContent=saved?'Online • manual completion • external scores are not synced':'Progress could not be saved. Changes are temporary.'}
+ if(box){box.querySelector('strong').textContent=(n?'Original target tests · ':'Endgame 72 · ')+count(ts)+' / '+ts.length+' completed';box.querySelector('p').textContent=saved?'Manual completion • external scores are not synced':'Progress could not be saved. Changes are temporary.'}
  host.querySelectorAll('[data-eg-id]').forEach(r=>{let ok=progress[r.dataset.egId]===true;r.querySelector('input').checked=ok;r.querySelector('.eg-state').textContent=ok?'Completed':'Pending'});
 }
 function set(t,v,n){progress[t.id]=v===true;try{localStorage.setItem(key,JSON.stringify(progress));saved=true}catch{saved=false}update(n)}
@@ -45,16 +49,28 @@ function bar(n,host){
 }
 function testLine(t,host,n){
  const r=node('div','eg-target');r.dataset.egId=t.id;
- const info=node('div','eg-info');info.append(node('b','',t.title),node('small','',t.session+' · '+t.subjectName+' · Online · '),node('small','eg-state','Pending'));
+ const info=node('div','eg-info');info.append(node('b','',t.title),node('small','',t.pdf?t.details:t.session+' · '+t.subjectName+' · Online'),node('small','eg-state','Pending'));
  const a=node('a','eg-link',t.testType==='combined'?'Attempt Combined Target Test ↗':'Endgame '+t.subjectName+' Target Test ↗');a.href=t.url;a.target='_blank';a.rel='noopener noreferrer';a.title=t.title;
  const label=node('label');const check=node('input');check.type='checkbox';check.checked=progress[t.id]===true;check.setAttribute('aria-label','Mark '+t.session+' '+t.subjectName+' target test completed');check.addEventListener('change',()=>set(t,check.checked,n));label.append(check,node('span','','Completed'));
- r.append(info,a,label);host.append(r);
+ r.append(info,a);
+ if(t.pdf){
+  a.textContent='Open PDF ↗';
+  const download=node('a','eg-link','Download PDF ↓');download.href=t.url;download.download=t.url;r.append(download);
+ }
+ r.append(label);host.append(r);
 }
 function mount(n){
  const host=document.querySelector('.daily-shell:not(.test-split-shell)');if(!host||host.querySelector('.eg-summary'))return;
  const heading=host.querySelector('.daily-hero h2');if(!heading||!new RegExp('^Day\\s+'+n+'(?:\\D|$)').test(heading.textContent))return;
  const ts=byDay(n);if(!ts.length)return;
- bar(n,host);const actual=new Map();
+ bar(n,host);
+ const papers=ts.filter(t=>t.pdf);
+ if(papers.length){
+  const panel=node('section','eg-combined eg-paper');panel.append(node('h3','','Endgame 72 · Combined question paper'));
+  for(const t of papers)testLine(t,panel,n);
+  host.querySelector('.eg-summary').after(panel);
+ }
+ const actual=new Map();
  for(const card of host.querySelectorAll('.daily-subject')){
   const b=card.querySelector('button[onclick^="dailyRead"]'),m=b?.getAttribute('onclick')?.match(/^dailyRead\((\d+),(\d+)\)$/);
   if(!m||+m[1]!==n)continue;
@@ -68,7 +84,7 @@ function mount(n){
   if(!card){card=node('article','daily-subject eg-extra');card.append(node('h3','',t.subjectName),node('p','','Original Endgame target test only'));host.append(card);extra.set(t.subjectCode,card)}
   testLine(t,card,n);
  }
- const combined=ts.filter(x=>x.testType==='combined');
+ const combined=ts.filter(x=>!x.pdf&&x.testType==='combined');
  if(combined.length){const section=node('section','eg-combined');section.append(node('h3','','ENDGAME 72 — COMBINED TARGET TEST'),node('p','','Original cumulative sets • each completed independently'));for(const t of combined)testLine(t,section,n);host.append(section)}
  update(n);
 }
