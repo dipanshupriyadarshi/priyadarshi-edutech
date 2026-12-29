@@ -232,7 +232,7 @@ applyZoom();home();setInterval(tick,500);if('serviceWorker' in navigator&&locati
 <dialog class="paper" id="bookreader" aria-label="Study PDF editor">
 <div class="booktop"><button id="leave">← Back</button><b id="bookname"></b><button id="pageNotes" disabled>✎ My Notes</button><a id="original" download>Original PDF</a><button id="exportpdf" class="primary">Save edited PDF</button></div>
 <div class="booktools" id="booktools">
-<button data-mode="pan">Read</button><button id="flow" aria-label="Continuous scroll" title="Toggle continuous scrolling">Scroll ✓</button><button data-mode="highlight">Highlight</button><button data-mode="pen">Pen</button><button data-mode="underline">Underline</button><button data-mode="note">Text</button><button data-mode="cover">Whiteout</button><button data-mode="erase">Eraser</button>
+<button data-mode="pan">Read</button><button id="read6">Reader tools</button><button id="flow" aria-label="Continuous scroll" title="Toggle continuous scrolling">Scroll ✓</button><button data-mode="highlight">Highlight</button><button data-mode="pen">Pen</button><button data-mode="underline">Underline</button><button data-mode="note">Text</button><button data-mode="cover">Whiteout</button><button data-mode="erase">Eraser</button>
 <span class="line"></span><input id="swatch" type="color" value="#1755b6" aria-label="Ink colour"><select id="weight" aria-label="Stroke or text size"><option value="0.7">Fine</option><option selected value="1">Regular</option><option value="1.6">Bold</option></select>
 <button id="backstroke">↶ Undo</button><button id="forwardstroke">↷ Redo</button><button id="clearpage">Clear page</button><button id="rawbook">Download original</button></div>
 <div id="bookhint" role="status"></div>
@@ -421,7 +421,40 @@ $('bookpage').onblur=()=>{$('bookpage').value=num}
 $('prior').onclick=()=>page(num-1);$('after').onclick=()=>page(num+1);$('bookpage').onchange=e=>page(e.target.value);$('marks').onchange=e=>{if(e.target.value)page(e.target.value)}
 $('pageNotes').onclick=()=>myNotes(book,num);$('rawbook').onclick=()=>$('original').click()
 box.oncancel=e=>{e.preventDefault();if(!note.open)leave()}
-function leave(){if(exporting||dirty&&!confirm('Your changes are not saved. Close anyway?'))return;token++;if(originalLink){URL.revokeObjectURL(originalLink);originalLink=null}box.close();doc?.destroy();doc=null;bytes=null;draft=null;dirty=false;resetRows()}
+$('read6').onclick=async()=>{
+ if(!doc||loading)return
+ const v=token,bookdoc=doc,cache=[]
+ try{
+ const m=await import('../readerPlus.js?v=3')
+ if(v!==token)return
+ m.reader({host:desk,sheet:desk,container:box,name:'BPSC',title:labels[book],count:doc.numPages,current:()=>num,go:page,
+ annotations:()=>Object.keys(edits).filter(n=>edits[n]?.length).map(n=>({page:+n,count:edits[n].length})),
+ async indexPage(n){
+  if(v!==token)throw Error()
+  if(!cache[n]){
+   const pg=await bookdoc.getPage(n),data=await pg.getTextContent()
+   cache[n]=data.items.map(x=>x.str).join(' ').replace(/\s+/g,' ')
+  }
+  return cache[n]
+ },
+ async page(n){
+  const pg=await bookdoc.getPage(n),viewport=pg.getViewport({scale:1500/pg.getViewport({scale:1}).width})
+  const cv=document.createElement('canvas');cv.width=1500;cv.height=Math.ceil(viewport.height)
+  const c=cv.getContext('2d');await pg.render({canvasContext:c,viewport}).promise
+  if(v!==token)throw Error()
+  for(const mark of edits[n]||[])draw(c,mark)
+  return cv
+ }})
+ }catch{hint('Reader tools unavailable. Reconnect and retry.',true)}
+}
+function rememberOffset(){
+ if(!rows.length||!doc)return
+ try{localStorage.setItem(key()+'offset',JSON.stringify([num,desk.scrollTop/step-(continuous?num-1:0)]))}catch{}
+}
+let saveTimer
+desk.addEventListener('scroll',()=>{clearTimeout(saveTimer);saveTimer=setTimeout(rememberOffset,200)},{passive:true})
+window.addEventListener('pagehide',rememberOffset)
+function leave(){rememberOffset();if(exporting||dirty&&!confirm('Your changes are not saved. Close anyway?'))return;token++;if(originalLink){URL.revokeObjectURL(originalLink);originalLink=null}box.close();doc?.destroy();doc=null;bytes=null;draft=null;dirty=false;resetRows()}
 $('leave').onclick=leave
 box.addEventListener('keydown',e=>{e.stopPropagation();if(note.open||['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return
 if(e.key=='ArrowRight')page(num+1);if(e.key=='ArrowLeft')page(num-1)
@@ -430,7 +463,7 @@ window.openBook=async function(id,p){
 book=id;let v=++token;num=1;zoom=1;loading=true;edits={};redo=[];history=[];box.showModal();choose('pan');$('bookname').textContent=labels[id];$('booktotal').textContent='';$('bookstatus').textContent='';buttons();hint('Opening '+labels[id]+'…')
 try{let n=books[id],file=n+'.pdf'
 $('original').removeAttribute('href');$('rawbook').disabled=true
-try{edits=JSON.parse(localStorage.getItem(key()+'edits'))||{};p=p||localStorage.getItem(key()+'page')}catch{}
+const resume=!p;try{edits=JSON.parse(localStorage.getItem(key()+'edits'))||{};p=p||localStorage.getItem(key()+'page')}catch{}
 const [raw]=await Promise.all([fetch(url(file)).then(r=>{if(!r.ok)throw Error('Open this book online first');return r.arrayBuffer()}),loadLocal('pdf.js'),loadLocal('worker.js')])
 if(v!==token)return
 bytes=new Uint8Array(raw)
@@ -440,6 +473,7 @@ pdfjs=globalThis.pdfjsLib
 if(!globalThis.pdfjsWorker?.WorkerMessageHandler)throw Error('Missing worker.js')
 let pdf=await pdfjs.getDocument({data:bytes.slice(),isEvalSupported:false,useSystemFonts:true,useWasm:false}).promise
 if(v!=token){pdf.destroy();return}doc=pdf;$('booktotal').textContent='/ '+doc.numPages;$('bookpage').max=doc.numPages;await buildPages(p||1)
+if(resume&&v===token)try{const [last,frac]=JSON.parse(localStorage.getItem(key()+'offset'));if(last===num&&Number.isFinite(frac))desk.scrollTop=((continuous?num-1:0)+frac)*step}catch{}
 }catch(e){if(v==token){console.error(e);hint('Unable to open this book. Check your internet connection and retry. '+e.message,true)}}
 }
 $('exportpdf').onclick=async()=>{

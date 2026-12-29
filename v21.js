@@ -184,7 +184,7 @@ if($('.daily-readerbar'))btn($('.daily-readerbar'),'Reader tools',async()=>{
  const go=p=>imgs[p-1].scrollIntoView({block:'start'});
  const current=()=>Math.max(1,imgs.findIndex(x=>x.getBoundingClientRect().bottom>innerHeight*.33)+1);
  const page=async p=>{const img=imgs[p-1];img.loading='eager';await img.decode();const cv=document.createElement('canvas');cv.width=img.naturalWidth;cv.height=img.naturalHeight;cv.getContext('2d').drawImage(img,0,0);return cv};
- const m=await import('./readerPlus.js?v=2');if(host.isConnected)m.reader({host,current,go,page,count:imgs.length,name:'BPSC',title:'Day '+n+' · '+DAILY28[n][j].subject})
+ const m=await import('./readerPlus.js?v=3');if(host.isConnected)m.reader({host,current,go,page,count:imgs.length,name:'BPSC',title:'Day '+n+' · '+DAILY28[n][j].subject})
 });if($('.daily-readerbar'))btn($('.daily-readerbar'),'Flashcards',()=>dailyCards(n,j),'primary');if(t&&box&&!box.querySelector('.p21-open-mini'))btn(box,'Continue in floating player',()=>{let a=box.querySelector('audio'),same=a?.getAttribute('src')===t.path;loadTrack(id,true,same&&Number.isFinite(a.currentTime)?a.currentTime:null)},'p21-open-mini');return re};
 
 /* In-reader controls use original chapters/PYQs; self-check does not replace an existing scored session. */
@@ -301,7 +301,7 @@ function hindiHub(){
  btn(b,'Economy · अर्थव्यवस्था (अलग भाषा विकल्प)',()=>location.assign('economy/'));
 }
 
-notePage=function(...a){stopSpeech();lastSelection='';let re=originalNotePage.apply(this,a),h=$('#noteContent'),s=noteSubject,n=NOTES[noteIndex];if(!h||!n||!notes[s])return re;let k=chapterKey(s,n);chapters[k]??={};chapters[k].visit=day();write('chapters',chapters);let tools=el('div','p21-row p21-chaptertools');h.before(tools);btn(tools,'Flashcards',()=>bCards(pyqNotes[s]?'PYQ notes':'Study notes',s,n.n+'. '+n.title),'primary');btn(tools,'Reader tools',async()=>{const m=await import('./readerPlus.js?v=2');if(h.isConnected)m.reader({host:h,text:()=>h.innerText})});
+notePage=function(...a){stopSpeech();lastSelection='';let re=originalNotePage.apply(this,a),h=$('#noteContent'),s=noteSubject,n=NOTES[noteIndex];if(!h||!n||!notes[s])return re;let k=chapterKey(s,n);chapters[k]??={};chapters[k].visit=day();write('chapters',chapters);let tools=el('div','p21-row p21-chaptertools');h.before(tools);btn(tools,'Flashcards',()=>bCards(pyqNotes[s]?'PYQ notes':'Study notes',s,n.n+'. '+n.title),'primary');btn(tools,'Reader tools',async()=>{const m=await import('./readerPlus.js?v=3');if(h.isConnected)m.reader({host:h,text:()=>h.innerText})});
 btn(tools,'Selection → card',async()=>{
  const text=lastSelection.trim()||h.querySelector('.annMark')?.textContent;
  if(!text){alert('Select a passage in the chapter or highlight it first.');return}
@@ -679,7 +679,7 @@ function questions4(){
  return eligible.filter(safeQuestion).map(q=>{
   const id=key(q),a=attempts[id],state=existingStatus(q),rev=due[id];
   return {id,subject:q.subject,title:q.subject+' · '+q.topic,exam:q.exam,text:q.question,pyq:true,
-   graded:['right','wrong'].includes(state),wrong:state==='wrong',repeat:a&&a.n-a.r>=2,
+   seconds:a?.sec||0,timed:a?.timed||0,graded:['right','wrong'].includes(state),wrong:state==='wrong',repeat:a&&a.n-a.r>=2,
    lucky:a?.lastConfidence==='Guess'?a.lastRight:(!a?.lastConfidence&&a?.guessRight>0&&state==='right'),
    sureWrong:a?.lastConfidence==='Sure'&&!a.lastRight,due:rev?.due<=day(),reason:state==='wrong'&&rev?.reason!=='Unclassified'?rev?.reason:''}
  })
@@ -742,11 +742,11 @@ function challenges3(){
 }
 
 function arrangeHome(){const hero=$(':scope > .hero'),arena=$(':scope > .mb-home'),study=$(':scope > .v2-dashboard'),prep=$(':scope > .p21-overview');if(!hero||!arena||!study||!prep)return;if(hero.nextElementSibling!==arena)hero.after(arena);if(arena.nextElementSibling!==study)arena.after(study);if(study.nextElementSibling!==prep)study.after(prep)}
-const planModule=()=>import('./studyPlan.js?v=1');
+const planModule=()=>import('./studyPlan.js?v=2');
 if(get3('pe.v5.BPSC.theme',null))planModule().then(x=>x.palette('BPSC'));
 async function strategy5(){
  const m=await planModule(),ch=chapterStats(generalNotes);
- m.plan({name:'BPSC',questions:questions4(),chapters:ch.total,completed:ch.done,
+ m.plan({name:'BPSC',activity:get3('pe.v2.days',{}),questions:questions4(),chapters:ch.total,completed:ch.done,
  date:get3('pe.v2.prefs',{}).goal,tests:summary.map(s=>({...s,skip:s.skipped,loss:s.penalty*s.w})),
  start:(d,items)=>launch(d,items.map(x=>qsById.get(x.id))),cards:()=>bCards(),offline:window.peOffline})
 }
@@ -758,7 +758,7 @@ function homeCoverage4(){
  }
  return {answered,r,n:eligible.length}
 }
-function dashboard(){if($('.p21-overview')){arrangeHome();return}if(!$('.v2-dashboard'))return;let box=el('section','p21-panel p21-overview');let h=row(box,'p21-head');add(h,'h2','Preparation centre');add(h,'span','V5.0','p21-pill');add(box,'p','Your actual study progress, personalized priorities and exam practice. This device only.','p21-muted');let ch=chapterStats(generalNotes),c=homeCoverage4(),g=row(box,'p21-grid'),due=dueQuestions();stat(g,ch.done+'/'+ch.total,'Study chapters completed');stat(g,c.answered.toLocaleString()+'/'+c.n.toLocaleString(),'Eligible PYQs answered');stat(g,percent(c.r,c.answered),'Latest recorded accuracy');stat(g,String(due.length),'Revision due');
+function dashboard(){if($('.p21-overview')){arrangeHome();return}if(!$('.v2-dashboard'))return;let box=el('section','p21-panel p21-overview');let h=row(box,'p21-head');add(h,'h2','Preparation centre');add(h,'span','V6.0','p21-pill');add(box,'p','Your actual study progress, personalized priorities and exam practice. This device only.','p21-muted');let ch=chapterStats(generalNotes),c=homeCoverage4(),g=row(box,'p21-grid'),due=dueQuestions();stat(g,ch.done+'/'+ch.total,'Study chapters completed');stat(g,c.answered.toLocaleString()+'/'+c.n.toLocaleString(),'Eligible PYQs answered');stat(g,percent(c.r,c.answered),'Latest recorded accuracy');stat(g,String(due.length),'Revision due');
 next31(box);let nav=row(box);btn(nav,'Flashcards',()=>bCards(),'primary');btn(nav,'Exam strategy',strategy5);
  const insight=[...root.querySelectorAll('.v2-dashboard button')].find(x=>x.textContent==='Study insights');if(insight)insight.dataset.insights='1';
  btn(nav,'My Exam Readiness',ready3,'primary');btn(nav,'Exam challenges',challenges3);for(const name of ['Revision book','Mistake notebook','PYQ trends'])btn(nav,name,()=>show4(name));if(hindi)btn(nav,'हिंदी अध्ययन',hindiHub);

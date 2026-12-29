@@ -21,7 +21,7 @@ navigator.serviceWorker.register('sw.js').then(r=>{registration=r;
  const watch=()=>r.installing?.addEventListener('statechange',notify);
  watch();r.addEventListener('updatefound',watch);new MutationObserver(notify).observe(document.getElementById('app'),{childList:true});notify()}).catch(e=>console.warn('Edutech offline unavailable',e));
 const audio=window.peBundledAudio||{};
-function files(n){return [...new Set([dayFiles[n],...Object.entries(audio).filter(([k])=>k.startsWith(n+'-')).map(([,v])=>v)].filter(Boolean))]}
+function files(n){if(n===18)return ['Endgame72-Test3-Question-Paper-C.pdf','history/pdf.js','history/worker.js'];return [...new Set([dayFiles[n],...Object.entries(audio).filter(([k])=>k.startsWith(n+'-')).map(([,v])=>v)].filter(Boolean))]}
 window.peOffline=async function(){
  let dlg=document.createElement('dialog');dlg.className='v2-dlg';let header=document.createElement('div');header.className='v2-row';let title=document.createElement('h2');title.textContent='Install & offline study';header.append(title);
  const btn=(h,t,f)=>{let b=document.createElement('button');b.textContent=t;b.onclick=f;h.append(b);return b};btn(header,'Close',()=>dlg.close());dlg.append(header);
@@ -35,15 +35,29 @@ window.peOffline=async function(){
  let cache;try{cache=await caches.open('pe-v2-offline-v1')}catch(e){p('Browser cache unavailable.');return}
  const saved=new Set((await cache.keys()).map(k=>k.url));
  const cached=f=>saved.has(new URL(f,document.baseURI).href);
- for(let n=1;n<=28;n++){
-  const paths=files(n);
+ const books=['ancient','medieval','modern','culture']
+ const partial=file=>file+'?partial=v6'
+ const transfer=async(file,output)=>{
+  if(file.endsWith('.pdf')){
+   const {savePDF}=await import('./savePDF.js')
+   await savePDF(file,cache,v=>output.textContent=v)
+  }else{
+   const response=await fetch(file,{cache:'no-cache'})
+   if(response.status!==200)throw Error('Incomplete download')
+   await cache.put(file,response)
+  }
+ }
+ p('History books and Day 18 OMR · Save before going offline. Retry resumes supported PDF downloads. Keep this tab open.')
+ for(let n=-3;n<=28;n++){
+  const book=books[n+3];
+  const paths=book?['history/','history/pdf.js','history/worker.js','history/export.js','history/'+book+'.pdf']:files(n);
   if(!paths.length)continue;
   const r=document.createElement('div');r.className='v2-row v2-item';body.append(r);
-  const label=document.createElement('strong');label.textContent='Day '+n;r.append(label);
+  const label=document.createElement('strong');label.textContent=book?['Ancient History','Medieval History','Modern History','Art & Culture'][n+3]:n===18?'Day 18 · OMR':'Day '+n;r.append(label);
   const output=document.createElement('small');output.setAttribute('role','status');r.append(output);
   const pieces=new Map();
   function refresh(){
-   output.textContent=paths.filter(cached).length+'/'+paths.length+' files saved';
+   output.textContent=book||n===18?(paths.every(cached)?'Available offline':'Save for offline access'):paths.filter(cached).length+'/'+paths.length+' files saved';
    for(const [file,{button,name}] of pieces){
     button.disabled=cached(file);
     button.textContent=cached(file)?'✓ '+name:name;
@@ -57,9 +71,7 @@ window.peOffline=async function(){
     for(const file of selection){
      if(!await cache.match(file)){
       output.textContent='Saving '+file.split('/').pop()+'…';
-      const response=await fetch(file,{cache:'no-cache'});
-      if(response.status!==200)throw Error('Incomplete download');
-      await cache.put(file,response);
+      await transfer(file,output);
      }
      saved.add(new URL(file,document.baseURI).href);
     }
@@ -71,11 +83,17 @@ window.peOffline=async function(){
   }
   btn(r,'Save offline',()=>saveFiles(paths));
   btn(r,'Remove offline copies',async()=>{
-   if(!confirm('Remove only Day '+n+' offline copies? Study progress stays saved.'))return;
-   try{for(const file of paths){await cache.delete(file);saved.delete(new URL(file,document.baseURI).href)}refresh()}
+   if(!confirm('Remove '+label.textContent+' offline copies? Study progress stays saved.'))return;
+   try{for(const file of paths){
+    if(file.startsWith('history/')&&!file.endsWith('.pdf'))continue;
+    if(file.endsWith('.pdf')){
+     await cache.delete(partial(file));
+     for(const k of await caches.keys())if(k.startsWith('pe-v2-shell-'))await (await caches.open(k)).delete(file)
+    }
+    await cache.delete(file);saved.delete(new URL(file,document.baseURI).href)}refresh()}
    catch{refresh();output.textContent+=' · Removal incomplete.'}
   });
-  if(paths.length>1){
+  if(paths.length>1&&!book&&n!==18){
    const details=document.createElement('details'),title=document.createElement('summary');
    title.textContent='Choose files';title.style.cursor='pointer';details.style.flexBasis='100%';
    details.append(title);r.append(details);

@@ -1,4 +1,16 @@
-# Priyadarshi Edutech V5.1
+# Priyadarshi Edutech V6.0
+
+## V6.0 revision and performance
+
+Open **Exam strategy → Smart revision** for a ten-question rapid review, repeated errors, due questions and rated flashcards. The queue removes duplicate questions and follows the existing 1, 3, 7, 15 and 30-day schedule. **Analytics** uses saved activity for a seven-day breakdown, 365-day heatmap, subject accuracy and the last ten timed tests. Empty dates mean no recorded activity. All records are local to this portal and browser.
+
+**Reader tools** now includes a collapsible panel and an index of annotated pages in supported PDF readers. Offline PDF downloads can resume on retry when the server supports ranges and supplies a matching file validator. Keep the app open while saving. Other transfers restart. Browser storage limits apply.
+
+### Day 18 and History
+
+**Daily targets → Day 18 → Digital OMR** opens the original General Studies Test 3, Booklet C beside 150 practice responses. The 120-minute clock continues while closed. Finish locks your attempt. Export responses to CSV or retry. The optional comparison accepts your own 150 A–D answers in order. Each correct response earns one mark, wrong and blank responses lose one third, and E scores zero. This practice tool has no verified answer key, official submission or ranking.
+
+**History & Culture → Reader tools** provides PDF text search, auto-scroll, ruler, side-by-side pages, clipping and BPSC personal flashcards. Your last scroll offset is saved. Dashboard → Offline & install offers the four books and Day 18 independently. External tests require a connection.
 
 ## History & Culture and Master Reset
 

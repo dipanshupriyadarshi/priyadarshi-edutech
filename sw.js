@@ -1,6 +1,6 @@
 /* Serve the installed shell immediately. Refresh in the background. */
-const SHELL='pe-v2-shell-20261229-9',OFFLINE='pe-v2-offline-v1';
-const files=['reset.html','./','favicon.ico','favicon.svg','favicon-32.png','apple-touch-icon.png','economy/languages.js','reading.js','daily-questions.js','day17-practice.js','endgame-tests.js','endgame.js','v2.js','studyPlan.js','readerPlus.js','flashcards.js','study4.js','hindi.js','v21.js','portal-switch.js','economy-entry.js','offline.js','manifest.webmanifest','icon-192.png','icon-512.png','edutech-assets/item129.jpeg','edutech-assets/item1.ttf','edutech-assets/item2.ttf','edutech-assets/item3.ttf','edutech-assets/item4.ttf','edutech-assets/item5.ttf','edutech-assets/item6.ttf'];
+const SHELL='pe-v2-shell-20261229-10',OFFLINE='pe-v2-offline-v1';
+const files=['omr.js','savePDF.js','reset.html','./','favicon.ico','favicon.svg','favicon-32.png','apple-touch-icon.png','economy/languages.js','reading.js','daily-questions.js','day17-practice.js','endgame-tests.js','endgame.js','v2.js','studyPlan.js','readerPlus.js','flashcards.js','study4.js','hindi.js','v21.js','portal-switch.js','economy-entry.js','offline.js','manifest.webmanifest','icon-192.png','icon-512.png','edutech-assets/item129.jpeg','edutech-assets/item1.ttf','edutech-assets/item2.ttf','edutech-assets/item3.ttf','edutech-assets/item4.ttf','edutech-assets/item5.ttf','edutech-assets/item6.ttf'];
 const economyFiles=['economy/','economy/Priyadarshi_Edutech_Economy.pdf','economy/Curve_1.pdf','economy/Curve_2.pdf','economy/Curve_3.pdf','economy/Curve_4.pdf','economy/Curve_5.pdf','economy/Economy_All_Curves.pdf'];
 
 const href=f=>new URL(f,self.registration.scope).href;
@@ -16,7 +16,15 @@ let opened;
 const shell=()=>opened??=caches.open(SHELL).catch(err=>{opened=null;throw err});
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await shell();
- await c.addAll([...files,'economy/'].map(f=>new Request(href(f),{cache:'no-cache'})));
+ // Reuse only unchanged resources from the exact previous release.
+ const previous='pe-v2-shell-20261229-9'
+ const old=(await caches.keys()).includes(previous)?await caches.open(previous):null
+ const changed=new Set(['endgame.js','offline.js','reading.js','v21.js','readerPlus.js','studyPlan.js','omr.js','savePDF.js'])
+ await Promise.all([...files,'economy/'].map(async f=>{
+  const hit=old&&!changed.has(f)&&await old.match(href(f))
+  if(hit&&hit.status===200)return c.put(href(f),hit)
+  return c.add(new Request(href(f),{cache:'no-cache'}))
+ }))
 })()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
  const c=await shell();
@@ -24,7 +32,7 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{
   if(!k.startsWith('pe-v2-shell-')||k===SHELL)continue;
   const old=await caches.open(k);
   try{
-   for(const key of pdfs){const hit=await old.match(key);if(hit&&hit.status===200&&!await c.match(key))await c.put(key,hit)}
+   for(const key of [...pdfs,...['ancient','culture','medieval','modern'].map(n=>href('history/'+n+'.pdf'))]){const hit=await old.match(key);if(hit&&hit.status===200&&!await c.match(key))await c.put(key,hit)}
    await caches.delete(k);
   }catch(err){console.warn('Previous offline cache retained',err)}
  }
@@ -59,12 +67,26 @@ async function refresh(c,key){
  }catch{checked.delete(key)}
 }
 async function handle(r,url,key,background){
+ if((url.includes('/history/')&&/\.pdf$/.test(url))||url.endsWith('/Endgame72-Test3-Question-Paper-C.pdf')){
+  const saved=await (await caches.open(OFFLINE)).match(url)
+  if(saved)return answerRange(r,saved)
+  if(r.cache==='no-store')return fetch(r)
+ }
+ if(key&&url.includes('/history/')&&!url.endsWith('.pdf')){
+  const saved=await (await caches.open(OFFLINE)).match(url)
+  if(saved&&!(await (await shell()).match(key))){
+   if(url.endsWith('/history/')){
+    try{const fresh=await fetch(r);if(fresh.ok){background.push((await shell()).put(key,fresh.clone()));return fresh}}catch{}
+   }
+   await (await shell()).put(key,saved.clone())
+  }
+ }
  const c=await (key?shell():caches.open(OFFLINE));
  const dest=key||url;
  const hit=await c.match(dest);
  const pdf=pdfs.includes(key);
  if(hit){
-  if(key&&!pdf)background.push(checkAge(c,key,hit));
+  if(key&&!pdf&&!url.endsWith('.pdf'))background.push(checkAge(c,key,hit));
   return answerRange(r,hit);
  }
  const res=await fetch(r).catch(()=>new Response('Resource unavailable offline',{status:503}));
