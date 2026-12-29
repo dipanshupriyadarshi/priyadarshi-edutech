@@ -28,7 +28,7 @@ navigator.serviceWorker.register('sw.js').then(r=>{registration=r;
  const watch=()=>r.installing?.addEventListener('statechange',notify);
  watch();r.addEventListener('updatefound',watch);new MutationObserver(notify).observe(document.getElementById('app'),{childList:true});notify()}).catch(e=>console.warn('Edutech offline unavailable',e));
 const audio=window.peBundledAudio||{};
-function files(n){if(n===18)return ['Endgame72-Test3-Question-Paper-C.pdf','history/pdf.js','history/worker.js'];return [...new Set([dayFiles[n],...Object.entries(audio).filter(([k])=>k.startsWith(n+'-')).map(([,v])=>v)].filter(Boolean))]}
+function files(n){if(n===18)return ['Endgame72-Test3-Question-Paper-C.pdf','Endgame72-Test3-Answers-C-English.pdf','history/pdf.js','history/worker.js'];return [...new Set([dayFiles[n],...Object.entries(audio).filter(([k])=>k.startsWith(n+'-')).map(([,v])=>v)].filter(Boolean))]}
 function apply(r){
  if(!r.waiting||!confirm('Reload this tab to update? Finish any active test or unsaved edits first.'))return
  navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload(),{once:true})
@@ -74,7 +74,7 @@ window.peOffline=async function(){
   const paths=book?['history/','history/pdf.js','history/worker.js','history/export.js','history/'+book+'.pdf']:files(n);
   if(!paths.length)continue;
   const r=document.createElement('div');r.className='v2-row v2-item';body.append(r);
-  const label=document.createElement('strong');label.textContent=book?['Ancient History','Medieval History','Modern History','Art & Culture'][n+3]:n===18?'Day 18 · OMR':'Day '+n;r.append(label);
+  const label=document.createElement('strong');label.textContent=book?['Ancient History','Medieval History','Modern History','Art & Culture'][n+3]:n===18?'Day 18 · OMR & solutions':'Day '+n;r.append(label);
   const output=document.createElement('small');output.setAttribute('role','status');r.append(output);
   const pieces=new Map();
   function refresh(){

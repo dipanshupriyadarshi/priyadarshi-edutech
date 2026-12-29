@@ -16,7 +16,7 @@ dialog.omr6{box-sizing:border-box;width:min(98vw,1550px);max-width:100vw;height:
 .omr6 .line6 b{width:30px}.omr6 .line6 button{padding:0;flex:1;min-width:0}
 .omr6 .line6 button:last-child[aria-pressed=true]{background:#f8bb47;color:#132541}
 .omr6 .top6{position:sticky;top:-10px;background:var(--paper);padding:6px 0;z-index:1}
-.omr6 .top6>*{margin:2px}
+.omr6 .top6>*{margin:2px}.omr6 .top6>strong{display:block;font-size:17px;line-height:1.5}.omr6 .top6>.eg-link{min-height:36px;padding:6px 9px}
 @media(max-width:760px){.omr6[open]{padding:4px;height:100dvh;width:100vw;gap:4px}.omr6 .split6{display:flex;flex-direction:column;gap:4px}.omr6 .sheet6{flex:1}.omr6 aside{height:42%;padding:5px}.omr6 nav,.omr6 header{padding:4px;gap:3px;font-size:12px}.omr6 :is(button,input,select){padding:4px 6px;font-size:13px}.omr6 .top6{top:-5px}}
 `
 document.head.append(style)
@@ -83,12 +83,21 @@ export async function openPaper(t){
    add(side,'h2','Digital OMR · Practice')
    add(side,'p','150 questions · 120 minutes. Closing this window does not pause the clock. Answers save on this browser.')
    add(side,'p','A–D: choose one. E: not attempted, no penalty. A wrong answer or blank costs ⅓ mark. You can edit until you finish.')
-   add(side,'p','Practice only. No official submission or automatic scoring.')
+   add(side,'p','Scores are calculated on this device after Finish. Nothing is submitted to PCS Valley.')
    btn(side,'Start 120-minute test',start,'primary');return
   }
   const top=add(side,'div','','top6'),summary=add(top,'div',counts())
   if(state.end){
-   clock.textContent='Finished';add(top,'small','Answer key pending · ungraded')
+   clock.textContent='Finished'
+   if(t.answerKey?.length===150){
+    const right=state.a.filter((v,i)=>v===t.answerKey[i]).length
+    const blank=state.a.filter(v=>!v).length,skip=state.a.filter(v=>v==='E').length
+    const wrong=150-right-blank-skip
+    summary.textContent=right+' correct · '+wrong+' wrong · '+skip+' E · '+blank+' blank'
+    add(top,'strong','Result: '+(right-(wrong+blank)/3).toFixed(2)+' / 150')
+    const pdf=add(top,'a','↓ English explanations PDF','eg-link')
+    pdf.href=t.solutions;pdf.download=t.solutions
+   }else add(top,'small','Reload online for automatic scoring.')
    const attempts=add(top,'select');attempts.setAttribute('aria-label','Attempt')
    records.forEach((r,i)=>attempts.add(new Option('Attempt '+(i+1),i,false,r===state)))
    attempts.onchange=()=>{state=records[+attempts.value];filter='All';draw()}
@@ -120,7 +129,7 @@ export async function openPaper(t){
     btn(box,'Back',()=>box.close());box.onclose=()=>box.remove();box.showModal()
    })
    btn(top,'Export CSV',()=>{
-    const data=['Question,Response,Review',...state.a.map((x,i)=>[i+1,x||'Blank',state.flags.includes(i)?'Yes':'No'].join(','))].join('\n')
+    const data=['Question,Response,Review,Correct answer',...state.a.map((x,i)=>[i+1,x||'Blank',state.flags.includes(i)?'Yes':'No',t.answerKey?.[i]||''].join(','))].join('\n')
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv'}));a.download='Test3-C-'+state.start+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
    })
   }else btn(top,'Finish',()=>{if(!tick()&&confirm(counts()+'\nBlank answers carry a penalty. Finish and lock this practice sheet?'))finish()},'primary')
@@ -146,6 +155,11 @@ export async function openPaper(t){
    }
    function paint(){for(const b of line.querySelectorAll('button'))b.setAttribute('aria-pressed',b.textContent==='★'?flagged():state.a[i]===b.textContent)}
    paint()
+   if(state.end&&t.answerKey?.[i]){
+    const correct=t.answerKey[i],match=correct===value
+    const answer=add(side,'div','Q'+(i+1)+' · Your answer: '+(value||'Blank')+' · Correct answer: '+correct)
+    answer.style.cssText='font-size:13px;padding:4px 8px;border-left:4px solid '+(match?'#149573':value==='E'?'#6788ac':'#db8542')
+   }
   })
  }
  if(!saved)warning.textContent='Storage unavailable'

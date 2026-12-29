@@ -10,6 +10,8 @@ window.Endgame72Config = {
       "title": "Endgame 72 · Test 3 · General Studies · Booklet C",
       "details": "Days 1–17 · 150 questions · 150 marks · 2 hours · 62 pages",
       "url": "Endgame72-Test3-Question-Paper-C.pdf",
+      "solutions": "Endgame72-Test3-Answers-C-English.pdf",
+      "answerKey": "DDAACAABBDBCDDBCDBCBCBCCDBCADDCDDBABCADADABACBCCBACBBADABABDDACADCBBCDAAAABBBBBCCADADBCDADCCBCBBCDDDBACBAADDABCDBACABCBAACDCBDDCBABCBAADCBACCDDBABACDC",
       "testType": "combined",
       "availability": "available",
       "verification": "Uploaded PDF checked against booklet cover"

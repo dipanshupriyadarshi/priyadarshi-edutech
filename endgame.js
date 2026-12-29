@@ -56,7 +56,12 @@ function testLine(t,host,n){
  if(t.pdf){
   a.textContent='Open PDF ↗';
   const download=node('a','eg-link','Download PDF ↓');download.href=t.url;download.download=t.url;r.append(download);
-  if(t.id==='eg72-d18-test3-c'){const omr=node('button','primary','Digital OMR · 120 min');omr.onclick=()=>import('./omr.js').then(m=>m.openPaper(t)).catch(()=>alert('OMR unavailable. Reconnect and try again.'));r.append(omr)}
+  if(t.id==='eg72-d18-test3-c'){const omr=node('button','primary','Digital OMR · 120 min');omr.onclick=()=>import('./omr.js').then(m=>m.openPaper(t)).catch(()=>alert('OMR unavailable. Reconnect and try again.'));r.append(omr)
+   if(t.solutions){
+    const answers=node('a','eg-link','↓ English solutions PDF')
+    answers.href=t.solutions;answers.download=t.solutions;r.append(answers)
+   }
+  }
  }
  r.append(label);host.append(r);
 }
