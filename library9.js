@@ -25,6 +25,11 @@ nav{padding:8px 2%;background:var(--paper);border-bottom:1px solid var(--line)}
 nav input{width:72px}nav input[type=search]{width:145px}
 section{display:flex;flex:1;min-height:0}
 .pages{overflow:auto;flex:1;overscroll-behavior:contain;position:relative;overflow-anchor:none;padding-bottom:25vh;scrollbar-gutter:stable}
+.spread{display:grid;grid-template-columns:repeat(2,max-content);align-content:start;gap:10px;padding:10px;justify-content:safe center}
+.spread figure{margin:0}
+aside.comparing{width:48%}
+aside.comparing canvas{width:100%;height:auto;display:block}
+@media(max-width:760px){aside.comparing{width:100%}}
 figure{position:relative;margin:10px auto;background:white;color:#33455c;box-shadow:0 1px 7px #132b441a;overflow:hidden}
 canvas{display:block;width:100%;height:100%}
 .layer{position:absolute;inset:0;line-height:1;text-size-adjust:none;forced-color-adjust:none;--text-scale-factor:calc(var(--total-scale-factor) * var(--min-font-size));--min-font-size-inv:calc(1 / var(--min-font-size))}
@@ -117,9 +122,32 @@ export async function library(portal,questions,engine=historyEngine){
   const group=select('Subject folders',['All folders',...folders]);
   group.selectedIndex=folders.indexOf(folder)+1;
   const fav=button('',()=>{favourites=!favourites;draw()});
+  const digest=button('All highlights',()=>{
+   const items=books.flatMap(book=>book.clips.filter(c=>c.rects?.length).map(c=>[book,c]))
+   if(!items.length)return report('Select text in a PDF and use Highlight first.')
+   page('All highlights',true)
+   const list=node('main')
+   list.append(button('Print / Save PDF',()=>{
+    const win=window.open('','_blank')
+    if(!win)return report('Allow the print window and retry.')
+    const doc=win.document;doc.title='Priyadarshi Edutech · Highlights'
+    doc.head.append(node('style','body{font:16px/1.6 system-ui;margin:6%}article{break-inside:avoid}footer{position:fixed;top:40%;left:16%;opacity:.08;font-size:5vw;transform:rotate(-28deg)}img{width:1.1em}'))
+    const logo=node('img');logo.src=new URL('favicon.svg',document.baseURI)
+    const foot=node('footer',' Priyadarshi Edutech');foot.prepend(logo);doc.body.append(foot,node('h2',doc.title))
+    for(const [book,c] of items){
+     const entry=node('article');entry.append(node('b',book.title+' · p. '+c.page),node('p',c.text));doc.body.append(entry)
+    }
+    logo.decode().catch(()=>{}).then(()=>win.print())
+   },'primary'))
+   for(const [book,c] of items){
+    const entry=node('article');entry.append(button(book.title+' · p. '+c.page,()=>reader({...book,page:c.page,offset:0})),node('p',c.text));list.append(entry)
+   }
+   d.append(list)
+  })
+
   const upload=button('+ Add PDF',()=>add.click(),'primary');
   tools.append(subject,add,upload);
-  const controls=node('div','','line');controls.append(group,filter,fav);
+  const controls=node('div','','line');controls.append(group,filter,fav,digest);
   main.append(node('h2','Your reading shelf'),node('p','PDFs and notes stay in this browser on this site. Keep your originals. Clearing site data removes this library.'),tools,controls,node('h3','Recently opened'),grid);
   add.onchange=async()=>{
    const file=add.files[0];if(!file)return;
@@ -181,7 +209,7 @@ export async function library(portal,questions,engine=historyEngine){
     job.task=pg.render({canvasContext:canvas.getContext('2d'),viewport:v,transform:[ratio,0,0,ratio,0,0]});
     await job.task.promise;if(slot.job!==job||!alive())return;
     const diff=v.height-slot.offsetHeight;slot.style.height=v.height+'px';
-    if(+slot.dataset.page<current)pages.scrollTop+=diff;
+    if(!spread&&+slot.dataset.page<current)pages.scrollTop+=diff;
     slot.replaceChildren(canvas,layer);paint(slot);
     layer.style.setProperty('--total-scale-factor',scale);
     await new pdf.TextLayer({container:layer,viewport:v,textContentSource:pg.streamTextContent()}).render()
@@ -194,6 +222,7 @@ export async function library(portal,questions,engine=historyEngine){
   }
   function update(i){
    if(root.activeElement!==num)num.value=i;
+   color.selectedIndex=Math.max(0,[...color.options].findIndex(x=>x.value.startsWith(b.colors?.[i]||'🔵')))
    bookmark.textContent=b.marks.includes(i)?'★ Bookmarked':'☆ Bookmark';
    if(i===current)return;
    current=b.page=i;save(b);
@@ -204,6 +233,7 @@ export async function library(portal,questions,engine=historyEngine){
   pages.onscroll=()=>{
    cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{
     const top=pages.scrollTop+Math.min(90,pages.clientHeight*.22);
+    if(spread&&slots[current-1]?.offsetTop<=top&&slots[current-1].offsetTop+slots[current-1].offsetHeight>top)return
     let i=slots.findIndex(s=>s.offsetTop+s.offsetHeight>top);update(i<0?b.count:i+1)
    })
   };
@@ -211,10 +241,52 @@ export async function library(portal,questions,engine=historyEngine){
   try{first=(await doc.getPage(current)).getViewport({scale:1})}
   catch{if(alive())report('Cannot load this page. Return to the library and reopen the book.');return}
   if(!alive())return;
-  let width=0,enteredFull=false;
+  let width=0,enteredFull=false,spread=false,compareDoc,compareJob,compareId=0
+  const spreadBtn=button('Two pages',()=>{
+   spread=!spread;spreadBtn.textContent=spread?'Single page':'Two pages'
+   width=0;layout()
+  })
+  function closeCompare(){
+   compareId++;compareJob?.cancel();compareDoc?.destroy();compareDoc=null;side.classList.remove('comparing')
+  }
+  async function compare(){
+   side.classList.add('comparing')
+   const id=compareId,books=(await tx(db,'readonly',s=>s.getAll())).filter(x=>x.id!==b.id)
+   if(!alive()||id!==compareId)return
+   if(!books.length){side.append(node('p','Add a second PDF to your library first.'));return}
+   const pick=select('Reference PDF',books.map(x=>x.title)),number=field('Reference page','number'),wrap=node('div')
+   number.min=1;number.style.width='6em'
+   let request=0
+   async function draw(){
+    if(!compareDoc)return
+    const n=Math.max(1,Math.min(+number.max,Math.round(+number.value)||1));number.value=n
+    const turn=++request;compareJob?.cancel()
+    try{
+     const pg=await compareDoc.getPage(n)
+     if(!alive()||id!==compareId||turn!==request)return
+     const v=pg.getViewport({scale:Math.min(1400/pg.getViewport({scale:1}).width,2200/pg.getViewport({scale:1}).height)})
+     const canvas=node('canvas');canvas.width=v.width;canvas.height=v.height
+     wrap.replaceChildren(canvas);compareJob=pg.render({canvasContext:canvas.getContext('2d'),viewport:v})
+     await compareJob.promise
+    }catch{if(id===compareId&&turn===request)wrap.textContent='Could not render this reference page.'}
+   }
+   pick.onchange=async()=>{
+    const book=books[pick.selectedIndex],turn=++request
+    compareJob?.cancel();compareDoc?.destroy();compareDoc=null;wrap.textContent='Loading…'
+    try{
+     const [,other]=await load(await tx(db,'readonly',(s,f)=>f.get(book.id)))
+     if(!alive()||id!==compareId||turn!==request){other.destroy();return}
+     compareDoc=other;number.max=book.count;number.value=book.page;draw()
+    }catch{if(id===compareId&&turn===request)wrap.textContent='Reference PDF unavailable.'}
+   }
+   number.onchange=draw
+   side.append(pick,button('←',()=>{number.stepDown();draw()}),number,button('→',()=>{number.stepUp();draw()}),wrap)
+   pick.onchange()
+  }
   function layout(){
    if(!alive()||!pages.clientWidth)return;
-   const w=Math.round(Math.min(1240,pages.clientWidth-16)*zoom);
+   pages.classList.toggle('spread',spread)
+   const w=Math.round(Math.min(1240,spread?(pages.clientWidth-32)/2:pages.clientWidth-16)*zoom);
    if(width===w)return;width=w;
    const old=slots[current-1],offset=old?Math.max(0,(pages.scrollTop-old.offsetTop)/old.offsetHeight):b.offset||0;
    observer?.disconnect();slots.forEach(s=>{s.job?.task?.cancel();s.job=null});
@@ -236,15 +308,19 @@ export async function library(portal,questions,engine=historyEngine){
   });
   let group='',qIndex=0;
   function panel(name){
-   tab=name;side.hidden=!name;side.replaceChildren();if(!name)return;
+   closeCompare();tab=name;side.hidden=!name;side.replaceChildren();if(!name)return;
    const top=node('div','','line');top.append(node('h3',name),button('Hide',()=>panel('')));side.append(top);
+   if(name==='Compare')compare().catch(()=>report('Reference unavailable.'))
    if(name==='Notes'){
     const p=current,n=node('textarea');n.placeholder='Write a note for page '+p;n.value=b.notes[p]||'';
     n.oninput=()=>{if(n.value)b.notes[p]=n.value;else delete b.notes[p];save(b)};
     side.append(node('small','Page '+p+' · Autosave on this device'),n,button('Use current page',()=>panel('Notes')));
     for(const k of Object.keys(b.notes))if(+k!==p)side.append(button('p. '+k+' · '+b.notes[k].slice(0,45),()=>{jump(k);panel('Notes')}));
     side.append(node('h3','Bookmarks'));
-    for(const k of b.marks)side.append(button('Page '+k,()=>jump(k)))
+    for(const k of b.marks){
+     const mark=button((b.colors?.[k]||'🔵')+' Page '+k,()=>jump(k))
+     side.append(mark)
+    }
    }
    if(name==='Cards'){
     side.append(node('p','Select text on a page and press Highlight. For scans, type a card below.'));
@@ -293,6 +369,12 @@ export async function library(portal,questions,engine=historyEngine){
    if(tab==='Cards')panel('Cards')
   }
   const highlightBtn=button('Highlight',highlight);highlightBtn.onmousedown=e=>e.preventDefault();
+  const color=select('Bookmark colour',['🔵 Blue','🟢 Green','🟡 Yellow','🔴 Red'])
+  color.onchange=()=>{
+   b.colors??={};b.colors[current]=color.value.split(' ')[0]
+   if(!b.marks.includes(current))b.marks.push(current)
+   b.marks.sort((a,b)=>a-b);save(b);update(current);panel('Notes')
+  }
   const bookmark=button('',()=>{
    b.marks=b.marks.includes(current)?b.marks.filter(x=>x!==current):[...b.marks,current].sort((a,b)=>a-b);
    save(b);update(current);panel('Notes')
@@ -332,8 +414,8 @@ export async function library(portal,questions,engine=historyEngine){
    catch{report('Your browser does not allow full screen. The reader is using the full tab.')}
   });
   nav.append(num,node('span','/ '+b.count),button('Go',()=>jump(num.value)),button('−',()=>scale(-.2)),fit,button('+',()=>scale(.2)),
-   ...['Notes','Practice','Cards'].map(t=>button(t,()=>panel(tab===t?'':t),t==='Notes'?'primary':'')),
-   bookmark,highlightBtn,query,button('Find',find),auto,rate,full,
+   spreadBtn,...['Notes','Practice','Cards','Compare'].map(t=>button(t,()=>panel(tab===t?'':t),t==='Notes'?'primary':'')),
+   bookmark,color,highlightBtn,query,button('Find',find),auto,rate,full,
    button('Download PDF',()=>exportFile(false)),button('Print PDF',()=>exportFile(true)));
   async function exportFile(preview){
    if(!window.peWatermark)return report('Connect and reload to enable PDF export.');
@@ -342,7 +424,7 @@ export async function library(portal,questions,engine=historyEngine){
   }
   if(innerWidth<=760)report('Swipe the toolbar for highlights, search and PDF export.');
   update(current);layout();
-  clean=()=>{observer?.disconnect();resize.disconnect();cancelAnimationFrame(frame);stop();clearTimeout(delay);
+  clean=()=>{closeCompare();observer?.disconnect();resize.disconnect();cancelAnimationFrame(frame);stop();clearTimeout(delay);
    const s=slots[current-1];if(s?.offsetHeight)b.offset=Math.max(0,(pages.scrollTop-s.offsetTop)/s.offsetHeight);
    save(b);doc.destroy();if(enteredFull&&document.fullscreenElement===document.documentElement)document.exitFullscreen().catch(()=>{})}
  }

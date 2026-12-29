@@ -222,7 +222,7 @@ export function open({name,collections,initial,subject,chapter}){
 
  const info=add(d,'div','','fc-foot'),bar=add(add(d,'div','','fc-bar'),'i'),stage=add(d,'section'),msg=add(d,'div','','fc-foot');
  msg.setAttribute('role','status');
- add(d,'div','Tap to flip · After reveal, swipe left for Again or right for Known. Difficult = marked Again twice. Saved on this device.','fc-foot');
+ add(d,'div','Tap to flip · After reveal, swipe left for Again or right for Good. Hard, Good and Easy count as Known. Difficult = marked Again twice. Saved on this device.','fc-foot');
  let all=[],deck=[],pos=0,ratings={},storage='',timer,show=false;
  const saved=x=>ratings[x.id]||{};
  function store(){
@@ -267,7 +267,7 @@ export function open({name,collections,initial,subject,chapter}){
   add(title,'span',x.group+' · '+x.part,'fc-tag');
   const star=button(title,r.star?'★ Saved':'☆ Save',()=>{r.star=!r.star;ratings[x.id]=r;store();star.textContent=r.star?'★ Saved':'☆ Save';star.setAttribute('aria-pressed',String(!!r.star));if(filter.value==='Starred'&&!r.star)refresh()},'fc-push');
   star.setAttribute('aria-pressed',String(!!r.star));
-  add(card,'div',[x.label,r.grade&&r.grade==='known'?'Known':r.grade==='again'?'Again':'',r.due?'Review '+r.due:''].filter(Boolean).join(' · '),'fc-foot');
+  add(card,'div',[x.label,r.rating||(r.grade==='known'?'Known':r.grade==='again'?'Again':''),r.due?'Review '+r.due:''].filter(Boolean).join(' · '),'fc-foot');
   if(v.warning)add(card,'div',v.warning,'fc-foot');
   add(card,'div',v.front,'fc-q');
   if(v.options){const list=add(card,'div','','fc-options');for(const o of v.options)add(list,'div',o)}
@@ -282,7 +282,10 @@ export function open({name,collections,initial,subject,chapter}){
    const rate=row(stage);
    if(!v.reference){
     button(rate,'Again · 1d',()=>grade(false),'fc-again');
-    button(rate,'Known · '+intervals[Math.min((r.step??-1)+1,4)]+'d',()=>grade(true),'fc-known')
+    const next=Math.min((r.step??-1)+1,4)
+    button(rate,'Hard · '+intervals[Math.max(0,next-1)]+'d',()=>grade(true,-1))
+    button(rate,'Good · '+intervals[next]+'d',()=>grade(true),'fc-known')
+    button(rate,'Easy · '+intervals[Math.min(4,next+1)]+'d',()=>grade(true,1))
    }else add(rate,'small','Reference only · no rating');
    if(x.go)button(rate,'Open source',()=>{d.close();x.go()});
    if(rate.getBoundingClientRect().bottom>d.getBoundingClientRect().bottom)back.scrollIntoView({block:'start'})
@@ -305,12 +308,13 @@ export function open({name,collections,initial,subject,chapter}){
    flip.click()
   };
   if(x.personal)button(title,'Edit',()=>createCard(name,x.personal,openPersonal));
-  function grade(known){
+  function grade(known,delta=0){
    if(!card.isConnected||v.reference||!show)return;
    if(r.due&&r.due<=date()){r.checks=(r.checks||0)+1;if(known)r.recalled=(r.recalled||0)+1}
    if(!known)r.lapses=(r.lapses||0)+1;
    daily(x.id);
-   r.grade=known?'known':'again';r.step=known?Math.min((r.step??-1)+1,4):-1;
+   r.grade=known?'known':'again';r.step=known?Math.max(0,Math.min((r.step??-1)+1+delta,4)):-1;
+   r.rating=known?['Hard','Good','Easy'][delta+1]:'Again';
    r.due=date(known?intervals[r.step]:1);ratings[x.id]=r;
    const last=pos===deck.length-1;
    const ok=store();
