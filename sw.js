@@ -1,6 +1,6 @@
 /* Serve the installed shell immediately. Refresh in the background. */
-const SHELL='pe-v2-shell-20261229-70',OFFLINE='pe-v2-offline-v1';
-const files=['omr.js','savePDF.js','reset.html','./','favicon.ico','favicon.svg','favicon-32.png','apple-touch-icon.png','economy/languages.js','reading.js','daily-questions.js','day17-practice.js','endgame-tests.js','endgame.js','v2.js','studyPlan.js','readerPlus.js','flashcards.js','study4.js','hindi.js','v21.js','portal-switch.js','economy-entry.js','offline.js','manifest.webmanifest','icon-192.png','icon-512.png','edutech-assets/item129.jpeg','edutech-assets/item1.ttf','edutech-assets/item2.ttf','edutech-assets/item3.ttf','edutech-assets/item4.ttf','edutech-assets/item5.ttf','edutech-assets/item6.ttf'];
+const SHELL='pe-v2-shell-20261229-80',OFFLINE='pe-v2-offline-v1';
+const files=['dashboard8.js','omr.js','savePDF.js','reset.html','./','favicon.ico','favicon.svg','favicon-32.png','apple-touch-icon.png','economy/languages.js','reading.js','daily-questions.js','day17-practice.js','endgame-tests.js','endgame.js','v2.js','studyPlan.js','readerPlus.js','flashcards.js','study4.js','hindi.js','v21.js','portal-switch.js','economy-entry.js','offline.js','manifest.webmanifest','icon-192.png','icon-512.png','edutech-assets/item129.jpeg','edutech-assets/item1.ttf','edutech-assets/item2.ttf','edutech-assets/item3.ttf','edutech-assets/item4.ttf','edutech-assets/item5.ttf','edutech-assets/item6.ttf'];
 const economyFiles=['economy/','economy/Priyadarshi_Edutech_Economy.pdf','economy/Curve_1.pdf','economy/Curve_2.pdf','economy/Curve_3.pdf','economy/Curve_4.pdf','economy/Curve_5.pdf','economy/Economy_All_Curves.pdf'];
 
 const href=f=>new URL(f,self.registration.scope).href;
@@ -17,9 +17,9 @@ const shell=()=>opened??=caches.open(SHELL).catch(err=>{opened=null;throw err});
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await shell();
  // Reuse only unchanged resources from the exact previous release.
- const previous='pe-v2-shell-20261229-10'
+ const previous='pe-v2-shell-20261229-70'
  const old=(await caches.keys()).includes(previous)?await caches.open(previous):null
- const changed=new Set(['flashcards.js','endgame.js','offline.js','reading.js','v21.js','readerPlus.js','studyPlan.js','omr.js','savePDF.js'])
+ const changed=new Set(['dashboard8.js','flashcards.js','endgame.js','offline.js','reading.js','v21.js','readerPlus.js','studyPlan.js','omr.js','savePDF.js'])
  await Promise.all([...files,'economy/'].map(async f=>{
   const hit=old&&!changed.has(f)&&await old.match(href(f))
   if(hit&&hit.status===200)return c.put(href(f),hit)

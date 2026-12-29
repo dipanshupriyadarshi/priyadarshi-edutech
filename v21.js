@@ -186,7 +186,7 @@ function loadTrack(id,play=false,seek=null){initMini();let t=audioFiles.find(x=>
 if(play){pauseOthers(player);player.play().catch(()=>{miniStatus.textContent='Press Play to continue; browser autoplay rules may apply.'})}}
 function nextAudio(play){let j=audioFiles.findIndex(t=>t.id===track?.id);if(j+1>=audioFiles.length){miniStatus.textContent='End of available playlist.';return}loadTrack(audioFiles[j+1].id,play)}
 function openMini(){if(!audioFiles.length)return;loadTrack(track?.id||audioPrefs.id||audioFiles[0].id,false)}
-dailyRead=function(n,j){let re=originalDailyRead.apply(this,arguments),box=$('.peAudio'),id=n+'-'+j,t=audioFiles.find(x=>x.id===id);
+dailyRead=function(n,j){write("lastPDF8",{n,j});let re=originalDailyRead.apply(this,arguments),box=$('.peAudio'),id=n+'-'+j,t=audioFiles.find(x=>x.id===id);
 if($('.daily-readerbar'))btn($('.daily-readerbar'),'Reader tools',async()=>{
  const host=$('.daily-pages'),imgs=[...host.querySelectorAll('figure img')];
  const go=p=>imgs[p-1].scrollIntoView({block:'start'});
@@ -912,12 +912,26 @@ function homeCoverage4(){
  }
  return {answered,r,n:eligible.length}
 }
-function dashboard(){if($('.p21-overview')){arrangeHome();return}if(!$('.v2-dashboard'))return;let box=el('section','p21-panel p21-overview');let h=row(box,'p21-head');add(h,'h2','Preparation centre');add(h,'span','V7.0','p21-pill');add(box,'p','Your actual study progress, personalized priorities and exam practice. This device only.','p21-muted');let ch=chapterStats(generalNotes),c=homeCoverage4(),g=row(box,'p21-grid'),due=dueQuestions();stat(g,ch.done+'/'+ch.total,'Study chapters completed');stat(g,c.answered.toLocaleString()+'/'+c.n.toLocaleString(),'Eligible PYQs answered');stat(g,percent(c.r,c.answered),'Latest recorded accuracy');stat(g,String(due.length),'Revision due');
+function dashboard(){if($('.p21-overview')){arrangeHome();return}if(!$('.v2-dashboard'))return;let box=el('section','p21-panel p21-overview');let h=row(box,'p21-head');add(h,'h2','Preparation centre');add(h,'span','V8.0','p21-pill');add(box,'p','Your actual study progress, personalized priorities and exam practice. This device only.','p21-muted');let ch=chapterStats(generalNotes),c=homeCoverage4(),g=row(box,'p21-grid'),due=dueQuestions();stat(g,ch.done+'/'+ch.total,'Study chapters completed');stat(g,c.answered.toLocaleString()+'/'+c.n.toLocaleString(),'Eligible PYQs answered');stat(g,percent(c.r,c.answered),'Latest recorded accuracy');stat(g,String(due.length),'Revision due');
 next31(box);let nav=row(box);btn(nav,'BPSC Exam War Room',warRoom,'primary');btn(nav,'Score simulator',scoreLab);btn(nav,'Flashcards',()=>bCards(),'primary');btn(nav,'Exam strategy',strategy5);
  const insight=[...root.querySelectorAll('.v2-dashboard button')].find(x=>x.textContent==='Study insights');if(insight)insight.dataset.insights='1';
  btn(nav,'My Exam Readiness',ready3,'primary');btn(nav,'Exam challenges',challenges3);for(const name of ['Revision book','Mistake notebook','PYQ trends'])btn(nav,name,()=>show4(name));if(hindi)btn(nav,'हिंदी अध्ययन',hindiHub);
  const last=read('lastChapter',null);if(last&&notes[last.s]?.[last.j])btn(nav,'Continue reading · '+last.s,()=>{openNotes(last.s);notePage(last.j)});
- btn(nav,'Study planner',planner,'primary');btn(nav,'Performance intelligence',analytics);btn(nav,'Syllabus tracker',syllabus);btn(nav,'Custom mock & practice',customTest);btn(nav,'Question bank audit',quality);btn(nav,'Global content search',globalSearch);btn(nav,'Lecture mini player',openMini);let next=nextDaily();if(next)btn(nav,'Continue Day '+String(next).padStart(2,'0'),()=>dailyDay(next));$('.v2-dashboard').after(box);arrangeHome()}
+ btn(nav,'Study planner',planner,'primary');btn(nav,'Performance intelligence',analytics);btn(nav,'Syllabus tracker',syllabus);btn(nav,'Custom mock & practice',customTest);btn(nav,'Question bank audit',quality);btn(nav,'Global content search',globalSearch);btn(nav,'Lecture mini player',openMini);let next=nextDaily();if(next)btn(nav,'Continue Day '+String(next).padStart(2,'0'),()=>dailyDay(next));$('.v2-dashboard').after(box);arrangeHome();
+ const hero=root.querySelector(':scope > .hero');
+ import('./dashboard8.js').then(({mount})=>{
+  if(!hero?.isConnected)return;
+  const subjects=Object.keys(generalNotes).map(title=>({title,open:()=>openNotes(title)}));
+  subjects.push({title:'Economy',open:()=>location.assign('economy/')},{title:'History & Culture',open:()=>location.assign('history/')});
+  const actions=[],pdf=read('lastPDF8',null);
+  if(session?.ids?.length&&!session.done)actions.push(['Resume PYQs →',()=>resume()]);
+  if(last&&notes[last.s]?.[last.j])actions.push(['Read on · '+last.s,()=>{openNotes(last.s);notePage(last.j)}]);
+  if(pdf&&DAILY28[pdf.n]?.[pdf.j])actions.push(['Reopen Day '+pdf.n+' PDF',async()=>{await dailyDay(pdf.n);root.querySelector('button[onclick="dailyRead('+pdf.n+','+pdf.j+')"]')?.click()}]);
+  if(next)actions.push(['Open Day '+String(next).padStart(2,'0')+' →',()=>dailyDay(next)]);
+  if(!actions.length)actions.push(['Plan today →',planner]);
+  mount(hero,{portal:'bpsc',actions,subjects})
+ }).catch(e=>console.warn('Dashboard preferences unavailable',e))
+}
 renderHome=function(...a){tickFocus();flushRun();stopSpeech();let re=originalHome.apply(this,a);dashboard();return re};
 dashboard();
 const dock=row(document.body,'v3-dock');

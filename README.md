@@ -1,4 +1,11 @@
-# Priyadarshi Edutech V7.0
+# Priyadarshi Edutech V8.0
+
+## Personal dashboard · V8
+
+Use **Pin subjects** for direct reading shortcuts. **Customise dashboard** lets you hide and reorder sections below the arena. Choose **Defaults** and **Save** to restore the original layout and clear pins. Reading progress, test records and annotations are independent of these preferences.
+
+Quick actions reopen the last study chapter, recent daily PDF and unfinished PYQ session when available. The next study day follows the existing planner.
+Preferences are local to this browser and portal. The optional dashboard module is included in the offline shell.
 
 ## BPSC study tools
 
