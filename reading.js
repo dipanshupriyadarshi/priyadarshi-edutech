@@ -71,6 +71,10 @@ new MutationObserver(()=>{if(!$('.peAudio')){cleanup();cleanup=()=>{}}}).observe
 
 /* Load independent extensions after the existing reader has initialized. */
 window.peV2Ready=(async()=>{
+ // Fetch the two above-the-fold modules alongside the ordered extensions.
+ for(const file of ['dashboard8.js','inspiration.js']){
+  const link=document.createElement('link');link.rel='modulepreload';link.href=file;document.head.append(link)
+ }
  const load=src=>new Promise((resolve,reject)=>{const s=document.createElement('script');s.async=['portal-switch.js','economy-entry.js','day17-practice.js'].includes(src);s.src=src;s.onload=resolve;s.onerror=()=>reject(new Error(src+' failed to load'));document.head.append(s)});
- await Promise.all(['endgame-tests.js','endgame.js','day17-practice.js','offline.js','v2.js','hindi.js','v21.js','portal-switch.js','economy-entry.js'].map(src=>load(src+'?v=20261229-90').catch(e=>console.error(e.message))));
+ await Promise.all(['endgame-tests.js','endgame.js','day17-practice.js','offline.js','v2.js','hindi.js','v21.js','portal-switch.js','economy-entry.js'].map(src=>load(src+'?v=20261229-96').catch(e=>console.error(e.message))));
 })();
