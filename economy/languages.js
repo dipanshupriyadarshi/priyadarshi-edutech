@@ -1,3 +1,4 @@
+(()=>{const s=document.createElement('script');s.src=new URL('../watermark.js',document.currentScript.src);document.head.append(s)})();
 /* English revision texts and quiz equivalents in original point and QBANK order. */
 (function installLanguages({notes,questions,heads,titles,pars,gloss}) {
   const $ = s => document.querySelector(s);

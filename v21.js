@@ -912,7 +912,7 @@ function homeCoverage4(){
  }
  return {answered,r,n:eligible.length}
 }
-function dashboard(){if($('.p21-overview')){arrangeHome();return}if(!$('.v2-dashboard'))return;let box=el('section','p21-panel p21-overview');let h=row(box,'p21-head');add(h,'h2','Preparation centre');add(h,'span','V8.0','p21-pill');add(box,'p','Your actual study progress, personalized priorities and exam practice. This device only.','p21-muted');let ch=chapterStats(generalNotes),c=homeCoverage4(),g=row(box,'p21-grid'),due=dueQuestions();stat(g,ch.done+'/'+ch.total,'Study chapters completed');stat(g,c.answered.toLocaleString()+'/'+c.n.toLocaleString(),'Eligible PYQs answered');stat(g,percent(c.r,c.answered),'Latest recorded accuracy');stat(g,String(due.length),'Revision due');
+function dashboard(){if($('.p21-overview')){arrangeHome();return}if(!$('.v2-dashboard'))return;let box=el('section','p21-panel p21-overview');let h=row(box,'p21-head');add(h,'h2','Preparation centre');add(h,'span','V9.0','p21-pill');add(box,'p','Your actual study progress, personalized priorities and exam practice. This device only.','p21-muted');let ch=chapterStats(generalNotes),c=homeCoverage4(),g=row(box,'p21-grid'),due=dueQuestions();stat(g,ch.done+'/'+ch.total,'Study chapters completed');stat(g,c.answered.toLocaleString()+'/'+c.n.toLocaleString(),'Eligible PYQs answered');stat(g,percent(c.r,c.answered),'Latest recorded accuracy');stat(g,String(due.length),'Revision due');
 next31(box);let nav=row(box);btn(nav,'BPSC Exam War Room',warRoom,'primary');btn(nav,'Score simulator',scoreLab);btn(nav,'Flashcards',()=>bCards(),'primary');btn(nav,'Exam strategy',strategy5);
  const insight=[...root.querySelectorAll('.v2-dashboard button')].find(x=>x.textContent==='Study insights');if(insight)insight.dataset.insights='1';
  btn(nav,'My Exam Readiness',ready3,'primary');btn(nav,'Exam challenges',challenges3);for(const name of ['Revision book','Mistake notebook','PYQ trends'])btn(nav,name,()=>show4(name));if(hindi)btn(nav,'हिंदी अध्ययन',hindiHub);
@@ -929,6 +929,18 @@ next31(box);let nav=row(box);btn(nav,'BPSC Exam War Room',warRoom,'primary');btn
   if(pdf&&DAILY28[pdf.n]?.[pdf.j])actions.push(['Reopen Day '+pdf.n+' PDF',async()=>{await dailyDay(pdf.n);root.querySelector('button[onclick="dailyRead('+pdf.n+','+pdf.j+')"]')?.click()}]);
   if(next)actions.push(['Open Day '+String(next).padStart(2,'0')+' →',()=>dailyDay(next)]);
   if(!actions.length)actions.push(['Plan today →',planner]);
+  actions.push(['Personal library',async()=>{
+   try{
+    const {library}=await import('./library9.js');
+    library('BPSC',()=>{
+     const held=heldIds();
+     return eligible.filter(q=>!held.has(key(q))&&q.options?.[q.answer]).map(q=>({
+      group:q.subject,label:q.exam+' · '+q.topic,text:q.question,options:Object.values(q.options),
+      answer:Object.keys(q.options).indexOf(String(q.answer)),detail:q.explanation
+     }))
+    })
+   }catch(e){alert('Library unavailable. Reconnect and reload.')}
+  }]);
   mount(hero,{portal:'bpsc',actions,subjects})
  }).catch(e=>console.warn('Dashboard preferences unavailable',e))
 }
