@@ -1,5 +1,5 @@
 /* Serve the installed shell immediately. Refresh in the background. */
-const SHELL='pe-v2-shell-20261229-94',OFFLINE='pe-v2-offline-v1';
+const SHELL='pe-v2-shell-20261229-95',OFFLINE='pe-v2-offline-v1';
 const files=['portraits0.webp','portraits1.webp','portraits2.webp','portraits3.webp','portraits4.webp','portraits5.webp','inspiration.js','authors.webp','history/pdf.js','history/worker.js','watermark.js','history/export.js','library9.js','dashboard8.js','omr.js','savePDF.js','reset.html','./','favicon.ico','favicon.svg','favicon-32.png','apple-touch-icon.png','economy/languages.js','reading.js','daily-questions.js','day17-practice.js','endgame-tests.js','endgame.js','v2.js','studyPlan.js','readerPlus.js','flashcards.js','study4.js','hindi.js','v21.js','portal-switch.js','economy-entry.js','offline.js','manifest.webmanifest','icon-192.png','icon-512.png','edutech-assets/item129.jpeg','edutech-assets/item1.ttf','edutech-assets/item2.ttf','edutech-assets/item3.ttf','edutech-assets/item4.ttf','edutech-assets/item5.ttf','edutech-assets/item6.ttf'];
 const economyFiles=['economy/','economy/Priyadarshi_Edutech_Economy.pdf','economy/Curve_1.pdf','economy/Curve_2.pdf','economy/Curve_3.pdf','economy/Curve_4.pdf','economy/Curve_5.pdf','economy/Economy_All_Curves.pdf'];
 
@@ -14,17 +14,35 @@ const pdfs=economyFiles.slice(1).map(href);
 // Share one handle across concurrent shell requests. Retry transient storage errors.
 let opened;
 const shell=()=>opened??=caches.open(SHELL).catch(err=>{opened=null;throw err});
+// Keep the dashboard layout and its dynamically imported card on the same release.
+const layoutKeys=new Set(['dashboard8.js','inspiration.js'].map(href));
+const source=key=>layoutKeys.has(key)?key+'?layout='+SHELL:key;
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await shell();
  // Reuse only unchanged resources from the exact previous release.
- const previous='pe-v2-shell-20261229-93'
+ const previous='pe-v2-shell-20261229-94'
  const old=(await caches.keys()).includes(previous)?await caches.open(previous):null
  const changed=new Set(['inspiration.js','watermark.js','history/export.js','economy/languages.js','study4.js','library9.js','dashboard8.js','flashcards.js','endgame.js','offline.js','reading.js','v21.js','readerPlus.js','studyPlan.js','omr.js','savePDF.js'])
  await Promise.all([...files,'economy/'].map(async f=>{
+  if(layoutKeys.has(href(f))){
+   const response=await fetch(source(href(f)),{cache:'reload'});
+   if(response.status!==200)throw Error('Dashboard update unavailable');
+   return c.put(href(f),response);
+  }
   const hit=old&&!changed.has(f)&&await old.match(href(f))
   if(hit&&hit.status===200)return c.put(href(f),hit)
   return c.add(new Request(href(f),{cache:'no-cache'}))
  }))
+ // This layout-only release can take over old inspiration builds without reloading a session.
+ if(SHELL==='pe-v2-shell-20261229-95' && self.registration.active){
+  const prior=(await caches.keys()).filter(k=>k.startsWith('pe-v2-shell-')&&k!==SHELL);
+  for(const name of prior){
+   if(await caches.match(href('inspiration.js'),{cacheName:name})){
+    await self.skipWaiting();
+    break;
+   }
+  }
+ }
 })()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
  const c=await shell();
@@ -60,7 +78,7 @@ async function refresh(c,key){
  if(Date.now()-(checked.get(key)||0)<300000)return;
  checked.set(key,Date.now());
  try{
-  const response=await fetch(key,{cache:'no-cache'});
+  const response=await fetch(source(key),{cache:'no-cache'});
   if(response.status!==200)throw Error('Unavailable');
   await c.put(key,response);
   await c.put(refreshed(key),new Response(String(Date.now())));
