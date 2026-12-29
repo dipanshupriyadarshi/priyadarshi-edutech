@@ -1,4 +1,13 @@
-# Priyadarshi Edutech V6.0
+# Priyadarshi Edutech V7.0
+
+## BPSC study tools
+
+- **Preparation centre → BPSC Exam War Room** builds a daily queue from due questions, errors and unseen PYQs. Adjust your own target date and select a revision window. The suggested 17 January 2027 target is editable and does not confirm an exam schedule.
+- **Flashcards** includes Daily 20, Mistakes, Hindi + English for available translations and a recall report. Recall uses self-ratings on due reviews since V7. The daily set stays fixed for the local date.
+- **Score simulator** compares attempts and accuracy with a target using +1 and −⅓. The normalised recent mean describes practice tests. It cannot predict selection.
+- **Timed PYQ tests** include Live OMR, printable results, reattempts and a timed set of missed or unanswered questions. Score simulator retains the five most recent V7 test sets locally. Existing question eligibility checks still apply.
+- **History & Culture → Study panel** adds page notes shared with My Notes, bookmark folders, two-book comparison, an offline Hindi glossary and editable highlight extracts for flashcards. The glossary covers selected terms. Check extracted text and word positions against the PDF. Use Night for inverted page colours.
+
 
 ## V6.0 revision and performance
 

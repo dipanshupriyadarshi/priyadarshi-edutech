@@ -195,6 +195,13 @@ export function open({name,collections,initial,subject,chapter}){
   const box=panel('Daily goal'),num=input(box,'Distinct cards per day',goal);num.type='number';num.min=1;num.max=5000;
   button(box,'Save goal',()=>{if(!num.value||!num.reportValidity())return;if(saveLocal(goalKey,num.valueAsNumber)){goal=num.valueAsNumber;box.close();render()}},'fc-main')
  });
+ button(tools,'Recall report',()=>{
+  const box=panel('Recall report · '+source.value)
+  const totals=Object.values(ratings).reduce((a,r)=>[a[0]+(r.checks||0),a[1]+(r.recalled||0)],[0,0])
+  add(box,'h3',totals[0]?Math.round(100*totals[1]/totals[0])+'% recalled on due reviews':'No due reviews recorded yet')
+  add(box,'p',totals[1]+' known out of '+totals[0]+' due reviews since V7. First ratings are excluded.')
+  add(box,'p',all.filter(x=>saved(x).lapses>=2).length+' difficult · '+all.filter(x=>saved(x).due<=date()).length+' due now')
+ })
  button(tools,'Mastery',()=>{
   const box=panel('Subject mastery'),groups=new Map();
   add(box,'p','Known cards as a share of rateable cards in '+source.value+'. Reference cards are excluded.','fc-foot');
@@ -300,6 +307,7 @@ export function open({name,collections,initial,subject,chapter}){
   if(x.personal)button(title,'Edit',()=>createCard(name,x.personal,openPersonal));
   function grade(known){
    if(!card.isConnected||v.reference||!show)return;
+   if(r.due&&r.due<=date()){r.checks=(r.checks||0)+1;if(known)r.recalled=(r.recalled||0)+1}
    if(!known)r.lapses=(r.lapses||0)+1;
    daily(x.id);
    r.grade=known?'known':'again';r.step=known?Math.min((r.step??-1)+1,4):-1;
