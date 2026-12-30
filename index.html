@@ -763,27 +763,31 @@ const MissionBPSC=(()=>{
    const committed=cur===t.start+n&&Object.keys(answers).length===n;
    if(committed||cur===t.start)subjects[name]={family:f,sub,start:t.start,ids:list,answers,committed};
   }
-  out.plan={date:p.date,family:p.family,subjects,restore:true};
+  out.plan={date:p.date,family:p.family,subjects,independent:p.independent===true,restore:true};
   return out;
  }
  const cursor=(f,sub)=>S.arena.cursors[f]?.[sub]||0;
  const completed=f=>Math.min(...Object.entries(CAT[f]).map(([sub,ids])=>Math.floor(cursor(f,sub)/ids.length)));
  const mastered=f=>completed(f)>=rounds(f);
- const nextFamily=()=>FAMILIES.find(f=>completed(f)<2);
- const unlockedFamily=f=>FAMILIES.includes(f)&&FAMILIES.slice(0,FAMILIES.indexOf(f)).every(x=>completed(x)>=2);
+ // A subject only depends on earlier banks that actually contain that subject.
+ const subjectRounds=(f,sub)=>Math.floor(cursor(f,sub)/poolOf(f,sub).length);
+ const subjectChain=sub=>FAMILIES.filter(f=>poolOf(f,sub).length);
+ const unlockedSubject=(f,sub)=>poolOf(f,sub).length>0&&FAMILIES.slice(0,FAMILIES.indexOf(f)).every(x=>!poolOf(x,sub).length||subjectRounds(x,sub)>=2);
+ const openSubjects=f=>Object.keys(CAT[f]||{}).filter(sub=>unlockedSubject(f,sub));
+ const unlockedFamily=f=>openSubjects(f).length>0;
  const lanes=p=>[...new Set(Object.values(p.subjects).map(t=>t.family))];
  const caption=p=>lanes(p).map(shortFamily).join(' + ')||'All missions complete';
  function planFor(k=today()){
   const prev=S.arena.plan,same=prev?.date===k;
   if(same&&!prev.restore)return prev;
   compactDays(k);
-  // Keep the companion fixed for the day, including after reloading a just-finished lane.
-  const companion=same&&unlockedFamily(prev.family)?prev.family:nextFamily();
+  // Unlock review immediately. Keep today's assigned targets stable across reloads.
   const subjects={};
-  for(const f of new Set([primary,companion])){
-   if(!f)continue;
+  for(const f of FAMILIES){
    for(const [sub,ids] of Object.entries(CAT[f])){
     const name=slot(f,sub),old=prev?.subjects[name],start=cursor(f,sub);
+    if(!unlockedSubject(f,sub))continue;
+    if(same&&prev.independent&&!old)continue;
     if(same&&old?.committed){subjects[name]=old;continue}
     const n=Math.min(50,ids.length,rounds(f)*ids.length-start);
     if(n<=0)continue;
@@ -792,8 +796,8 @@ const MissionBPSC=(()=>{
     subjects[name]={family:f,sub,start,ids:list,answers,committed:false};
    }
   }
-  const family=companion||primary;
-  S.arena.plan={date:k,family,dual:true,subjects};S.arena.focus=family;saveState();return S.arena.plan;
+  const family=Object.values(subjects).find(t=>t.family!==primary)?.family||primary;
+  S.arena.plan={date:k,family,dual:true,independent:true,subjects};S.arena.focus=family;saveState();return S.arena.plan;
  }
  function planCount(p){if(!p)return{answered:0,total:0,done:0,subjects:0};let x=Object.values(p.subjects);return {answered:x.reduce((a,t)=>a+Object.keys(t.answers).length,0),total:x.reduce((a,t)=>a+t.ids.length,0),done:x.filter(t=>t.committed).length,subjects:x.length}}
  function planComplete(p){let n=planCount(p);return n.subjects>0&&n.done===n.subjects}
@@ -812,7 +816,7 @@ const MissionBPSC=(()=>{
    if((family&&t.family!==family)||t.committed||!t.ids.includes(id)||own(t.answers,id))continue;
    family=t.family;changed=true;t.answers[id]=!!right;
    if(Object.keys(t.answers).length<t.ids.length)continue;
-   const {family:f,sub}=t,previous=nextFamily();
+   const {family:f,sub}=t,before=subjectRounds(f,sub);
    t.committed=true;
    (S.arena.cursors[f]??={})[sub]=t.start+t.ids.length;
    msg.push(shortFamily(f)+' · '+sub+' challenge complete');
@@ -820,27 +824,38 @@ const MissionBPSC=(()=>{
     S.arena.mastered.push(f);award(day(k),1000);S.coins+=150;
     msg.push(shortFamily(f)+' mastered · '+rounds(f)+' rounds complete! +1,000 XP');
    }
-   const next=nextFamily();
-   if(next&&previous!==next)msg.push(shortFamily(next)+' unlocked · daily targets start tomorrow');
+   if(before<2&&subjectRounds(f,sub)>=2){
+    const chain=subjectChain(sub),next=chain[chain.indexOf(f)+1];
+    if(next)msg.push(shortFamily(next)+' · '+sub+' unlocked for review · daily target starts tomorrow');
+   }
   }
   if(changed)saveState();
   return msg;
  }
  function startSubject(sub){let p=planFor(),t=p.subjects[sub];if(!t)return;let ids=t.ids.filter(id=>!own(t.answers,id)),qs=ids.map(id=>QMAP.get(id)).filter(Boolean);if(!qs.length){alert('This subject target is completed for today.');open('arena');return}begin('practice',qs,0,1/3,false);missionSessions.set(list,t.family)}
  function startNext(){let p=planFor(),sub=Object.keys(p.subjects).find(s=>!p.subjects[s].committed);if(sub)startSubject(sub);else open('arena')}
- function reviewExam(f){if(!unlockedFamily(f))return;let dlg=document.createElement('dialog');dlg.className='mb-dialog';dlg.innerHTML='<h2>Review Mission '+escM(shortFamily(f))+'</h2><p class="mb-small">Extra practice from this unlocked exam. Your mandatory daily mission stays unchanged.</p><div class="mb-row">'+Object.keys(CAT[f]).map(sub=>'<button data-sub="'+escM(sub)+'">'+escM(sub)+'</button>').join('')+'</div><button id="mb-review-close">Close</button>';document.body.append(dlg);dlg.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{let sub=b.dataset.sub,ids=poolOf(f,sub),offset=hashOne(f+sub+today())%ids.length,qs=Array.from({length:Math.min(50,ids.length)},(_,i)=>QMAP.get(ids[(offset+i)%ids.length]));dlg.close();begin('practice',qs,0,1/3,false);missionSessions.set(list,f)});dlg.querySelector('#mb-review-close').onclick=()=>dlg.close();dlg.addEventListener('close',()=>dlg.remove(),{once:true});dlg.showModal()}
+ function reviewExam(f){if(!unlockedFamily(f))return;let dlg=document.createElement('dialog');dlg.className='mb-dialog';dlg.innerHTML='<h2>Review Mission '+escM(shortFamily(f))+'</h2><p class="mb-small">Extra practice from this unlocked exam. Your mandatory daily mission stays unchanged.</p><div class="mb-row">'+openSubjects(f).map(sub=>'<button data-sub="'+escM(sub)+'">'+escM(sub)+'</button>').join('')+'</div><button id="mb-review-close">Close</button>';document.body.append(dlg);dlg.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{let sub=b.dataset.sub;if(!unlockedSubject(f,sub))return;let ids=poolOf(f,sub),offset=hashOne(f+sub+today())%ids.length,qs=Array.from({length:Math.min(50,ids.length)},(_,i)=>QMAP.get(ids[(offset+i)%ids.length]));dlg.close();begin('practice',qs,0,1/3,false);missionSessions.set(list,f)});dlg.querySelector('#mb-review-close').onclick=()=>dlg.close();dlg.addEventListener('close',()=>dlg.remove(),{once:true});dlg.showModal()}
  function pickFocus(f){if(unlockedFamily(f))reviewExam(f)}
  function arenaHTML(){
   const p=planFor(),active=lanes(p),n=planCount(p);
   const levels=FAMILIES.map((f,j)=>{
    const c=coverage(f),locked=!unlockedFamily(f),current=active.includes(f),done=mastered(f);
-   const status=done?'✓ Mastered':locked?'🔒 Locked':current?'Current':'Unlocked';
+   const available=openSubjects(f),all=Object.keys(CAT[f]);
+   const partial=available.length<all.length;
+   const status=done?'✓ Mastered':locked?'🔒 Locked':partial?'Partial':current?'Current':'Unlocked';
+   const breakdown=all.map(sub=>{
+    const chain=subjectChain(sub),prev=chain[chain.indexOf(f)-1];
+    const progress=Math.min(subjectRounds(f,sub),rounds(f));
+    const state=!available.includes(sub)?'🔒 '+shortFamily(prev)+' · '+Math.min(2,subjectRounds(prev,sub))+'/2':
+      progress===rounds(f)?'✓ Complete':progress+'/'+rounds(f)+' rounds'+(p.subjects[slot(f,sub)]?'':' · starts tomorrow');
+    return `<small>${escM(sub)} · ${escM(state)}</small>`;
+   }).join('');
    return `<article class="mb-level ${locked?'locked':''}${current?' active':''}">
     <div class="mb-level-no">${j+1}</div><div><strong>Mission ${escM(shortFamily(f))}</strong>
-    <small>${fnum(c.total/rounds(f))} PYQs · ${Math.min(completed(f),rounds(f))}/${rounds(f)} rounds complete</small>
-    ${bar(c.attempted,c.total)}<small>${fnum(c.attempted)} / ${fnum(c.total)} required attempts</small></div>
+    <small>${available.length}/${all.length} subjects unlocked · ${rounds(f)} rounds</small>
+    ${bar(c.attempted,c.total)}<small>${fnum(c.attempted)} / ${fnum(c.total)} required attempts</small><details><summary style="cursor:pointer;padding:8px 0">Subject progress</summary>${breakdown}</details></div>
     <span class="mb-badge">${status}</span>
-    ${!locked&&(!current||done)?`<button class="mb-review-level" onclick="MissionBPSC.reviewExam('${escM(f)}')">Review →</button>`:''}</article>`;
+    ${!locked?`<button class="mb-review-level" onclick="MissionBPSC.reviewExam('${escM(f)}')">Review →</button>`:''}</article>`;
   }).join('');
   const panels=active.map(f=>{
    const rows=Object.entries(p.subjects).filter(([,t])=>t.family===f);
@@ -858,7 +873,7 @@ const MissionBPSC=(()=>{
     <span class="mb-badge">${stats.answered}/${stats.total} PYQs</span></div><div class="mb-challenge-grid">${cards}</div></section>`;
   }).join('');
   return `<section class="mb-panel mb-arena"><div class="mb-panel-head"><div><h2>Exam Mission Arena</h2>
-   <p>BPSC continues for 20 rounds. Finish two rounds in every subject to unlock the next exam. Its daily targets start the following day.</p></div>
+   <p>BPSC continues for 20 rounds. Two rounds in one subject unlock that subject in the next available exam. Review it now or start its daily target tomorrow.</p></div>
    <span class="mb-badge">${FAMILIES.filter(mastered).length}/${FAMILIES.length} mastered</span></div>
    <div class="mb-level-grid">${levels}</div></section>
    <section class="mb-panel"><div class="mb-panel-head"><div><h2>${dd(p.date)} · ${escM(caption(p))}</h2>
@@ -990,7 +1005,7 @@ const MissionBPSC=(()=>{
  function exportBackup(){saveState();download(new Blob([JSON.stringify({format:'PriyadarshiEdutech-MissionBPSC',data:S},null,2)],{type:'application/json'}),'Priyadarshi_Edutech_Mission_BPSC_'+today()+'.json')}
  function importBackup(){let input=document.createElement('input');input.type='file';input.accept='.json,application/json';input.onchange=async()=>{let file=input.files?.[0];if(!file)return;try{if(file.size>12*1024*1024)throw Error('Backup too large');let p=JSON.parse(await file.text());if(p.format!=='PriyadarshiEdutech-MissionBPSC')throw Error('Not a Mission BPSC backup');let next=sanitize(p.data);if(!confirm('Replace your current Mission BPSC progress with this backup? Other study data will not change.'))return;S=next;saveState();alert('Mission BPSC backup restored.');document.getElementById('mb-settings')?.close();open()}catch(e){alert('Import failed: '+e.message)}};input.click()}
  function reset(){if(!confirm('Reset only Mission BPSC gaming progress, cards and coins? Your PYQ history, 28-day progress and annotations will remain.'))return;S=make();saveState();document.getElementById('mb-settings')?.close();open()}
- function chooseBank(n,seed,f=planFor().family){let pool=[...new Set(Object.values(CAT[f]).flat())].map(id=>QMAP.get(id)).filter(Boolean),state=2166136261;for(let ch of seed){state^=ch.charCodeAt(0);state=Math.imul(state,16777619)}for(let i=pool.length-1;i>0;i--){state=(Math.imul(state,1664525)+1013904223)>>>0;let j=state%(i+1);[pool[i],pool[j]]=[pool[j],pool[i]]}return pool.slice(0,n)}
+ function chooseBank(n,seed,f=planFor().family){let pool=[...new Set(openSubjects(f).flatMap(sub=>poolOf(f,sub)))].map(id=>QMAP.get(id)).filter(Boolean),state=2166136261;for(let ch of seed){state^=ch.charCodeAt(0);state=Math.imul(state,16777619)}for(let i=pool.length-1;i>0;i--){state=(Math.imul(state,1664525)+1013904223)>>>0;let j=state%(i+1);[pool[i],pool[j]]=[pool[j],pool[i]]}return pool.slice(0,n)}
  function practice(){startNext()}
  function boss(){let f=planFor().family,wk=f+'|'+weekKey(today()),qs=chooseBank(50,wk+'-boss',f);if(!qs.length)return alert('Exam questions unavailable');S.pendingBoss={week:wk,hash:hash(qs.map(key))};saveState();begin('test',qs,45,1/3,false)}
  function showUnlock(c){let old=document.getElementById('mb-unlock');old?.remove();let dlg=document.createElement('dialog');dlg.id='mb-unlock';dlg.className='mb-dialog mb-unlock';dlg.innerHTML='<div class="mb-eyebrow">NEW ACHIEVEMENT UNLOCKED</div><h2>'+c.streak+' Days of Dedication</h2>'+cardHTML(c)+'<div class="mb-row"><button class="mb-action" onclick="MissionBPSC.downloadCard(\''+c.id+'\')">↓ Download card</button><button id="mb-unlock-close">Continue studying</button></div>';document.body.append(dlg);dlg.querySelector('#mb-unlock-close').onclick=()=>dlg.close();dlg.addEventListener('close',()=>dlg.remove(),{once:true});try{dlg.showModal()}catch{dlg.setAttribute('open','')}}
@@ -1025,7 +1040,7 @@ const MissionBPSC=(()=>{
  }
  return {open,install,rename,settings,shop,exportBackup,importBackup,reset,practice,boss,downloadCard,shareCard,claimRead,startSubject,startNext,pickFocus,reviewExam,
   // Pure operations exposed solely for local regression tests.
-  _qa:{make,sanitize,day,recordQuestions,recordCompletion,recordTest,streak,best,chain,stats,evaluate,hash,makeCard,get:()=>S,set:x=>{S=sanitize(x);unlocked=null},today,shift,weekKey,planFor,recordMissionAnswer,planCount,coverage,CAT,FAMILIES,mastered,unlockedFamily}};
+  _qa:{make,sanitize,day,recordQuestions,recordCompletion,recordTest,streak,best,chain,stats,evaluate,hash,makeCard,get:()=>S,set:x=>{S=sanitize(x);unlocked=null},today,shift,weekKey,planFor,recordMissionAnswer,planCount,coverage,CAT,FAMILIES,mastered,unlockedFamily,unlockedSubject,openSubjects,chooseBank}};
 })();
 MissionBPSC.install();
 

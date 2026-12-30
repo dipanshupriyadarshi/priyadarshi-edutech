@@ -245,7 +245,7 @@ Start with **Mission BPSC**. Each mission is a separate exam-family challenge li
 
 **Daily target** — Attempt 50 distinct questions per active subject in each active exam. Smaller banks use their full size, and the final batch stops at the remaining quota. Finish a batch to advance its subject queue. Unfinished answers carry forward. Correct and incorrect attempts both count once per batch.
 
-**Parallel missions** — BPSC runs for 20 rounds per subject. After all BPSC subjects pass two rounds, UPPCS opens for review immediately and joins the next daily plan. Each subsequent exam uses two rounds per subject before handing over to the next one. Finished subjects retire independently. All active targets together qualify the day for one streak credit. Review remains available after completion.
+**Subject-wise missions** — Every subject has its own exam sequence. Complete two rounds of a subject to unlock that subject for review immediately in the next exam that offers it. Its daily batch starts the next day. BPSC continues independently to 20 rounds per subject. Later exams retire each subject at two rounds. Different subjects can be active in different exams. Expand Subject progress for the unlock requirements. All daily batches together earn one streak credit.
 
 **BPSC daily subjects and bank sizes:** Ancient History 176; Medieval History 113; Modern History 532; Polity 293; Indian Geography 224; World Geography 147; Physics 194; Chemistry 177; Biology 196; Environment 22. Economy and Bihar Special notes remain available; the current exam-practice question data does not have independent mapped banks for them.
 
