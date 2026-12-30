@@ -72,7 +72,14 @@ export async function openPaper(t){
   clock.textContent=new Date(secs*1000).toISOString().slice(11,19)
   if(!secs){finish();return true}
  }
- function finish(){state.end=Math.min(Date.now(),state.start+7200000);save();filter='All';draw()}
+ function finish(){state.end=Math.min(Date.now(),state.start+7200000);save()
+  if(t.day===18){
+   const p=dailyProgress();p['18:0']=true
+   try{localStorage.setItem('priyadarshiDaily28Progress',JSON.stringify(p))
+    const status=document.getElementById('day18status');if(status)status.textContent='✓ Test completed'
+   }catch{warning.textContent='Could not save completion'}
+  }
+  filter='All';draw()}
  function start(){
   state={start:Date.now(),a:Array(150).fill(''),flags:[],page:1}
   records.push(state);save();render(1);draw();tick()
