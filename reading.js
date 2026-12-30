@@ -107,5 +107,5 @@ window.peV2Ready=(async()=>{
   const link=document.createElement('link');link.rel='modulepreload';link.href=file;document.head.append(link)
  }
  const load=src=>new Promise((resolve,reject)=>{const s=document.createElement('script');s.async=['portal-switch.js','economy-entry.js','day17-practice.js'].includes(src);s.src=src;s.onload=resolve;s.onerror=()=>reject(new Error(src+' failed to load'));document.head.append(s)});
- await Promise.all(['endgame-tests.js','endgame.js','day19-practice.js','day17-practice.js','offline.js','v2.js','hindi.js','evidence.js','v21.js','portal-switch.js','economy-entry.js'].map(src=>load(src+'?v=20261230-109').catch(e=>console.error(e.message))));
+ await Promise.all(['endgame-tests.js','endgame.js','day19-practice.js','day17-practice.js','offline.js','v2.js','hindi.js','evidence.js','v21.js','portal-switch.js','economy-entry.js'].map(src=>load(src+'?v=20261231-111').catch(e=>console.error(e.message))));
 })();
