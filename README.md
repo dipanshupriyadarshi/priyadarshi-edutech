@@ -4,9 +4,13 @@
 
 In Preparation centre → Question bank audit, select **Source-linked PYQs** in Review category to see the reviewed items together. In practice, references appear after answering. In a timed test they appear after finishing. Open the linked publication for the supporting facts. The publishers do not certify the exam keys. Notes flag historical classifications and discrepancies without modifying scores.
 
-The first release covers 183 PYQs across Geography, Environment and Science. Of the 3,470 previously blank explanations, 142 now have explanations and 3,328 remain blank. Another 41 existing explanations have supplementary reasoning. This count is for the main 15,689-record PYQ bank only.
+The first two batches cover 198 PYQs across Geography, Indian Geography, Environment and Science. Of the 3,470 previously blank explanations, 156 now have explanations and 3,314 remain blank. Another 42 existing explanations have supplementary reasoning. This count is for the main 15,689-record PYQ bank only.
 
 The app caches the explanation text. External references require connectivity. Each entry in evidence.js checks the question ID, stem, options and key before adding material. Recheck affected entries after any question-bank changes.
+
+### Daily worked solutions
+
+75 Maths and Reasoning questions from Days 1–5, 7–11, 13–16 and 19 now include additional solution steps. The concept references describe the underlying operation, definition or relationship. Computations use the numbers in each exercise. Day 17 has a different set and is outside this batch.
 
 ### Economy reference links
 
