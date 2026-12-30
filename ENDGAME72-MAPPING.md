@@ -1,17 +1,18 @@
 # Endgame 72 day/session mapping — pre-deployment
 
 Source: https://sites.google.com/view/endgame72/home
-Inspection date: 28 December 2026
+Initial audit on 28 December 2026. Days 19–28 rechecked on 30 December 2026.
 
 - Days inspected: 28/28. Session destinations inspected: 84/84.
 - Homepage listed 82 unique session destinations. S03 Day 10 and S03 Day 24 were omitted; both exact candidate destinations were directly checked. Day 10 is populated; Day 24 is empty.
-- Verified original direct individual test pages: 54.
-- Subject-wise: 45. Cumulative/combined: 9.
-- Extra subject rows: 15. Combined sections: 3.
-- Empty or unavailable session pages: 30. Unresolved subject mappings: 0 among available tests.
+- Verified original direct individual test pages: 57.
+- Subject-wise: 48. Cumulative/combined: 9.
+- Extra subject rows: 16. Combined sections: 3.
+- Empty or unavailable session pages: 27. Unresolved subject mappings: 0 among available tests.
 - Public HTTP access was observed for each verified test page and embedded destination without credentials. Interactive submission and possible later authentication are not tested. No credentials used.
 - Day 06 and Day 12 each have three subject-specific cumulative sets (History, Science, CA). Day 18 has History + Bihar History, Science + Geography, and CA mega revision. Per requested layout, cumulative sets are grouped separately and retain their original scope.
-- Day 19–28, including Day 24 and Day 28, contain empty target session pages. No attempt buttons for these pages.
+- Day 20–28, including Day 24 and Day 28, contain empty target session pages. No attempt buttons for these pages.
+- Day 19 S01 uses BSG as an internal label for Bihar Geography, confirmed by its embedded header. It uses the Bihar Special study card.
 - Subject codes are normalized using the supplied legend; identity checked via actual embedded titles/headers, not session order.
 - Exact URLs link to the individual original Google Sites test page, retaining the original embedded test and access flow.
 
@@ -71,9 +72,9 @@ Inspection date: 28 December 2026
 | 18 | S01 | H+BSH History & Bihar Special History | combined | [Endgame 72 • Day 18 Mega Revision: History & Bihar History Days 13–17 (200 Qs) • BPSC](https://sites.google.com/view/endgame72/subject-01/s01-day-18) | Combined Target Test section | source page and embedded destination HTTP 200; title and subject confirmed |
 | 18 | S02 | S+G Science & Geography | combined | [Endgame 72 • Day 18 Mega Revision: Science & Geography Days 13–17 (200 Qs) • BPSC](https://sites.google.com/view/endgame72/subject-02/s02-day-18) | Combined Target Test section | source page and embedded destination HTTP 200; title and subject confirmed |
 | 18 | S03 | CA Current Affairs | combined | [Endgame 72 • Day 18 Mega Revision: Current Affairs Days 13–17 (200 Qs) • BPSC](https://sites.google.com/view/endgame72/subject-03/s03-day-18) | Combined Target Test section | source page and embedded destination HTTP 200; title and subject confirmed |
-| 19 | S01 | —  | — | [Empty page](https://sites.google.com/view/endgame72/subject-01/s01-day-19) | None | page inspected; no test embedded |
-| 19 | S02 | —  | — | [Empty page](https://sites.google.com/view/endgame72/subject-02/s02-day-19) | None | page inspected; no test embedded |
-| 19 | S03 | —  | — | [Empty page](https://sites.google.com/view/endgame72/subject-03/s03-day-19) | None | page inspected; no test embedded |
+| 19 | S01 | Bihar Geography (BSG) | Subject-wise | [Bihar Geography: Rivers, Relief, Climate & Wildlife (60 Qs Sequential Revision)](https://sites.google.com/view/endgame72/subject-01/s01-day-19) | Existing Bihar Special card | Opened and verified 30 Dec 2026 |
+| 19 | S02 | Geography (G) | Subject-wise | [Geography: Environment, Forests, Parks & Wildlife (60 Qs Sequential Revision)](https://sites.google.com/view/endgame72/subject-02/s02-day-19) | Existing Geography card | Opened and verified 30 Dec 2026 |
+| 19 | S03 | Current Affairs (CA) | Subject-wise | [March 2026: Polity, World, Science, Sports & Awards (60 Qs Sequential Revision)](https://sites.google.com/view/endgame72/subject-03/s03-day-19) | Extra Current Affairs card | Opened and verified 30 Dec 2026 |
 | 20 | S01 | —  | — | [Empty page](https://sites.google.com/view/endgame72/subject-01/s01-day-20) | None | page inspected; no test embedded |
 | 20 | S02 | —  | — | [Empty page](https://sites.google.com/view/endgame72/subject-02/s02-day-20) | None | page inspected; no test embedded |
 | 20 | S03 | —  | — | [Empty page](https://sites.google.com/view/endgame72/subject-03/s03-day-20) | None | page inspected; no test embedded |
@@ -127,3 +128,4 @@ Homepage has separate numbered D-CABS test links. These pages give topical curre
 D-CABS item 12 on the homepage links to an invalid http://h1 target; the actual numbered destination was separately inspected and contains the test प्रमुख सम्मेलन • BPSC. No broken homepage link is used.
 
 All 16 D-CABS embedded destinations also returned HTTP 200 during inspection.
+
