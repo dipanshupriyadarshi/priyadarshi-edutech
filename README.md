@@ -1,12 +1,14 @@
 # Priyadarshi Edutech V9.0
 
-## Source-linked PYQs · 30 December 2026
+## Source-linked PYQs · 31 December 2026
 
 In Preparation centre → Question bank audit, select **Source-linked PYQs** in Review category to see the reviewed items together. In practice, references appear after answering. In a timed test they appear after finishing. Open the linked publication for the supporting facts. The publishers do not certify the exam keys. Notes flag historical classifications and discrepancies without modifying scores.
 
-The main bank contains 15,689 PYQs. Of the 3,470 initially blank explanations, 1,672 now have source-linked explanations and 1,798 remain blank. Another 82 existing explanations have supplementary reasoning, bringing the total with references to 1,754.
+The main bank contains 15,689 PYQs. Of the 3,470 initially blank explanations, 1,773 now have source-linked explanations and 1,697 remain blank. Another 82 existing explanations have supplementary reasoning, bringing the total with references to 1,855.
 
-This release adds 353 explanations covering 86 Indian Geography questions on river projects and all 267 remaining Environment questions in chapters 24–31. The original scoring keys are preserved. Notes flag incomplete stems, historical figures and key conflicts. Remaining gaps include 1,313 Indian Geography and 485 World Geography questions. Fourteen river-project items are missing their matching lists.
+This branch adds 101 Indian Geography explanations to the 353 in #20. Chapters G07, G08 and G09 gain 19, 43 and 39 entries respectively. Remaining gaps are 1,212 Indian Geography and 485 World Geography. Fourteen matching questions in G07–G09 and another fourteen in G15 still need original source lists. Scores and original keys are unchanged.
+
+Open **Preparation centre → Explanation centre** to filter by subject, topic, ID, exam, year or question text. The summary counts cover the search scope before the status filter. The filtered ID export contains review metadata without saved attempts or answers. Flags are shared with Question bank audit. The incomplete geography tables filter identifies 18 G07–G09 items, including four with explanatory notes. These records are excluded from new sessions via the V2.1 launch helper. Existing sessions and other practice modes are unaffected.
 
 The app caches the explanation text. External references require connectivity. Each entry in evidence.js checks the question ID, stem, options and key before adding material. Recheck affected entries after any question-bank changes.
 

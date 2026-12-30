@@ -54,6 +54,257 @@ function evidenceLinks(host,q){
  }
 }
 
+// Exact source snapshots for incomplete G07–G09 records. Never rewrite an exam item.
+const incompleteGeography={
+ "G07-009": [
+  "Match List-I with List-II and select the correct answer by using codes gven below:\nList-I List-II (Place) (Confluence of Rivers)",
+  {
+   "A": "1 3 2 4",
+   "B": "2 4 3 1",
+   "C": "3 2 4 1",
+   "D": "4 1 3 2"
+  }
+ ],
+ "G07-057": [
+  "सूची- I को सूची- II से सुमेलित कीजिए और सूचियों के नीचे दिए गए कूट का प्रयोग कर सही उत्तर चुनिए -\nसूची- I सूची-ा II (स्थान) (नदियों का संगम)",
+  {
+   "A": "4 1 2 3",
+   "B": "2 3 1 4",
+   "C": "4 1 3 2",
+   "D": "2 4 1 3"
+  }
+ ],
+ "G08-059": [
+  "Match the following river given in List-I with the place of origin given in List-II :\nList- I List-II (River) (Place of Origin)",
+  {
+   "A": "Mand (i) Ludeng hills",
+   "B": "Banas (ii) Sonbera plateau",
+   "C": "Jonk (iii) Devgarh hills",
+   "D": "Kelo (iv) Mainpat",
+   "E": "(B)"
+  }
+ ],
+ "G08-076": [
+  "Match List-I with List-II and select the correct answer by using the code given below:\nList-I (Doab) List-II (Rivers)",
+  {
+   "A": "iii ii i iv",
+   "B": "i ii iii iv",
+   "C": "iv iii ii i",
+   "D": "i iv ii iii"
+  }
+ ],
+ "G08-110": [
+  "Match List-I with List-II and select the correct answer using the codes given below the lists :\nList-I (River) List-II (Tributary)",
+  {
+   "A": "4 2 3 1",
+   "B": "2 3 4 1",
+   "C": "3 4 1 2",
+   "D": "4 3 1 2"
+  }
+ ],
+ "G08-111": [
+  "Match List–I with List–II and select the correct answer using the codes given below the Lists :\nList-I List-II (Rivers) (Their Tributaries)",
+  {
+   "A": "4 3 2 1",
+   "B": "3 4 1 2",
+   "C": "4 3 1 2",
+   "D": "3 4 2 1"
+  }
+ ],
+ "G08-118": [
+  "Match List-I with List-II and select the correct answer by using the codes given below:\nList-I List-II (Source Region) (River)",
+  {
+   "A": "iv iii ii i",
+   "B": "i ii iii iv",
+   "C": "ii i iv iii",
+   "D": "iii ii i iv"
+  }
+ ],
+ "G08-120": [
+  "Match list-I with list-II and choose the correct answer from the code given below :\nList - I (River) List - II (Tributary)",
+  {
+   "A": "iv ii i iii",
+   "B": "ii iii iv i",
+   "C": "i ii iv iii",
+   "D": "iii i ii iv"
+  }
+ ],
+ "G08-122": [
+  "Match List-I with List-II and select the correct answer using the codes given below the lists –\nList-I List - II (Tributaries) (Rivers)",
+  {
+   "A": "3 4 2 1",
+   "B": "2 1 4 3",
+   "C": "3 4 1 2",
+   "D": "1 3 2 4"
+  }
+ ],
+ "G08-123": [
+  "Make the pairs of chief rivers of their place of origin : Rivers Place of origin",
+  {
+   "A": "Yamuna (1) Sihawa",
+   "B": "Krishna (2) Nasik",
+   "C": "Godavari (3) Mahabaleshwar",
+   "D": "Mahanadi (4) Yamunotri",
+   "E": "A-(4), B-(3), C-(2), D-(1)"
+  }
+ ],
+ "G08-134": [
+  "सूची- I को सूची- II से सुमेलित कीजिए तथा नीचे दिए गए कूटों की सहायता से सही उत्तर चुनिए -\nसूची-ा I सूची II (सहायक-नदी) (नदी)",
+  {
+   "A": "iv ii iii मी i",
+   "B": "i ii iii iv",
+   "C": "iii i iv ii",
+   "D": "iv i ii iii"
+  }
+ ],
+ "G09-008": [
+  "Match the following –",
+  {
+   "A": "Cuttack 1. Godavari",
+   "B": "Ludhiana 2. Kshipra",
+   "C": "Nashik 3. Mahanadi",
+   "D": "Ujjain 4. Satluj Code : A B C D",
+   "E": "3 4 1 2"
+  }
+ ],
+ "G09-011": [
+  "Match list I with II and select the correct answer using the codes given below the lists :\nList I List II (Town) (River nearby)",
+  {
+   "A": "1 4 2 3",
+   "B": "4 1 2 3",
+   "C": "4 1 3 2",
+   "D": "1 4 3 2"
+  }
+ ],
+ "G09-015": [
+  "Match List - I with List- II and select the correct answer from the code given below the lists.\nList - I List - II (Waterfalls of India) (Location)",
+  {
+   "A": "4 3 2 1",
+   "B": "4 1 2 3",
+   "C": "3 2 4 1",
+   "D": "1 2 3 4"
+  }
+ ],
+ "G09-019": [
+  "Match List-I with List-II and select the correct answer by using the code given below:\nList-I (Waterfall) List-II (Rivers)",
+  {
+   "A": "4 2 1 3",
+   "B": "4 2 3 1",
+   "C": "2 4 1 3",
+   "D": "2 3 4 1"
+  }
+ ],
+ "G09-048": [
+  "Match List-I and List-II and select the correct answer from the codes given below:\nList-I List-II Lakes Location",
+  {
+   "A": "3 2 1 4",
+   "B": "2 3 4 1",
+   "C": "4 2 3 1",
+   "D": "1 4 2 3"
+  }
+ ],
+ "G09-053": [
+  "Match List-I with List-II and select the correct answer from the codes given below the lists:\nList-I List-II (Lake) (Location)",
+  {
+   "A": "1 2 3 4",
+   "B": "2 1 3 4",
+   "C": "1 3 2 4",
+   "D": "1 4 2 3"
+  }
+ ],
+ "G09-062": [
+  "निम्नलिखित सूचना पर विचार कीजिए - 1 जलप्रपात 1\n1. धुआंधार मालवा नर्मदा\n2. हुंडरू छोटा नागपुर सुवर्णरेखा\n3. पश्चिमी घाट 1 नेत्रवती\nउपर्युक्त सूचना में से कितनी पंक्तियां सही सुमेलित हैं?",
+  {
+   "A": "केवल एक",
+   "B": "केवल दो",
+   "C": "सभी तीन",
+   "D": "कोई नहीं"
+  }
+ ]
+};
+function missingGeographyTable(q){
+ const prev=incompleteGeography[q.id];
+ return !!prev&&q.question===prev[0]&&JSON.stringify(q.options)===JSON.stringify(prev[1]);
+}
+function explanationCentre(){
+ const [d,b]=dialog('Explanation centre','Find explanations and supporting material by subject, topic or exam. A link is a reference, not certification of the scoring key.');
+ const controls=row(b),all='All subjects',anyTopic='All topics';
+ const names=xs=>[...new Set(xs)].sort((a,b)=>a.localeCompare(b));
+ const subjects=select(controls,'Subject',[all,...names(BANK.map(q=>q.subject))],all,()=>{setTopics();render()});
+ const topics=select(controls,'Topic',[anyTopic],anyTopic,render);
+ const filters=['All questions','Missing explanation','Text without source','Source linked','Review note','Disputed key','Incomplete geography tables','My flags'];
+ const state=select(controls,'Show',filters,filters[0],render);
+ const search=input(controls,'Question ID, exam, year or words','search','',render);
+ search.placeholder='e.g. G08-121 or 2019';
+ let timer;
+ search.oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>{if(d.open)render()},180)};
+ const summary=row(b,'p21-grid'),bars=row(b,''),actions=row(b),count=add(b,'p','','p21-muted'),out=row(b,'');
+ count.setAttribute('role','status');
+ const save=btn(actions,'Export filtered IDs',exportRows);
+ const reset=btn(actions,'Clear filters',()=>{subjects.value=all;setTopics();state.value=filters[0];search.value='';render()});
+ let shown=[],offset=0;
+ function setTopics(){
+   const pool=subjects.value===all?BANK:BANK.filter(q=>q.subject===subjects.value);
+   topics.replaceChildren(new Option(anyTopic,anyTopic),...names(pool.map(q=>q.topic).filter(Boolean)).map(t=>new Option(t,t)));
+ }
+ function has(q){return !!q.explanation?.trim()}
+ function info(q){return evidenceById.get(q.id)}
+ function review(q){return missingGeographyTable(q)?'Matching list or answer layout needs the original paper.':info(q)?.notice||''}
+ function passes(q){
+   switch(state.value){
+    case 'Missing explanation':return !has(q);
+    case 'Text without source':return has(q)&&!info(q);
+    case 'Source linked':return !!info(q);
+    case 'Review note':return !!review(q);
+    case 'Disputed key':return !valid(q);
+    case 'Incomplete geography tables':return missingGeographyTable(q);
+    case 'My flags':return !!flagged[key(q)];
+    default:return true;
+   }
+ }
+ function exportRows(){
+   download('Edutech-explanation-review-'+day()+'.json',{date:day(),subject:subjects.value,topic:topics.value,category:state.value,query:search.value,count:shown.length,
+    records:shown.map(q=>({id:q.id,subject:q.subject,topic:q.topic,exam:q.exam,explained:has(q),sourceCount:info(q)?.links.length||0,disputed:!valid(q),review:review(q),flagged:!!flagged[key(q)]}))});
+ }
+ function render(){
+   const query=search.value.trim().toLocaleLowerCase();
+   const pool=BANK.filter(q=>(subjects.value===all||subjects.value===q.subject)&&(topics.value===anyTopic||topics.value===q.topic)&&(!query||[q.id,q.exam,q.question,q.topic].some(x=>String(x).toLocaleLowerCase().includes(query))));
+   const linked=pool.filter(info).length,explained=pool.filter(has).length;
+   summary.replaceChildren();bars.replaceChildren();
+   for(const [n,label] of [[pool.length,'In search scope'],[linked,'Source linked'],[explained-linked,'Text without source'],[pool.length-explained,'Missing explanation']])stat(summary,String(n),label);
+   if(pool.length)meter(bars,explained,pool.length,'Explanation coverage');
+   shown=pool.filter(passes);offset=0;out.replaceChildren();save.disabled=!shown.length;
+   if(!shown.length){count.textContent='No matching questions. Try a different category or clear the filters.';return}
+   more();
+ }
+ function more(){
+  for(const q of shown.slice(offset,offset+15)){
+   const card=row(out,'p21-item'),head=add(card,'small',[q.id,q.subject,q.topic,q.exam].join(' · '));
+   add(card,'strong',q.question).style.whiteSpace='pre-line';
+   if(review(q))add(card,'p',review(q));
+   if(!valid(q))add(card,'p','Disputed or unscored key');
+   if(has(q)){
+     const details=add(card,'details',''),label=add(details,'summary',info(q)?'Read explanation and sources':'Read explanation');
+     label.style.cursor='pointer';label.style.padding='12px 0';
+     details.ontoggle=()=>{
+       if(!details.open||details.childElementCount>1)return;
+       if(session?.ids?.length&&!session.done){details.open=false;count.textContent='Finish your current session before opening solutions.';return}
+       add(details,'p',q.explanation).style.whiteSpace='pre-line';evidenceLinks(details,q);
+     };
+   }else add(card,'p','No explanation yet.','p21-muted');
+   check(card,'Flag for review',!!flagged[key(q)],v=>{
+     const old=flagged[key(q)];flagged[key(q)]=v;
+     const ok=write('qualityFlags',flagged);
+     if(!ok){flagged[key(q)]=old;render();count.textContent='Could not save this flag. Check browser storage.';return}
+     if(state.value==='My flags')render();
+   });
+  }
+  offset=Math.min(offset+15,shown.length);count.textContent=offset+' of '+shown.length+' results · '+state.value;
+  if(offset<shown.length){const next=btn(out,'Show more',()=>{next.remove();more()})}
+ }
+ setTopics();render();
+}
+
 const qsById=new Map(BANK.map(q=>[key(q),q])),eligible=BANK.filter(valid),validSet=new Set(eligible.map(key));
 const groups=new Map(),bySub=new Map();
 for(const q of eligible){let s=q.subject,t=q.topic,k=s+'\u001f'+t;if(!groups.has(k))groups.set(k,{subject:s,topic:t,questions:[]});groups.get(k).questions.push(q);if(!bySub.has(s))bySub.set(s,[]);bySub.get(s).push(q)}
@@ -98,7 +349,7 @@ function stat(h,x,t){let r=row(h,'p21-stat');add(r,'strong',x);add(r,'small',t)}
 function download(name,x){let u=URL.createObjectURL(new Blob([JSON.stringify(x,null,2)],{type:'application/json'})),a=el('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)}
 function jump(d,fn){if(d?.open)d.close();fn()}
 function shuffled(items){let a=[...items];for(let j=a.length-1;j>0;j--){let k=Math.floor(Math.random()*(j+1));[a[j],a[k]]=[a[k],a[j]]}return a}
-function launch(d,items,m='practice',mins=0,penalty=1/3){const a=[...new Map(items.filter(safeQuestion).map(q=>[key(q),q])).values()];if(!a.length){alert('No eligible questions in this selection.');return}if(session?.ids?.length&&!session.done&&!confirm('Replace the unfinished question session? Previous saved progress and bookmarks remain.'))return;jump(d,()=>{begin(m,a,mins,penalty,m==='practice'&&mins>0);window.scrollTo(0,0)})}
+function launch(d,items,m='practice',mins=0,penalty=1/3){const a=[...new Map(items.filter(q=>safeQuestion(q)&&!missingGeographyTable(q)).map(q=>[key(q),q])).values()];if(!a.length){alert('No eligible questions in this selection.');return}if(session?.ids?.length&&!session.done&&!confirm('Replace the unfinished question session? Previous saved progress and bookmarks remain.'))return;jump(d,()=>{begin(m,a,mins,penalty,m==='practice'&&mins>0);window.scrollTo(0,0)})}
 
 /* Track first response in practice, submitted final response in tests. No reconstructed timings. */
 function currentConfidence(){let b=$('.v2-quiz button[aria-pressed=true]');return ['Sure','Doubtful','Guess'].includes(b?.textContent)?b.textContent:''}
@@ -988,7 +1239,7 @@ next31(box);let nav=row(box);hub98(nav);
  const insight=[...root.querySelectorAll('.v2-dashboard button')].find(x=>x.textContent==='Study insights');if(insight)insight.dataset.insights='1';
  btn(nav,'Exam Command Centre · My Exam Readiness',ready3,'primary');btn(nav,'Exam challenges',challenges3);for(const name of ['Revision book','Mistake notebook','PYQ trends'])btn(nav,name,()=>show4(name));if(hindi)btn(nav,'हिंदी अध्ययन',hindiHub);
  const last=read('lastChapter',null);if(last&&notes[last.s]?.[last.j])btn(nav,'Continue reading · '+last.s,()=>{openNotes(last.s);notePage(last.j)});
- btn(nav,'Study planner',planner,'primary');btn(nav,'Performance intelligence',analytics);btn(nav,'Syllabus tracker',syllabus);btn(nav,'Custom mock & practice',customTest);btn(nav,'Question bank audit',quality);btn(nav,'Global content search',globalSearch);btn(nav,'Lecture mini player',openMini);let next=nextDaily();if(next)btn(nav,'Continue Day '+String(next).padStart(2,'0'),()=>dailyDay(next));$('.v2-dashboard').after(box);arrangeHome();
+ btn(nav,'Study planner',planner,'primary');btn(nav,'Performance intelligence',analytics);btn(nav,'Syllabus tracker',syllabus);btn(nav,'Custom mock & practice',customTest);btn(nav,'Question bank audit',quality);btn(nav,'Explanation centre',explanationCentre);btn(nav,'Global content search',globalSearch);btn(nav,'Lecture mini player',openMini);let next=nextDaily();if(next)btn(nav,'Continue Day '+String(next).padStart(2,'0'),()=>dailyDay(next));$('.v2-dashboard').after(box);arrangeHome();
  const hero=root.querySelector(':scope > .hero');
  import('./dashboard8.js').then(({mount})=>{
   if(!hero?.isConnected)return;
