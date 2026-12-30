@@ -8,6 +8,10 @@ The first release covers 183 PYQs across Geography, Environment and Science. Of 
 
 The app caches the explanation text. External references require connectivity. Each entry in evidence.js checks the question ID, stem, options and key before adding material. Recheck affected entries after any question-bank changes.
 
+### Economy reference links
+
+All 500 Economy MCQs link to their existing Edutech revision points after answer reveal. Expand a concept to read its original note inline. Links open the exact note in another tab. Where a distractor matches a unique concept in that chapter, its definition is also available for comparison. These references are internal study notes. They are not independent external fact checks.
+
 ## Daily planner · 30 December 2026
 
 19 of 28 days are available. The counter includes three full tests, 48 study subjects and 368 study pages. Day 18 uses the Series C paper and its English solutions. Finish records the local daily target. Original external targets retain separate manual checkboxes. Reset day clears the day status and preserves saved OMR attempts.

@@ -6091,3 +6091,65 @@
  document.querySelector('.hero .ec3').append(tools);
  document.querySelectorAll('.chapter h2[id]').forEach(h=>{if(h.id!=='ch0')link(h.nextElementSibling,+h.id.slice(2))});
 })();
+
+// Quiz references are exact Edutech revision points, not external endorsements.
+(()=>{
+ const points=new Map(),terms=new Map()
+ const normalize=s=>s.trim().toLowerCase().replace(/\s+/g,' ')
+ const text=(cell,lang)=>cell.querySelector('.econ-'+lang)?.textContent.trim()||cell.textContent.trim()
+ for(const input of document.querySelectorAll('main input[data-point]')){
+  const n=Number(input.dataset.point),tr=input.closest('tr')
+  if(!n||!tr||tr.cells.length<3)continue
+  const chapter=Number(tr.closest('.chapter').querySelector('h2[id]').id.slice(2))
+  tr.id='revision-point-'+n
+  tr.style.scrollMarginTop='105px'
+  points.set(n,{tr,chapter})
+  for(const term of new Set(['hi','en'].map(lang=>normalize(text(tr.cells[1],lang))))){
+   if(term.length<3)continue
+   const key=chapter+'|'+term
+   terms.set(key,terms.has(key)?null:n)
+  }
+ }
+ const style=document.createElement('style')
+ style.textContent='tr[id^="revision-point-"]:target{outline:3px solid #0ca892;outline-offset:-3px}.eco-source{border-inline-start:3px solid #0ca892;padding:6px 12px;margin:10px 0;overflow-wrap:anywhere;line-height:1.6}.eco-source a{color:inherit;text-decoration:underline;display:block;padding:8px 0}.eco-source summary{cursor:pointer;padding-block:6px}'
+ document.head.append(style)
+ function jump(){
+  if(!/^#revision-point-\d+$/.test(location.hash))return
+  const r=document.getElementById(location.hash.slice(1))
+  if(r){const p=r.closest('details');if(p)p.open=true;r.scrollIntoView({block:'center'})}
+ }
+ window.addEventListener('hashchange',jump)
+ window.addEventListener('load',()=>requestAnimationFrame(jump))
+ const base=window.economyView
+ window.economyView=q=>{
+  const shown=base(q)
+  queueMicrotask(()=>augment(q,shown))
+  return shown
+ }
+ function augment(q,shown){
+  const body=document.getElementById('qbody')
+  if(!body||body.querySelector('.eco-source')||!body.querySelector('.opt.right'))return
+  if(body.querySelector('pre')?.textContent!==shown.q||!body.lastElementChild?.textContent.startsWith('Explanation: '+shown.e+'\nRevision point: '))return
+  const selected=[...body.querySelectorAll('.opt')].findIndex(el=>el.classList.contains('wrong'))
+  const lang=document.documentElement.dataset.econ
+  const label=(hi,en)=>lang==='hi'?hi:lang==='en'?en:hi+' / '+en
+  const box=document.createElement('section');box.className='eco-source'
+  const show=(n,alt)=>{
+   const entry=points.get(n)
+   if(!entry||entry.chapter!==q.ch)return
+   const row=entry.tr,part=document.createElement('details'),title=document.createElement('summary')
+   const value=cell=>[...new Set((lang==='both'?['hi','en']:[lang]).map(l=>text(cell,l)))].join(' · ')
+   title.textContent=(alt?label('दूसरे विकल्प से अंतर','Compare another option'):label('नोट्स में पढ़ें','Review the concept'))+' · '+value(row.cells[1])
+   part.append(title)
+   const explanation=document.createElement('div');explanation.textContent=value(row.cells[2]);part.append(explanation)
+   const link=document.createElement('a');link.href='#'+row.id;link.target='_blank';link.rel='noopener noreferrer'
+   link.textContent=label('स्रोत','Source')+' · Edutech Economy · '+q.ch+' / '+n+' ↗'
+   box.append(part,link)
+  }
+  q.ref.forEach(n=>show(n,false))
+  const ids=q.o.map((o,i)=>i===q.a?null:terms.get(q.ch+'|'+normalize(o)))
+  const alt=[ids[selected],...ids].find(n=>n&&!q.ref.includes(n))
+  if(alt)show(alt,true)
+  if(box.childNodes.length)document.getElementById('qbody').append(box)
+ }
+})()
