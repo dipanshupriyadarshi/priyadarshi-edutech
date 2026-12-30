@@ -31,7 +31,9 @@ export async function openPaper(t){
  const key='pe.omr.'+t.id,d=add(document.body,'dialog','','omr6'),head=add(d,'header')
  let records=[],state,timer,doc,job,gen=0,scale=1,filter='All',saved=true
  try{records=JSON.parse(localStorage.getItem(key)||'[]');state=records.at(-1)}catch{saved=false}
- add(head,'b','Day 18 · Test 3 · C')
+ const series=t.day===18?'C':'A',title='Day '+t.day+' · Test '+t.day/6+' · '+series,total=t.day===12?68:62
+ let last=Date.now()
+ add(head,'b',title)
  const clock=add(head,'strong','2:00:00');clock.style.marginRight='auto'
  btn(head,'Close',()=>d.close())
  const nav=add(d,'nav'),split=add(d,'div','','split6'),paper=add(split,'div','Loading paper…','sheet6'),side=add(split,'aside')
@@ -40,17 +42,31 @@ export async function openPaper(t){
  window.addEventListener('storage',external)
  d.onclose=()=>{window.removeEventListener('storage',external);clearInterval(timer);gen++;job?.cancel();doc?.destroy();d.remove()}
  let page=state?.page||1
- btn(nav,'←',()=>render(page-1));const input=add(nav,'input');input.type='number';input.min=1;input.max=62;input.value=page;input.setAttribute('aria-label','Booklet page')
+ btn(nav,'←',()=>render(page-1));const input=add(nav,'input');input.type='number';input.min=1;input.max=total;input.value=page;input.setAttribute('aria-label','Booklet page')
  input.onchange=()=>render(+input.value);input.onkeydown=e=>{if(e.key==='Enter')input.blur()}
- add(nav,'span','/ 62');btn(nav,'→',()=>render(page+1))
+ add(nav,'span','/ '+total);btn(nav,'→',()=>render(page+1))
  for(const [label,n] of [['−',-.25],['Fit',0],['+',.25]])btn(nav,label,()=>{scale=n?Math.max(.75,Math.min(3,scale+n)):1;if(paper.firstChild?.style)paper.firstChild.style.width=scale*100+'%'})
  const full=btn(nav,'Paper only',()=>{side.hidden=!side.hidden;split.style.gridTemplateColumns=side.hidden?'1fr':'';full.textContent=side.hidden?'Show OMR':'Paper only'})
+ const options=add(nav,'details'),tools=add(options,'summary','OMR tools')
+ tools.style.cursor='pointer'
+ const ratio=add(options,'input');ratio.type='range';ratio.min=25;ratio.max=70;ratio.value=40;ratio.setAttribute('aria-label','OMR panel size')
+ ratio.oninput=()=>{if(innerWidth<=760)side.style.height=ratio.value+'%';else split.style.gridTemplateColumns='minmax(0,1fr) minmax(260px,'+ratio.value+'%)'}
+ const zoom=add(options,'select');zoom.setAttribute('aria-label','OMR zoom')
+ for(const n of [90,100,110,125])zoom.add(new Option(n+'%',n,false,n===100))
+ zoom.onchange=()=>side.style.zoom=zoom.value+'%'
+ btn(options,'Print blank OMR',async()=>{(await import('./sheet.js')).printSheet(title)})
+ const photo=add(options,'input');photo.type='file';photo.accept='image/*';photo.hidden=true
+ btn(options,'Scan filled photo',()=>{if(state&&!state.end)return alert('Finish the active attempt first.');photo.click()})
+ photo.onchange=async()=>{
+  const file=photo.files[0];photo.value='';if(!file)return
+  const api=await import('./sheet.js');api.scan(d,file,a=>{state={start:Date.now(),a,flags:[],page:1,photo:true};records.push(state);finish()})
+ }
  const warning=add(nav,'span');warning.role='status'
  function save(){
   try{localStorage.setItem(key,JSON.stringify(records));saved=true;warning.textContent='Saved on device'}catch{saved=false;warning.textContent='Storage full · changes not saved'}
  }
  async function render(n){
-  page=Math.min(62,Math.max(1,Math.round(n)||1));input.value=page
+  page=Math.min(total,Math.max(1,Math.round(n)||1));input.value=page
   if(state&&!state.end){state.page=page;save()}
   if(!doc)return
   const v=++gen;job?.cancel()
@@ -73,15 +89,15 @@ export async function openPaper(t){
   if(!secs){finish();return true}
  }
  function finish(){state.end=Math.min(Date.now(),state.start+7200000);save()
-  if(t.day===18){
-   const p=dailyProgress();p['18:0']=true
+  if([6,12,18].includes(t.day)){
+   const p=dailyProgress();p[t.day+':0']=true
    try{localStorage.setItem('priyadarshiDaily28Progress',JSON.stringify(p))
-    const status=document.getElementById('day18status');if(status)status.textContent='✓ Test completed'
+    const status=t.day===18?document.getElementById('day18status'):document.querySelector('.daily-shell > p:last-child');if(status)status.textContent='✓ Test completed'
    }catch{warning.textContent='Could not save completion'}
   }
   filter='All';draw()}
  function start(){
-  state={start:Date.now(),a:Array(150).fill(''),flags:[],page:1}
+  last=Date.now();state={start:last,a:Array(150).fill(''),flags:[],page:1}
   records.push(state);save();render(1);draw();tick()
  }
  function draw(){
@@ -102,8 +118,10 @@ export async function openPaper(t){
     const wrong=150-right-blank-skip
     summary.textContent=right+' correct · '+wrong+' wrong · '+skip+' E · '+blank+' blank'
     add(top,'strong','Result: '+(right-(wrong+blank)/3).toFixed(2)+' / 150')
-    const pdf=add(top,'a','↓ English explanations PDF','eg-link')
-    pdf.href=t.solutions;pdf.download=t.solutions
+    if(t.solutions){const pdf=add(top,'a','↓ English explanations PDF','eg-link')
+    pdf.href=t.solutions;pdf.download=t.solutions}
+    else btn(top,'English solutions',()=>testPDF(t.day,1))
+    btn(top,'Detailed report',async()=>{const api=await import('./testReview.js');api.report(d,t,state,records,render)},'primary')
    }else add(top,'small','Reload online for automatic scoring.')
    const attempts=add(top,'select');attempts.setAttribute('aria-label','Attempt')
    records.forEach((r,i)=>attempts.add(new Option('Attempt '+(i+1),i,false,r===state)))
@@ -112,9 +130,9 @@ export async function openPaper(t){
    btn(top,'Check with key',()=>{
     const box=add(d,'dialog','','key6')
     box.style.cssText='background:var(--paper);color:var(--ink);padding:18px;border:1px solid var(--line);border-radius:14px;width:min(460px,90vw);max-height:85dvh;overflow:auto'
-    add(box,'h3','Compare with your Booklet C key')
+    add(box,'h3','Compare with your Booklet '+series+' key')
     add(box,'p','Enter all 150 answers in order, A–D only, separated by spaces or commas. For a standard key with no cancelled questions. This comparison is local and unofficial.')
-    const field=add(box,'textarea');field.rows=5;field.style.cssText='width:100%;color:inherit;background:var(--bg)';field.setAttribute('aria-label','Booklet C key')
+    const field=add(box,'textarea');field.rows=5;field.style.cssText='width:100%;color:inherit;background:var(--bg)';field.setAttribute('aria-label','Booklet '+series+' key')
     const result=add(box,'div');result.role='status'
     field.oninput=()=>result.replaceChildren()
     btn(box,'Compare',()=>{
@@ -137,7 +155,7 @@ export async function openPaper(t){
    })
    btn(top,'Export CSV',()=>{
     const data=['Question,Response,Review,Correct answer',...state.a.map((x,i)=>[i+1,x||'Blank',state.flags.includes(i)?'Yes':'No',t.answerKey?.[i]||''].join(','))].join('\n')
-    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv'}));a.download='Test3-C-'+state.start+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv'}));a.download='Test'+t.day/6+'-'+series+'-'+state.start+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
    })
   }else btn(top,'Finish',()=>{if(!tick()&&confirm(counts()+'\nBlank answers carry a penalty. Finish and lock this practice sheet?'))finish()},'primary')
   const pick=add(top,'select');pick.setAttribute('aria-label','Filter answers')
@@ -154,7 +172,10 @@ export async function openPaper(t){
     const b=btn(line,x,()=>{
      if(state.end||tick())return
      if(x==='★')state.flags=flagged()?state.flags.filter(n=>n!==i):[...state.flags,i]
-     else state.a[i]=state.a[i]===x?'':x
+     else {
+      const now=Date.now();state.times??={};state.times[i]=(state.times[i]||0)+Math.max(1,Math.round((now-last)/1000));last=now
+      state.a[i]=state.a[i]===x?'':x
+     }
      save();summary.textContent=counts();paint()
      if(filter!=='All'&&((filter==='Flagged'&&!flagged())||(filter==='Blank'&&state.a[i])||(filter==='E'&&state.a[i]!=='E')))line.remove()
     })
@@ -174,7 +195,7 @@ export async function openPaper(t){
  try{
   await Promise.all([script('pdf.js','pdfjsLib'),script('worker.js','pdfjsWorker')])
   if(!d.open)return
-  doc=await window.pdfjsLib.getDocument({url:new URL(t.url,document.baseURI).href,isEvalSupported:false,useSystemFonts:true,useWasm:false}).promise
+  doc=await window.pdfjsLib.getDocument({...(t.pdfData?{data:new Uint8Array(await sourcePDFBlob(t.pdfData).arrayBuffer())}:{url:new URL(t.url,document.baseURI).href}),isEvalSupported:false,useSystemFonts:true,useWasm:false}).promise
   if(!d.open){doc.destroy();return}render(page)
- }catch{paper.textContent='Booklet unavailable here. Use Open PDF on Day 18 or save the day offline.'}
+ }catch{paper.textContent='Booklet unavailable here. Use the question paper link or save the day offline.'}
 }
