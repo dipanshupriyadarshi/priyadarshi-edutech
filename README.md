@@ -1,5 +1,11 @@
 # Priyadarshi Edutech V9.0
 
+## Daily planner · 30 December 2026
+
+19 of 28 days are available. The counter includes three full tests, 48 study subjects and 368 study pages. Day 18 uses the Series C paper and its English solutions. Finish records the local daily target. Original external targets retain separate manual checkboxes. Reset day clears the day status and preserves saved OMR attempts.
+
+Day 19 has Bihar Special (8 pages), Geography (10) and Maths (5). The lazy package contains the original PDFs with compressed reader previews. The first two subjects have mobile AAC lectures. Local revision includes 50, 50 and 5 original practice items respectively, separate from publisher tests. Save the day under Offline & install before disconnecting.
+
 ## आज की प्रेरणा · Dashboard
 
 The top section order is Practice smarter → आज की प्रेरणा → Exam Mission Arena, followed by your personal sections. The heading stays the same all day. A Hindi thought changes at **06:00 and 18:00 India time**. The evening thought stays until 06:00. Both dashboards use the same 90-entry, 45-day cycle with 63 illustrated portraits. These are Hindi interpretations, not verbatim quotations. Each source link is separate from the suggested study exercise. The portraits are AI illustrations, not archival photographs. The schedule uses the device clock and works offline after the updated shell is cached.
@@ -40,7 +46,7 @@ Open **Exam strategy → Smart revision** for a ten-question rapid review, repea
 
 ### Day 18 and History
 
-**Daily targets → Day 18 → Digital OMR** opens the original General Studies Test 3, Booklet C beside 150 practice responses. The 120-minute clock continues while closed. Finish locks your attempt. Export responses to CSV or retry. The optional comparison accepts your own 150 A–D answers in order. Each correct response earns one mark, wrong and blank responses lose one third, and E scores zero. This practice tool has no verified answer key, official submission or ranking.
+**Daily targets → Day 18 → Digital OMR** opens the original General Studies Test 3, Booklet C beside 150 practice responses. The 120-minute clock continues while closed. Finish locks your attempt. Export responses to CSV or retry. The optional comparison accepts your own 150 A–D answers in order. Each correct response earns one mark, wrong and blank responses lose one third, and E scores zero. The 150 Series C answers match the supplied English solution booklet. Scoring is local. There is no publisher submission or ranking.
 
 **History & Culture → Reader tools** provides PDF text search, auto-scroll, ruler, side-by-side pages, clipping and BPSC personal flashcards. Your last scroll offset is saved. Dashboard → Offline & install offers the four books and Day 18 independently. External tests require a connection.
 
@@ -298,7 +304,7 @@ Question-bank analysis describes the material available in the portal; it should
 
 Notes and PYQ result PDF generation is self-contained: no external CDN or PDF library download is needed after the portal is loaded. Generated PDFs are page images with selectable website links; use Print / Save PDF for searchable text. If automatic download is blocked, tap the explicit Download PDF link shown in the status area. Original 28-day and test PDFs download byte-for-byte in their original branding.
 
-### 7. Audio lectures through Day 17
+### 7. Audio lectures through Day 19
 
 Open **28 Days Plan → Read notes → Listen to notes** on a subject marked Audio available. Use the bundled player, playback speed, seek and timestamp bookmarks or **Continue in floating player**. Days 01–05, 07–11 and 13 cover History and Science; Days 14–17 cover Bihar Special History and Geography. Maths and the two full-length local tests have no bundled audio. The 30 bundled AAC tracks and on-device local-audio attachment support remain intact.
 
@@ -432,4 +438,3 @@ This resource is intended for educational and examination-preparation purposes. 
 Copyright © Dipanshu Priyadarshi 2026 — platform branding and original content. Third-party material remains subject to the rights of its respective owners.
 
 **रुक जाना नहीं।**
-
