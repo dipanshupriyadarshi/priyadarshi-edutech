@@ -4,9 +4,9 @@
 
 In Preparation centre → Question bank audit, select **Source-linked PYQs** in Review category to see the reviewed items together. In practice, references appear after answering. In a timed test they appear after finishing. Open the linked publication for the supporting facts. The publishers do not certify the exam keys. Notes flag historical classifications and discrepancies without modifying scores.
 
-The current release covers 428 PYQs across Geography, Indian Geography, Environment and Science. Of the 3,470 previously blank explanations, 347 now have explanations and 3,123 remain blank. Another 81 existing explanations have supplementary reasoning. This count is for the main 15,689-record PYQ bank only.
+The current release covers 855 PYQs across Geography, Indian Geography, Environment and Science. Of the 3,470 previously blank explanations, 773 now have explanations and 2,697 remain blank. Another 82 existing explanations have supplementary reasoning. This count is for the main 15,689-record PYQ bank only.
 
-The latest 230 entries cover rivers, mountain ranges, location, climate and related topics. Textbook links include PDF page numbers. Where a source and a historical answer key differ, read the accompanying note. Scoring still follows the stored key.
+The latest 427 entries fill 426 gaps and expand one explanation. They cover topics including soils, climate, rivers, oceans, time zones, seismic waves and pollution. The remaining gaps comprise 1,563 Indian Geography, 867 Geography and 267 Environment records. Textbook links include PDF page numbers. Where a source and a historical answer key differ, read the accompanying note. Scoring still follows the stored key.
 
 The app caches the explanation text. External references require connectivity. Each entry in evidence.js checks the question ID, stem, options and key before adding material. Recheck affected entries after any question-bank changes.
 
