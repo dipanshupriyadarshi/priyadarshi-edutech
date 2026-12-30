@@ -16,6 +16,44 @@ function dialog(t,description=''){let d=el('dialog','p21-dialog'),head=row(d,'p2
 function meter(h,n,total,label){let r=row(h,'p21-meterline');add(r,'span',label);add(r,'strong',n+' / '+total);let bar=el('progress');bar.max=Math.max(total,1);bar.value=Math.min(n,total);bar.setAttribute('aria-label',label);h.append(bar)}
 const day=(j=0)=>{let d=new Date();d.setDate(d.getDate()+j);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const percent=(n,d)=>d?Math.round(n*100/d)+'%':'—',fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+// Bind only to unchanged source questions. Keep the original text for translation matching.
+const evidenceById=new Map();
+{
+ const [sources,groups]=window.PEReferences||[{},[]];
+ const byId=new Map(BANK.map(q=>[q.id,q]));
+ for(const [checks,refs,text,notice] of groups){
+  const links=refs.map(k=>sources[k]);
+  if(!links.length||links.some(pair=>!pair||!pair[1].startsWith('https://')))continue;
+  for(const [id,question,options,answer] of checks){
+   const q=byId.get(id);
+   if(!q||q.answer!==answer||q.question!==question||JSON.stringify(options)!==JSON.stringify(q.options))continue;
+   const original=q.explanation||'';
+   evidenceById.set(id,{original,links,notice,text});
+   q.explanation=[original.trim(),notice?notice+' · '+text:text].filter(Boolean).join('\n\n');
+  }
+ }
+ const style=document.createElement('style');
+ style.textContent=`
+ .pe-evidence{margin-top:10px;padding-top:9px;border-top:1px solid currentColor;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:.9rem;line-height:1.45;max-width:100%}
+ .pe-evidence a{color:inherit;display:inline-block;max-width:100%;overflow-wrap:anywhere;text-decoration:underline;text-underline-offset:3px;padding:6px 0}
+ .pe-evidence a:focus-visible{outline:2px solid currentColor}
+ .explain:has(.pe-evidence){white-space:pre-line;overflow-wrap:anywhere}
+ @media print{.pe-evidence a::after{content:" (" attr(href) ")"}}
+ `;document.head.append(style);
+}
+function evidenceLinks(host,q){
+ const entry=evidenceById.get(q?.id);
+ if(!host||!entry||host.querySelector('.pe-evidence'))return;
+ if(host.matches('.explain')&&!host.innerText.includes(entry.text)){
+  add(host,'p',(entry.notice?entry.notice+' · ':'')+entry.text);
+ }
+ const group=add(host,'div','','pe-evidence');
+ add(group,'strong',entry.links.length===1?'Source':'Sources');
+ for(const [name,url] of entry.links){
+  const a=add(group,'a',name+' ↗');a.target='_blank';a.rel='noopener noreferrer';a.href=url;
+ }
+}
+
 const qsById=new Map(BANK.map(q=>[key(q),q])),eligible=BANK.filter(valid),validSet=new Set(eligible.map(key));
 const groups=new Map(),bySub=new Map();
 for(const q of eligible){let s=q.subject,t=q.topic,k=s+'\u001f'+t;if(!groups.has(k))groups.set(k,{subject:s,topic:t,questions:[]});groups.get(k).questions.push(q);if(!bySub.has(s))bySub.set(s,[]);bySub.get(s).push(q)}
@@ -84,7 +122,7 @@ if(kind==='test'&&e.length){
  saved.unshift({date:day(),ids:list.map(key),mins:cur.minutes||Math.ceil(list.length*.8),neg})
  write('papers7',saved.slice(0,5))
  summary.push({id:cur.id,date:day(),n:e.length,r,w,skipped:e.length-r-w,penalty:neg,score:r-neg*w});if(summary.length>50)summary.splice(0,summary.length-50);write('sessions',summary)}flushRun();resultPanel()}return result};
-render=function(...a){tickFocus();let re=originalRender.apply(this,a);questionLanguage();focusTime=Date.now();focusId=list[i]?key(list[i]):null;if(!done&&list[i]&&$('.v2-quiz')){let m=stateFor(list[i]);m.conf=currentConfidence()}if(list[i]&&$('.question')&&heldIds().has(key(list[i]))&&!$('.p21-quality-notice')){let n=el('p','p21-muted p21-quality-notice','Source review flagged: original key/content retained. This item is excluded from new V2.1 generated sessions.');$('.question').before(n)}if(done)resultPanel();else tools3();return re};
+render=function(...a){tickFocus();let re=originalRender.apply(this,a);questionLanguage();evidenceLinks($(".explain"),list[i]);focusTime=Date.now();focusId=list[i]?key(list[i]):null;if(!done&&list[i]&&$('.v2-quiz')){let m=stateFor(list[i]);m.conf=currentConfidence()}if(list[i]&&$('.question')&&heldIds().has(key(list[i]))&&!$('.p21-quality-notice')){let n=el('p','p21-muted p21-quality-notice','Source review flagged: original key/content retained. This item is excluded from new V2.1 generated sessions.');$('.question').before(n)}if(done)resultPanel();else tools3();return re};
 function aggregate(items){let a={n:0,r:0,sec:0,timed:0,sure:0,sureWrong:0,guess:0,guessRight:0,elim:0,cross:0,testWrong:0};for(const q of items){let v=attempts[key(q)];if(v)for(const k of Object.keys(a))a[k]+=Number(v[k])||0}return a}
 function resultPanel(){if(!done||$('.p21-result')||!$('.stats'))return;let e=list.filter(valid),wrong=e.filter(q=>status(q)==='wrong'),right=e.filter(q=>status(q)==='right'),panel=el('section','p21-panel p21-result');add(panel,'h3','Session review');let g=row(panel,'p21-grid');stat(g,percent(right.length,right.length+wrong.length),'Accuracy among attempted');stat(g,(wrong.length*neg).toFixed(2),'Marks lost to negative marking');stat(g,String(e.length-right.length-wrong.length),'Unanswered eligible');const b=row(panel);btn(b,'Retry incorrect',()=>launch(null,wrong)).disabled=!wrong.length;btn(b,'Retry unanswered',()=>launch(null,e.filter(q=>!answers[key(q)]))).disabled=!e.some(q=>!answers[key(q)]);btn(b,'Advanced analysis',analytics);confidence31(panel,e);
  const rows=e.map((q,j)=>({number:j+1,id:key(q),topic:q.topic,outcome:status(q),confidence:run?.q?.[key(q)]?.conf||'Unrated',penalty:status(q)==='wrong'?neg:0,seconds:Math.round(run?.q?.[key(q)]?.sec||0)}));
@@ -138,13 +176,13 @@ let heldCache4;function heldIds(){if(heldCache4)return heldCache4;const a=audit(
 function safeQuestion(q){return valid(q)&&!heldIds().has(key(q))}
 function uniquePool(pool){let by=new Map();for(const q of pool){let f=fingerprint(q);if(!by.has(f))by.set(f,q)}return [...by.values()]}
 function quality(){let[d,b]=dialog('Question bank quality audit','Structural audit of every current bank record. Repeated exam questions and disputed answer keys are retained. A flagged item is a prompt for human verification, not a factual correction.');const a=audit(),g=row(b,'p21-grid');
-for(let [v,t] of [[a.total,'Bank records'],[a.eligible,'Eligible answer keys'],[a.disputed,'Existing disputed keys'],[a.ids,'Duplicate IDs'],[a.missing,'Missing required content'],[a.noExplanation,'Missing explanations'],[a.duplicateOptions,'Repeated option text'],[a.malformed,'Unusual option structure'],[a.duplicates.length,'Same stem + option groups'],[a.repeatedStems.length,'Repeated-stem groups'],[a.conflicts.length,'Conflicting eligible keys in same item'],[eligible.filter(q=>heldIds().has(key(q))).length,'Held from new V2.1 sessions'],[Object.values(flagged).filter(Boolean).length,'Manually flagged']])stat(g,String(v),t);
-let controls=row(b),out=row(b,'');let type=select(controls,'Review category',['Conflicting keys','Exact repeated questions','Disputed keys','Missing explanations','Other structural issues','My flags'],'Conflicting keys',draw);
-btn(controls,'Export full audit IDs',()=>download('Edutech-question-integrity-'+day()+'.json',{checked:day(),counts:{total:a.total,eligible:a.eligible,ids:a.ids,missing:a.missing,disputed:a.disputed,noExplanation:a.noExplanation,duplicateOptions:a.duplicateOptions,malformed:a.malformed,duplicateGroups:a.duplicates.length,repeatedStemGroups:a.repeatedStems.length,conflictGroups:a.conflicts.length,heldEligible:eligible.filter(q=>heldIds().has(key(q))).length},heldIDs:[...heldIds()],issues:a.issues,repeated:a.duplicates.map(g=>g.map(key)),conflicts:a.conflicts.map(g=>g.map(q=>({id:key(q),answer:q.answer,answerText:q.options[q.answer]}))),flags:flagged,warning:'Structural checks only; repeated past exam questions may be intentional.'}));
-function display(q,host){let item=row(host,'p21-item');add(item,'small',key(q)+' · '+q.exam+' · '+q.topic);add(item,'strong',q.question);add(item,'p',valid(q)?'Recorded answer: '+q.answer+' · '+q.options[q.answer]:'Original answer key: '+q.answer+' (not scored)');if(['Polity:P10-050','Modern History:O92-025'].includes(key(q))){add(item,'p','Source check: MPPSC 2019 final key (Set A, Q2) accepts C and D. The single-key source records are retained for historical traceability but held from new sessions.');let link=add(item,'a','Official final answer key ↗');link.href='https://mppsc.mp.gov.in/uploads/answer/SSE_Pre_2019_Final_Answer_Key_06_02_2020.pdf';link.target='_blank';link.rel='noopener noreferrer'}check(item,'Flag for manual verification',flagged[key(q)],v=>{flagged[key(q)]=v;write('qualityFlags',flagged)})}
+for(let [v,t] of [[a.total,'Bank records'],[evidenceById.size,'Source-linked PYQs'],[a.eligible,'Eligible answer keys'],[a.disputed,'Existing disputed keys'],[a.ids,'Duplicate IDs'],[a.missing,'Missing required content'],[a.noExplanation,'Missing explanations'],[a.duplicateOptions,'Repeated option text'],[a.malformed,'Unusual option structure'],[a.duplicates.length,'Same stem + option groups'],[a.repeatedStems.length,'Repeated-stem groups'],[a.conflicts.length,'Conflicting eligible keys in same item'],[eligible.filter(q=>heldIds().has(key(q))).length,'Held from new V2.1 sessions'],[Object.values(flagged).filter(Boolean).length,'Manually flagged']])stat(g,String(v),t);
+let controls=row(b),out=row(b,'');let type=select(controls,'Review category',['Conflicting keys','Exact repeated questions','Disputed keys','Source-linked PYQs','Missing explanations','Other structural issues','My flags'],'Conflicting keys',draw);
+btn(controls,'Export full audit IDs',()=>download('Edutech-question-integrity-'+day()+'.json',{checked:day(),counts:{total:a.total,sourceLinked:evidenceById.size,eligible:a.eligible,ids:a.ids,missing:a.missing,disputed:a.disputed,noExplanation:a.noExplanation,duplicateOptions:a.duplicateOptions,malformed:a.malformed,duplicateGroups:a.duplicates.length,repeatedStemGroups:a.repeatedStems.length,conflictGroups:a.conflicts.length,heldEligible:eligible.filter(q=>heldIds().has(key(q))).length},heldIDs:[...heldIds()],issues:a.issues,repeated:a.duplicates.map(g=>g.map(key)),conflicts:a.conflicts.map(g=>g.map(q=>({id:key(q),answer:q.answer,answerText:q.options[q.answer]}))),flags:flagged,warning:'Structural checks only; repeated past exam questions may be intentional.'}));
+function display(q,host){let item=row(host,'p21-item');add(item,'small',key(q)+' · '+q.exam+' · '+q.topic);add(item,'strong',q.question);add(item,'p',valid(q)?'Recorded answer: '+q.answer+' · '+q.options[q.answer]:'Original answer key: '+q.answer+' (not scored)');if(['Polity:P10-050','Modern History:O92-025'].includes(key(q))){add(item,'p','Source check: MPPSC 2019 final key (Set A, Q2) accepts C and D. The single-key source records are retained for historical traceability but held from new sessions.');let link=add(item,'a','Official final answer key ↗');link.href='https://mppsc.mp.gov.in/uploads/answer/SSE_Pre_2019_Final_Answer_Key_06_02_2020.pdf';link.target='_blank';link.rel='noopener noreferrer'}if(evidenceById.has(q.id)){add(item,'p',q.explanation);evidenceLinks(item,q)}check(item,'Flag for manual verification',flagged[key(q)],v=>{flagged[key(q)]=v;write('qualityFlags',flagged)})}
 function draw(){out.replaceChildren();let arr=type.value==='Conflicting keys'?a.conflicts:type.value==='Exact repeated questions'?a.duplicates:null;
 if(arr){add(out,'p',arr.length+' groups; grouped by normalized stem and option texts, regardless of choice order.','p21-muted');let j=0;function more(){for(const group of arr.slice(j,j+15)){let item=row(out,'p21-item');add(item,'strong',group.length+' source records');group.forEach(q=>display(q,item))}j+=15;if(j<arr.length){let b=btn(out,'More groups',()=>{b.remove();more()})}}more()}
-else{let pool=type.value==='My flags'?BANK.filter(q=>flagged[key(q)]):type.value==='Disputed keys'?BANK.filter(q=>!valid(q)):type.value==='Missing explanations'?BANK.filter(q=>!q.explanation?.trim()):[...new Set(a.issues.filter(x=>!['Disputed/unscored key','Missing explanation'].includes(x.type)).map(x=>qsById.get(x.id)).filter(Boolean))];add(out,'p',pool.length+' records','p21-muted');let j=0;function more(){pool.slice(j,j+30).forEach(q=>display(q,out));j+=30;if(j<pool.length){let b=btn(out,'More records',()=>{b.remove();more()})}}more()}}
+else{let pool=type.value==='Source-linked PYQs'?BANK.filter(q=>evidenceById.has(q.id)):type.value==='My flags'?BANK.filter(q=>flagged[key(q)]):type.value==='Disputed keys'?BANK.filter(q=>!valid(q)):type.value==='Missing explanations'?BANK.filter(q=>!q.explanation?.trim()):[...new Set(a.issues.filter(x=>!['Disputed/unscored key','Missing explanation'].includes(x.type)).map(x=>qsById.get(x.id)).filter(Boolean))];add(out,'p',pool.length+' records','p21-muted');let j=0;function more(){pool.slice(j,j+30).forEach(q=>display(q,out));j+=30;if(j<pool.length){let b=btn(out,'More records',()=>{b.remove();more()})}}more()}}
 draw()}
 function customTest(){let[d,b]=dialog('Custom practice & mock centre','Build a session from eligible existing PYQs. Structurally incomplete records, repeated option text and directly conflicting keys are held out of new V2.1 sessions pending source review. Optional deduplication affects only this session; originals remain intact.');
 let r=row(b),out=row(b,''),sub=select(r,'Subject',['All subjects',...bySub.keys()],'All subjects',reloadTopic),topic=select(r,'Topic',['All topics'],'All topics',draw),scope=select(r,'Question selection',['All eligible','Latest wrong','Unanswered','Bookmarked','Due revision'],'All eligible',draw),year=select(r,'Exam year',['All years',...Array.from(new Set(eligible.map(q=>analyticsYear(q)))).filter(x=>/^\d{4}$/.test(x)).sort().reverse()],'All years',draw);
@@ -202,7 +240,7 @@ function speak(textValue,lang){if(!('speechSynthesis'in window)){alert('Text to 
 function next(){if(token!==speechToken||j>=chunks.length)return;let u=new SpeechSynthesisUtterance(chunks[j++].trim());u.lang=lang;let voices=window.speechSynthesis.getVoices().filter(v=>v.lang.toLowerCase().startsWith(lang.slice(0,2)));let voice=voices.find(v=>v.localService)||voices[0];if(voice)u.voice=voice;u.rate=1;u.onend=next;u.onerror=()=>{};window.speechSynthesis.speak(u)}next()}
 function chapterQuestions(s,n){if(s.startsWith('BPSC PYQ ')){try{return conclusionQuestions(n,'all').filter(valid)}catch{return []}}let sub=['Physics','Chemistry','Biology'].includes(s)?'Science':s==='World Geography'?'Geography':s;return (bySub.get(sub)||[]).filter(q=>(n.topics||[n.topic]).includes(q.topic))}
 function splitReader(host,s,n,control){let prior=$('.p21-splitwrap');if(prior){let content=prior.querySelector('#noteContent');prior.before(content);prior.remove();control.textContent='Split-screen self-check';return}let pool=chapterQuestions(s,n).filter(safeQuestion);if(!pool.length){alert('No eligible linked PYQs for this chapter.');return}let wrap=el('div','p21-splitwrap'),panel=el('aside','p21-split');host.before(wrap);wrap.append(host,panel);control.textContent='Close split-screen';let pos=0,selected=null,items=shuffled(pool).slice(0,25);
-function draw(){panel.replaceChildren();let q=items[pos];add(panel,'strong','Self-check '+(pos+1)+'/'+items.length);add(panel,'p','Read notes alongside questions. This self-check is not a scored session.','p21-muted');add(panel,'p',q.question);for(let [id,v] of Object.entries(q.options)){let b=btn(panel,id+'. '+v,()=>{selected=id;draw()});if(selected!==null){b.disabled=true;if(id===q.answer)b.classList.add('correctOption');else if(id===selected)b.classList.add('wrongOption')}}if(selected!==null)add(panel,'p','Answer: '+q.answer+' · '+(q.explanation||'No explanation provided.'));let r=row(panel);btn(r,'Previous',()=>{pos--;selected=null;draw()}).disabled=pos===0;btn(r,'Next',()=>{pos++;selected=null;draw()}).disabled=pos===items.length-1;btn(r,'Scored chapter practice',()=>launch(null,pool))}draw()}
+function draw(){panel.replaceChildren();let q=items[pos];add(panel,'strong','Self-check '+(pos+1)+'/'+items.length);add(panel,'p','Read notes alongside questions. This self-check is not a scored session.','p21-muted');add(panel,'p',q.question);for(let [id,v] of Object.entries(q.options)){let b=btn(panel,id+'. '+v,()=>{selected=id;draw()});if(selected!==null){b.disabled=true;if(id===q.answer)b.classList.add('correctOption');else if(id===selected)b.classList.add('wrongOption')}}if(selected!==null)add(panel,'p','Answer: '+q.answer+' · '+(q.explanation||'No explanation provided.'));if(selected!==null)evidenceLinks(panel,q);let r=row(panel);btn(r,'Previous',()=>{pos--;selected=null;draw()}).disabled=pos===0;btn(r,'Next',()=>{pos++;selected=null;draw()}).disabled=pos===items.length-1;btn(r,'Scored chapter practice',()=>launch(null,pool))}draw()}
 let lastSelection='';
 document.addEventListener('selectionchange',()=>{const s=window.getSelection(),h=$('#noteContent');if(h&&s?.anchorNode&&h.contains(s.anchorNode)&&h.contains(s.focusNode)&&s.toString().trim())lastSelection=s.toString().trim()});
 // Locally packaged translations. Reject changed sources even when IDs stay the same.
@@ -263,7 +301,7 @@ function localTitles(s,n){
 }
 function pyqHindi(q){
  const item=hindi?.questions[q?.id];
- return item&&JSON.stringify(item[0])===JSON.stringify([q.subject,q.question,q.options,q.answer,q.explanation])?item[1]:null;
+ return item&&JSON.stringify(item[0])===JSON.stringify([q.subject,q.question,q.options,q.answer,evidenceById.get(q.id)?.original??q.explanation])?item[1]:null;
 }
 const languageChoices=[['bilingual','English + हिंदी'],['hi','हिंदी'],['en','English']];
 function questionLanguage(){
@@ -614,7 +652,7 @@ function ready3(){
 function cards3(items){
  if(!items.length)return;const [d,b]=dialog('Revision cards','Reveal the answer for recall. Practice to update your revision schedule.');let pos=0;
  function draw(){b.replaceChildren();const q=items[pos];add(b,'small',(pos+1)+' / '+items.length+' · '+q.topic);add(b,'h3',q.question);
- const r=row(b);btn(r,'Reveal answer',ev=>{ev.currentTarget.disabled=true;add(b,'p',q.options[q.answer]);if(q.explanation)add(b,'p',q.explanation)});
+ const r=row(b);btn(r,'Reveal answer',ev=>{ev.currentTarget.disabled=true;add(b,'p',q.options[q.answer]);if(q.explanation)add(b,'p',q.explanation);evidenceLinks(b,q)});
  btn(r,'Next card',()=>{pos=(pos+1)%items.length;draw()});btn(r,'Practice',()=>launch(d,items.slice(pos,pos+10)))}
  draw()
 }
@@ -893,7 +931,7 @@ function printReview(){
   const k=key(q),line=add(host,'section');line.style.breakInside='avoid'
   add(line,'strong',(n+1)+'. '+q.question)
   add(line,'p','Your response: '+(answers[k]||'—')+' · Key: '+(valid(q)?q.answer:'Unscored')+' · '+status(q)+' · '+Math.round(run?.q?.[k]?.sec||0)+'s')
-  if(q.explanation)add(line,'p',q.explanation)
+  if(q.explanation)add(line,'p',q.explanation);evidenceLinks(line,q)
  }
  window.print()
 }
@@ -988,5 +1026,5 @@ body:has(.p21-overview){padding-bottom:calc(72px + env(safe-area-inset-bottom))}
 body:has(.p21-overview):not(:has(.p21-mini:not([hidden]))) .v3-dock{position:fixed;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));bottom:0;left:0;right:0;background:var(--paper);border-top:1px solid var(--line);z-index:40;padding:6px 3px calc(6px + env(safe-area-inset-bottom));gap:3px}
 .v3-dock button{padding:4px 1px;font-size:12px;min-height:44px}
 }`;
-window.PriyadarshiV21=Object.freeze({version:'2.1',auditSummary:()=>{const a=audit();return{heldEligible:eligible.filter(q=>heldIds().has(key(q))).length,total:a.total,eligible:a.eligible,duplicateIds:a.ids,missingContent:a.missing,disputed:a.disputed,missingExplanations:a.noExplanation,repeatedOptions:a.duplicateOptions,unusualOptions:a.malformed,exactGroups:a.duplicates.length,repeatedStemGroups:a.repeatedStems.length,conflictingGroups:a.conflicts.length}},chapterCounts:()=>({general:chapterStats(generalNotes),pyq:chapterStats(pyqNotes)}),audioCount:audioFiles.length});
+window.PriyadarshiV21=Object.freeze({version:'2.1',auditSummary:()=>{const a=audit();return{sourceLinked:evidenceById.size,heldEligible:eligible.filter(q=>heldIds().has(key(q))).length,total:a.total,eligible:a.eligible,duplicateIds:a.ids,missingContent:a.missing,disputed:a.disputed,missingExplanations:a.noExplanation,repeatedOptions:a.duplicateOptions,unusualOptions:a.malformed,exactGroups:a.duplicates.length,repeatedStemGroups:a.repeatedStems.length,conflictingGroups:a.conflicts.length}},chapterCounts:()=>({general:chapterStats(generalNotes),pyq:chapterStats(pyqNotes)}),audioCount:audioFiles.length});
 })();
