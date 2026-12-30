@@ -239,6 +239,26 @@ window.PEReferences = [
   "minamata": [
    "Japan Ministry of the Environment · Minamata disease in Japan",
    "https://www.env.go.jp/en/chemi/hs/minamata2002/ch2.html"
+  ],
+  "mha36": [
+   "Ministry of Home Affairs · Annual report, pp. 35–39",
+   "https://mha.gov.in/files/annual_reports_documents/AREnglish_24032026.pdf#page=36"
+  ],
+  "mha39": [
+   "Ministry of Home Affairs · Annual report, pp. 35–39",
+   "https://mha.gov.in/files/annual_reports_documents/AREnglish_24032026.pdf#page=39"
+  ],
+  "mha38": [
+   "Ministry of Home Affairs · Annual report, pp. 35–39",
+   "https://mha.gov.in/files/annual_reports_documents/AREnglish_24032026.pdf#page=38"
+  ],
+  "mha37": [
+   "Ministry of Home Affairs · Annual report, pp. 35–39",
+   "https://mha.gov.in/files/annual_reports_documents/AREnglish_24032026.pdf#page=37"
+  ],
+  "mha35": [
+   "Ministry of Home Affairs · Annual report, pp. 35–39",
+   "https://mha.gov.in/files/annual_reports_documents/AREnglish_24032026.pdf#page=35"
   ]
  },
  [
@@ -3272,6 +3292,745 @@ window.PEReferences = [
    ],
    "Methylmercury released into coastal waters accumulated in fish and shellfish. People eating contaminated seafood developed neurological illness. This food-chain exposure distinguishes Minamata disease from cadmium-related illness.",
    ""
+  ],
+  [
+   [
+    [
+     "G01-048",
+     "Consider the following statements :\n1. Assam shares border with Bhutan and Bangladesh.\n2. West Bengal shares border with Bhutan and Nepal.\n3. Mizoram shares border with Bangladesh and Myanmar.\nWhich of the statements given above are correct?",
+     {
+      "A": "1, 2 and 3",
+      "B": "1 and 2 only",
+      "C": "2 and 3 only",
+      "D": "1 and 3 only"
+     },
+     "A"
+    ]
+   ],
+   [
+    "mha36"
+   ],
+   "Compare the state lists for each neighbour. Assam borders Bangladesh and Bhutan. West Bengal touches Nepal and Bhutan. Mizoram touches Myanmar and Bangladesh. Each of the three pairs therefore works.",
+   ""
+  ],
+  [
+   [
+    [
+     "G01-049",
+     "Which of the following Indian States shares its boundary with Bangladesh and Myanmar?",
+     {
+      "A": "Nagaland",
+      "B": "Tripura",
+      "C": "Mizoram",
+      "D": "Manipur"
+     },
+     "C"
+    ]
+   ],
+   [
+    "mha36"
+   ],
+   "Mizoram has Bangladesh to the west and Myanmar to the east. Compare it with Tripura, which touches Bangladesh but does not reach Myanmar.",
+   ""
+  ],
+  [
+   [
+    [
+     "G01-050",
+     "Which one of the following states does not form the border with Bangladesh?",
+     {
+      "A": "Meghalaya",
+      "B": "Tripura",
+      "C": "Manipur",
+      "D": "Mizoram"
+     },
+     "C"
+    ],
+    [
+     "G01-051",
+     "Which of the following states does not form its boundary with Bangladesh?",
+     {
+      "A": "Assam",
+      "B": "Nagaland",
+      "C": "Meghalaya",
+      "D": "Mizoram"
+     },
+     "B"
+    ],
+    [
+     "G01-052",
+     "Indian states bordering Bangladesh are –",
+     {
+      "A": "W. Bengal, Nagaland, Assam, Meghalaya",
+      "B": "Nagaland, Assam, Sikkim, W. Bengal",
+      "C": "Meghalaya, Assam, W. Bengal, Tripura",
+      "D": "Nagaland, Assam, W. Bengal, Tripura"
+     },
+     "C"
+    ]
+   ],
+   [
+    "mha36"
+   ],
+   "The five states adjoining Bangladesh are West Bengal, Assam, Meghalaya, Tripura and Mizoram. Manipur and Nagaland instead face Myanmar. A proposed group containing either of those two fails even if its other members fit.",
+   ""
+  ],
+  [
+   [
+    [
+     "G01-053",
+     "Which one of the following Indian states does not share border with Bhutan?",
+     {
+      "A": "Sikkim",
+      "B": "Meghalaya",
+      "C": "Arunachal Pradesh",
+      "D": "West Bengal"
+     },
+     "B"
+    ],
+    [
+     "G01-054",
+     "Which of the following states in India, do not share border with Bhutan?",
+     {
+      "A": "Assam",
+      "B": "Sikkim",
+      "C": "Bihar",
+      "D": "Arunachal Pradesh"
+     },
+     "C"
+    ]
+   ],
+   [
+    "mha39"
+   ],
+   "Trace Bhutan’s Indian frontier through Sikkim, West Bengal, Assam and Arunachal Pradesh. Meghalaya borders Bangladesh, while Bihar borders Nepal. Neither touches Bhutan.",
+   ""
+  ],
+  [
+   [
+    [
+     "G01-055",
+     "Which of the following Indian state shares the maximum boundary with Myanmar ?",
+     {
+      "A": "Manipur",
+      "B": "Arunachal Pradesh",
+      "C": "Mizoram",
+      "D": "Nagaland"
+     },
+     "B"
+    ]
+   ],
+   [
+    "mha38"
+   ],
+   "Compare the lengths along Myanmar. Arunachal Pradesh accounts for 520 km and Mizoram for 510 km, a gap of just 10 km. Manipur and Nagaland have shorter stretches.",
+   ""
+  ],
+  [
+   [
+    [
+     "G01-056",
+     "Which States of India have a common border with Myanmar?",
+     {
+      "A": "Manipur, Mizoram, Nagaland, Tripura",
+      "B": "Arunachal Pradesh, Nagaland, Manipur, Mizoram",
+      "C": "Arunachal Pradesh, Assam, Manipur, Mizoram",
+      "D": "More than one of the above",
+      "E": "None of the above"
+     },
+     "B"
+    ],
+    [
+     "G01-057",
+     "Which of the following states of India does not have a common border with Myanmar ?",
+     {
+      "A": "Assam",
+      "B": "Nagaland",
+      "C": "Arunachal Pradesh",
+      "D": "Mizoram"
+     },
+     "A"
+    ]
+   ],
+   [
+    "mha38"
+   ],
+   "Trace the Myanmar frontier southward through Arunachal Pradesh, Nagaland, Manipur and Mizoram. Assam is connected to the border states but has no frontier of its own with Myanmar.",
+   ""
+  ],
+  [
+   [
+    [
+     "G01-058",
+     "Which of the following groups of Indian states share its boundaries with Pakistan ?",
+     {
+      "A": "Jammu and Kashmir, Himachal Pradesh , Punjab and Rajasthan",
+      "B": "Punjab, Jammu and Kashmir, Rajasthan and Gujarat",
+      "C": "Punjab, Haryana, Jammu and Kashmir and Rajasthan",
+      "D": "Punjab, Himachal Pradesh, Rajasthan, Gujarat"
+     },
+     "B"
+    ]
+   ],
+   [
+    "mha37"
+   ],
+   "Moving north along the Pakistan border gives Gujarat, Rajasthan and Punjab, followed by Jammu and Kashmir and Ladakh. The older option predates the reorganisation into two Union Territories. Haryana and Himachal Pradesh do not touch Pakistan.",
+   "Administrative change"
+  ],
+  [
+   [
+    [
+     "G01-059",
+     "The group of Indian states neighbouring Nepal is –",
+     {
+      "A": "Sikkim-Bhutan",
+      "B": "Sikkim-Bihar",
+      "C": "Assam- Bihar",
+      "D": "Uttar Pradesh-Haryana"
+     },
+     "B"
+    ]
+   ],
+   [
+    "mha38"
+   ],
+   "Nepal adjoins Uttarakhand, Uttar Pradesh, Bihar, West Bengal and Sikkim. The question asks which pair belongs to this set. A pair need not consist of two states that touch each other.",
+   ""
+  ],
+  [
+   [
+    [
+     "G01-060",
+     "Which one of the following countries share the longest land frontier with India?",
+     {
+      "A": "China",
+      "B": "Nepal",
+      "C": "Pakistan",
+      "D": "Bangladesh"
+     },
+     "D"
+    ],
+    [
+     "G01-072",
+     "Extension of the International boundaries of India along with their neighbouring countries in ascending\norder are :",
+     {
+      "A": "China, Bangladesh, Pakistan, Nepal",
+      "B": "Nepal, Pakistan,China, Bangladesh",
+      "C": "Nepal, Pakistan, Bangladesh, China",
+      "D": "Pakistan, Nepal, China, Bangladesh"
+     },
+     "B"
+    ]
+   ],
+   [
+    "mha35"
+   ],
+   "Compare only the shared land frontiers. In increasing order the lengths are Nepal 1,751 km, Pakistan 3,323 km, China 3,488 km and Bangladesh 4,096.7 km. Bangladesh has the longest of these borders.",
+   ""
+  ],
+  [
+   [
+    [
+     "G01-070",
+     "Which State of India has borders with three countries namely Nepal, Bhutan and China?",
+     {
+      "A": "Arunachal Pradesh",
+      "B": "Meghalaya",
+      "C": "West Bengal",
+      "D": "Sikkim"
+     },
+     "D"
+    ]
+   ],
+   [
+    "mha38"
+   ],
+   "Sikkim appears in the border lists for Nepal, China and Bhutan. It lies between Nepal to its west and Bhutan to its east, with China to its north.",
+   ""
   ]
  ]
 ];
+
+window.PEDailySteps={
+ "1-1": [
+  [
+   "Find the next term: 4, 9, 16, 25, ?",
+   "36",
+   "Read the terms as 2², 3², 4² and 5². The next base is 6. Check the result by adding the next odd difference, 11, to 25.",
+   "https://mathworld.wolfram.com/SquareNumber.html"
+  ],
+  [
+   "Find the next term: 3, 7, 15, 31, ?",
+   "63",
+   "Test the rule twice. 7 × 2 + 1 = 15 and 15 × 2 + 1 = 31. Applying it once more gives 31 × 2 + 1 = 63.",
+   "https://www.mathsisfun.com/algebra/sequences-series.html"
+  ],
+  [
+   "Find the next term: 2, 5, 10, 17, ?",
+   "26",
+   "The gaps grow by 2 each time. After 7 the next gap is 9, so 17 + 9 = 26. Equivalently each term is a square plus one.",
+   "https://www.mathsisfun.com/algebra/sequences-series.html"
+  ],
+  [
+   "Find the next term: 81, 27, 9, ?",
+   "3",
+   "The common ratio is 27/81 = 9/27 = ⅓. One more multiplication gives 9 × ⅓ = 3.",
+   "https://www.mathsisfun.com/algebra/sequences-series.html"
+  ],
+  [
+   "Find the next term: 3, 4, 7, 11, 18, ?",
+   "29",
+   "Check two pairs first. 3 + 4 = 7 and 4 + 7 = 11. Slide the pair along to get 7 + 11 = 18, then 11 + 18 = 29.",
+   "https://www.mathsisfun.com/algebra/sequences-series.html"
+  ]
+ ],
+ "2-2": [
+  [
+   "Complete the third row using the same rule. 4  3  7  /  6  5  11  /  8  4  ?",
+   "12",
+   "Both examples fit addition. 4 + 3 = 7 and 6 + 5 = 11, so 8 + 4 = 12.",
+   "https://www.mathsisfun.com/operation-order-pemdas.html"
+  ],
+  [
+   "Complete the third row using the same rule. 3  5  15  /  4  6  24  /  7  3  ?",
+   "21",
+   "The products 3 × 5 = 15 and 4 × 6 = 24 verify the rule. The last pair gives 7 × 3 = 21.",
+   "https://www.mathsisfun.com/operation-order-pemdas.html"
+  ],
+  [
+   "Complete the third row using the same rule. 9  4  5  /  15  7  8  /  18  6  ?",
+   "12",
+   "Keep the same order in each row. 9 − 4 = 5 and 15 − 7 = 8, so 18 − 6 = 12.",
+   "https://www.mathsisfun.com/operation-order-pemdas.html"
+  ],
+  [
+   "Complete the third row using the same rule. 3  2  11  /  5  4  29  /  6  5  ?",
+   "41",
+   "The checks are 3² + 2 = 11 and 5² + 4 = 29. Only the first entry is squared, giving 6² + 5 = 41.",
+   "https://www.mathsisfun.com/operation-order-pemdas.html"
+  ],
+  [
+   "Complete the third row using the same rule. 2  3  13  /  4  2  20  /  5  3  ?",
+   "34",
+   "Check 2² + 3² = 13 and 4² + 2² = 20. For the last pair, 25 + 9 = 34. Squaring the sum would introduce an extra cross term.",
+   "https://www.mathsisfun.com/operation-order-pemdas.html"
+  ]
+ ],
+ "3-2": [
+  [
+   "How many squares of all sizes are in a 2 × 2 grid of unit squares?",
+   "5",
+   "There are four small squares and one large outline. Counting both sizes gives 4 + 1 = 5.",
+   "https://mathworld.wolfram.com/SquarePyramidalNumber.html"
+  ],
+  [
+   "How many squares of all sizes are in a 3 × 3 grid of unit squares?",
+   "14",
+   "The 1 × 1 squares have 9 positions, the 2 × 2 squares have 4, and the complete grid has 1. The total is 9 + 4 + 1 = 14.",
+   "https://mathworld.wolfram.com/SquarePyramidalNumber.html"
+  ],
+  [
+   "How many squares of all sizes are in a 4 × 4 grid of unit squares?",
+   "30",
+   "For a square with side k there are 5 − k starting positions on each axis. Sum 16 + 9 + 4 + 1 = 30.",
+   "https://mathworld.wolfram.com/SquarePyramidalNumber.html"
+  ],
+  [
+   "A triangle has 2 interior segments from the apex to distinct points on its base. How many triangles are formed?",
+   "6",
+   "Two interior segments and two sides give four rays. Each pair closes a unique triangle on the base. Count unordered pairs as 4 × 3 ÷ 2 = 6.",
+   "https://mathworld.wolfram.com/BinomialCoefficient.html"
+  ],
+  [
+   "A triangle has 4 interior segments from the apex to distinct points on its base. How many triangles are formed?",
+   "15",
+   "Four interior segments and two outside edges give six rays. Selecting two produces one triangle, so there are 6 × 5 ÷ 2 = 15.",
+   "https://mathworld.wolfram.com/BinomialCoefficient.html"
+  ]
+ ],
+ "4-2": [
+  [
+   "Each letter shifts forward by 1. Encode BOX.",
+   "CPY",
+   "Move each letter separately. B → C, O → P, X → Y. Keep the original letter order.",
+   "https://en.wikipedia.org/wiki/English_alphabet"
+  ],
+  [
+   "Each letter shifts forward by 2. Encode PEN.",
+   "RGP",
+   "Move each letter separately. P → R, E → G, N → P. Keep the original letter order.",
+   "https://en.wikipedia.org/wiki/English_alphabet"
+  ],
+  [
+   "Each letter shifts forward by 3. Encode ZINC.",
+   "CLQF",
+   "Move each letter separately. Z → C, I → L, N → Q, C → F. Keep the original letter order.",
+   "https://en.wikipedia.org/wiki/English_alphabet"
+  ],
+  [
+   "Each letter shifts forward by 4. Encode NOTE.",
+   "RSXI",
+   "Move each letter separately. N → R, O → S, T → X, E → I. Keep the original letter order.",
+   "https://en.wikipedia.org/wiki/English_alphabet"
+  ],
+  [
+   "Each letter shifts forward by 2. Encode GAYA.",
+   "ICAC",
+   "Move each letter separately. G → I, A → C, Y → A, A → C. Keep the original letter order.",
+   "https://en.wikipedia.org/wiki/English_alphabet"
+  ]
+ ],
+ "5-2": [
+  [
+   "Which is not a square?",
+   "27",
+   "16 = 4², 36 = 6² and 49 = 7². Since 25 < 27 < 36, no integer square equals 27.",
+   "https://mathworld.wolfram.com/SquareNumber.html"
+  ],
+  [
+   "Bird : Nest :: Bee : ?",
+   "Hive",
+   "Identify the relationship before reading the options. A nest is a bird’s home. The corresponding home of a honeybee colony is a hive.",
+   "https://www.britannica.com/animal/honeybee"
+  ],
+  [
+   "Which is not a mammal?",
+   "Shark",
+   "Whales, dolphins and bats nurse their young. A shark is a cartilaginous fish. Living in water cannot distinguish these choices.",
+   "https://www.britannica.com/animal/shark"
+  ],
+  [
+   "Which is not a cube?",
+   "36",
+   "The three cubes are 2³ = 8, 3³ = 27 and 4³ = 64. The remaining number, 36, is a square between two consecutive cubes.",
+   "https://mathworld.wolfram.com/CubicNumber.html"
+  ],
+  [
+   "Calf : Cow :: Foal : ?",
+   "Horse",
+   "The first word names the young animal and the second names its adult kind. A foal is a young horse. A young sheep would be a lamb.",
+   "https://en.wiktionary.org/wiki/foal"
+  ]
+ ],
+ "7-2": [
+  [
+   "MENTION = 49 and NEUROTIC = 64. Using squared word length, code PATNA.",
+   "25",
+   "MENTION has seven letters and NEUROTIC has eight. Their codes are 7² and 8². Counting each position in PATNA gives 5 × 5 = 25. Repeated letters count separately.",
+   "https://mathworld.wolfram.com/SquareNumber.html"
+  ],
+  [
+   "MENTION = 49 and NEUROTIC = 64. Using squared word length, code BIHARIS.",
+   "49",
+   "MENTION has seven letters and NEUROTIC has eight. Their codes are 7² and 8². Counting each position in BIHARIS gives 7 × 7 = 49. Repeated letters count separately.",
+   "https://mathworld.wolfram.com/SquareNumber.html"
+  ],
+  [
+   "MENTION = 49 and NEUROTIC = 64. Using squared word length, code EDUCATION.",
+   "81",
+   "MENTION has seven letters and NEUROTIC has eight. Their codes are 7² and 8². Counting each position in EDUCATION gives 9 × 9 = 81. Repeated letters count separately.",
+   "https://mathworld.wolfram.com/SquareNumber.html"
+  ],
+  [
+   "MENTION = 49 and NEUROTIC = 64. Using squared word length, code BOOK.",
+   "16",
+   "MENTION has seven letters and NEUROTIC has eight. Their codes are 7² and 8². Counting each position in BOOK gives 4 × 4 = 16. Repeated letters count separately.",
+   "https://mathworld.wolfram.com/SquareNumber.html"
+  ],
+  [
+   "MENTION = 49 and NEUROTIC = 64. Using squared word length, code GEOGRAPHY.",
+   "81",
+   "MENTION has seven letters and NEUROTIC has eight. Their codes are 7² and 8². Counting each position in GEOGRAPHY gives 9 × 9 = 81. Repeated letters count separately.",
+   "https://mathworld.wolfram.com/SquareNumber.html"
+  ]
+ ],
+ "8-2": [
+  [
+   "Find the odd one out. Which is composite?",
+   "21",
+   "The factors of 21 are 1, 3, 7 and 21. Each remaining choice has only two positive factors, 1 and itself.",
+   "https://mathworld.wolfram.com/CompositeNumber.html"
+  ],
+  [
+   "Find the odd one out. Which breaks alphabetical succession?",
+   "ABF",
+   "Compare successive alphabet positions. In ABF the jumps are +1 and +4. In ABC, DEF and XYZ both jumps are +1.",
+   "https://en.wikipedia.org/wiki/English_alphabet"
+  ],
+  [
+   "Find the odd one out. Which is solid at room temperature?",
+   "Copper",
+   "At 20 °C copper retains a fixed shape. Helium, nitrogen and oxygen are gases under ordinary room conditions.",
+   "https://periodic-table.rsc.org/element/29/copper"
+  ],
+  [
+   "Find the odd one out. Which is not divisible by 9?",
+   "52",
+   "A multiple of 9 has a digit sum divisible by 9. The sums for 18, 45 and 27 are all 9, while 5 + 2 = 7.",
+   "https://mathworld.wolfram.com/DivisibilityTests.html"
+  ],
+  [
+   "Find the odd one out. Which is a flower?",
+   "Rose",
+   "The item uses everyday categories. The edible pear, mango and apple are fruits. A rose is the flower of a plant that can later produce a fruit called a hip.",
+   "https://www.britannica.com/plant/rose-plant"
+  ]
+ ],
+ "9-2": [
+  [
+   "4 : 16 :: 7 : ?",
+   "49",
+   "The first pair follows 4² = 16. Apply the same exponent to 7 to obtain 7 × 7 = 49.",
+   "https://mathworld.wolfram.com/SquareNumber.html"
+  ],
+  [
+   "ACE : BDF :: MOQ : ?",
+   "NPR",
+   "Each letter moves one step forward. A → B, C → D and E → F. Applying that to M, O and Q gives N, P and R.",
+   "https://en.wikipedia.org/wiki/English_alphabet"
+  ],
+  [
+   "Eye : Sight :: Ear : ?",
+   "Hearing",
+   "Match an organ with its sensory function. The ear converts sound vibrations into signals the brain interprets as hearing.",
+   "https://www.nidcd.nih.gov/health/how-do-we-hear"
+  ],
+  [
+   "3 : 27 :: 4 : ?",
+   "64",
+   "The first output is 3 × 3 × 3 = 27. Cubing 4 in the same way gives 4 × 4 × 4 = 64.",
+   "https://mathworld.wolfram.com/CubicNumber.html"
+  ],
+  [
+   "Book : Author :: Painting : ?",
+   "Painter",
+   "Match each work with its creator. A book is written by an author and a painting is made by a painter.",
+   "https://en.wiktionary.org/wiki/painter"
+  ]
+ ],
+ "10-2": [
+  [
+   "If + means ×, × means − and ÷ means +, evaluate 4 + 5 × 7 ÷ 2.",
+   "15",
+   "Replace all operation signs before calculating. The product comes first, 4 × 5 = 20. Then work left to right, 20 − 7 = 13, followed by 13 + 2 = 15.",
+   "https://www.mathsisfun.com/operation-order-pemdas.html"
+  ],
+  [
+   "If + means ×, × means − and ÷ means +, evaluate 9 + 3 × 6 ÷ 4.",
+   "25",
+   "Replace all operation signs before calculating. The product comes first, 9 × 3 = 27. Then work left to right, 27 − 6 = 21, followed by 21 + 4 = 25.",
+   "https://www.mathsisfun.com/operation-order-pemdas.html"
+  ],
+  [
+   "If + means ×, × means − and ÷ means +, evaluate 8 + 4 × 5 ÷ 9.",
+   "36",
+   "Replace all operation signs before calculating. The product comes first, 8 × 4 = 32. Then work left to right, 32 − 5 = 27, followed by 27 + 9 = 36.",
+   "https://www.mathsisfun.com/operation-order-pemdas.html"
+  ],
+  [
+   "If + means ×, × means − and ÷ means +, evaluate 5 + 6 × 8 ÷ 3.",
+   "25",
+   "Replace all operation signs before calculating. The product comes first, 5 × 6 = 30. Then work left to right, 30 − 8 = 22, followed by 22 + 3 = 25.",
+   "https://www.mathsisfun.com/operation-order-pemdas.html"
+  ],
+  [
+   "If + means ×, × means − and ÷ means +, evaluate 7 + 7 × 10 ÷ 5.",
+   "44",
+   "Replace all operation signs before calculating. The product comes first, 7 × 7 = 49. Then work left to right, 49 − 10 = 39, followed by 39 + 5 = 44.",
+   "https://www.mathsisfun.com/operation-order-pemdas.html"
+  ]
+ ],
+ "11-2": [
+  [
+   "Which pair is mismatched?",
+   "Gobi – Africa",
+   "The Gobi spans parts of Mongolia and China in Asia. The Sahara is the African desert in this list.",
+   "https://www.britannica.com/place/Gobi"
+  ],
+  [
+   "Which pair is mismatched?",
+   "Japan – Seoul",
+   "Tokyo is Japan’s capital. Seoul is the capital of South Korea, so it cannot complete the Japan pair.",
+   "https://www.britannica.com/place/Tokyo"
+  ],
+  [
+   "Which pair is mismatched?",
+   "6 – 42",
+   "All other pairs use n → n². The correct partner for 6 would be 36. The printed 42 equals 6 × 7.",
+   "https://mathworld.wolfram.com/SquareNumber.html"
+  ],
+  [
+   "Which pair is mismatched?",
+   "Lion – Calf",
+   "A young lion is a cub. Calf names the young of cattle and several other species.",
+   "https://animals.sandiegozoo.org/animals/lion"
+  ],
+  [
+   "Which pair is mismatched?",
+   "B – 3",
+   "Use positions starting with A = 1. B occupies the second position. The third is C.",
+   "https://en.wikipedia.org/wiki/English_alphabet"
+  ]
+ ],
+ "13-2": [
+  [
+   "6 : 64 :: 11 : ? (Add the same positive integer before squaring.)",
+   "169",
+   "Undo the square first. √64 = 8, giving an offset of 8 − 6 = 2. Now (11 + 2)² = 169.",
+   "https://mathworld.wolfram.com/SquareNumber.html"
+  ],
+  [
+   "4 : 49 :: 7 : ? (Add the same positive integer before squaring.)",
+   "100",
+   "Undo the square first. √49 = 7, giving an offset of 7 − 4 = 3. Now (7 + 3)² = 100.",
+   "https://mathworld.wolfram.com/SquareNumber.html"
+  ],
+  [
+   "3 : 16 :: 9 : ? (Add the same positive integer before squaring.)",
+   "100",
+   "Undo the square first. √16 = 4, giving an offset of 4 − 3 = 1. Now (9 + 1)² = 100.",
+   "https://mathworld.wolfram.com/SquareNumber.html"
+  ],
+  [
+   "7 : 121 :: 5 : ? (Add the same positive integer before squaring.)",
+   "81",
+   "Undo the square first. √121 = 11, giving an offset of 11 − 7 = 4. Now (5 + 4)² = 81.",
+   "https://mathworld.wolfram.com/SquareNumber.html"
+  ],
+  [
+   "2 : 49 :: 8 : ? (Add the same positive integer before squaring.)",
+   "169",
+   "Undo the square first. √49 = 7, giving an offset of 7 − 2 = 5. Now (8 + 5)² = 169.",
+   "https://mathworld.wolfram.com/SquareNumber.html"
+  ]
+ ],
+ "14-2": [
+  [
+   "Rita is the wife of my son. Who is she to me?",
+   "Daughter-in-law",
+   "Start from the speaker and move down one generation to the son. Marriage connects Rita to that son, making her the speaker’s daughter-in-law.",
+   "https://en.wiktionary.org/wiki/daughter-in-law"
+  ],
+  [
+   "My mother’s only brother is my …",
+   "Maternal uncle",
+   "The link goes through the mother, so use maternal. Her brother is the speaker’s maternal uncle. A paternal uncle would be the father’s brother.",
+   "https://en.wikipedia.org/wiki/Uncle"
+  ],
+  [
+   "My father’s sister’s son is my …",
+   "Cousin",
+   "The father’s sister is the speaker’s aunt. Her son and the speaker share grandparents, making them first cousins.",
+   "https://en.wikipedia.org/wiki/Cousin"
+  ],
+  [
+   "I am a man. My daughter’s son calls me …",
+   "Grandfather",
+   "Follow the chain from the child. His mother is the speaker’s daughter. The speaker is therefore the father of his mother, his maternal grandfather.",
+   "https://en.wiktionary.org/wiki/grandfather"
+  ],
+  [
+   "My brother’s daughter is my …",
+   "Niece",
+   "A brother is a sibling. His female child is a niece. A nephew would be the male child of a sibling.",
+   "https://en.wiktionary.org/wiki/niece"
+  ]
+ ],
+ "15-2": [
+  [
+   "Walk 3 km north and 4 km east. Find the straight-line distance in km.",
+   "5",
+   "North and east form a right angle. The direct path is the hypotenuse. Its square is 9 + 16 = 25, giving 5 km. The walked distance was 7 km.",
+   "https://mathworld.wolfram.com/PythagoreanTheorem.html"
+  ],
+  [
+   "Walk 5 km north and 12 km east. Find the straight-line distance in km.",
+   "13",
+   "The right triangle has legs 5 and 12. Their squares sum to 25 + 144 = 169. The direct distance is 13 km, shorter than the 17 km walked.",
+   "https://mathworld.wolfram.com/PythagoreanTheorem.html"
+  ],
+  [
+   "Walk 8 km north and 15 km east. Find the straight-line distance in km.",
+   "17",
+   "The two legs are perpendicular. Their squared lengths add to 64 + 225 = 289. Taking the square root gives 17 km.",
+   "https://mathworld.wolfram.com/PythagoreanTheorem.html"
+  ],
+  [
+   "Facing north, turn right twice and left once. Which way are you facing?",
+   "East",
+   "Two right turns and one left turn leave a net quarter-turn clockwise. Starting north, that ends facing east.",
+   "https://education.nationalgeographic.org/resource/cardinal-directions-and-maps/"
+  ],
+  [
+   "Facing west, turn left, then turn around. Which way now?",
+   "North",
+   "When facing west your left hand points south. Turning around then reverses south to north.",
+   "https://education.nationalgeographic.org/resource/cardinal-directions-and-maps/"
+  ]
+ ],
+ "16-2": [
+  [
+   "In a class of 39, B ranks 17 from the bottom. A is 7 ranks ahead of B. What is A’s rank from the top?",
+   "16",
+   "B occupies one place in both counts. Subtract the 16 students below B from 39 to get rank 23 from the top. A is 7 places ahead, so subtract 7 to get 16.",
+   "https://www.mathsisfun.com/numbers/cardinal-ordinal-chart.html"
+  ],
+  [
+   "In a class of 45, B ranks 12 from the bottom. A is 6 ranks ahead of B. What is A’s rank from the top?",
+   "28",
+   "B occupies one place in both counts. Subtract the 11 students below B from 45 to get rank 34 from the top. A is 6 places ahead, so subtract 6 to get 28.",
+   "https://www.mathsisfun.com/numbers/cardinal-ordinal-chart.html"
+  ],
+  [
+   "In a class of 60, B ranks 21 from the bottom. A is 4 ranks ahead of B. What is A’s rank from the top?",
+   "36",
+   "B occupies one place in both counts. Subtract the 20 students below B from 60 to get rank 40 from the top. A is 4 places ahead, so subtract 4 to get 36.",
+   "https://www.mathsisfun.com/numbers/cardinal-ordinal-chart.html"
+  ],
+  [
+   "In a class of 35, B ranks 10 from the bottom. A is 8 ranks ahead of B. What is A’s rank from the top?",
+   "18",
+   "B occupies one place in both counts. Subtract the 9 students below B from 35 to get rank 26 from the top. A is 8 places ahead, so subtract 8 to get 18.",
+   "https://www.mathsisfun.com/numbers/cardinal-ordinal-chart.html"
+  ],
+  [
+   "In a class of 52, B ranks 19 from the bottom. A is 5 ranks ahead of B. What is A’s rank from the top?",
+   "29",
+   "B occupies one place in both counts. Subtract the 18 students below B from 52 to get rank 34 from the top. A is 5 places ahead, so subtract 5 to get 29.",
+   "https://www.mathsisfun.com/numbers/cardinal-ordinal-chart.html"
+  ]
+ ],
+ "19-2": [
+  [
+   "A is B’s sister. S is A’s husband. B is male. How is B related to S?",
+   "Brother-in-law",
+   "S is married to A. B is A’s brother, so B is the brother of S’s spouse. The link to S is through marriage.",
+   "https://en.wiktionary.org/wiki/brother-in-law"
+  ],
+  [
+   "R is the daughter of A. A is the sister of X. X is male. How is X related to R?",
+   "Maternal uncle",
+   "R’s mother is A. X is A’s brother, so the connection runs through R’s mother. That makes X the maternal uncle.",
+   "https://en.wikipedia.org/wiki/Uncle"
+  ],
+  [
+   "P + Q means P is the mother of Q. Q − R means Q is the father of R. In P + Q − R, who is P to R?",
+   "Paternal grandmother",
+   "Decode each symbol separately. Q is R’s father and P is Q’s mother. From R, move to the father and then to his mother. That gives the paternal grandmother.",
+   "https://en.wiktionary.org/wiki/grandmother"
+  ],
+  [
+   "T is a woman. Her only daughter is the mother of M. Who is T to M?",
+   "Maternal grandmother",
+   "Start with M and move to M’s mother. She is T’s daughter, so T is the mother of M’s mother, the maternal grandmother.",
+   "https://en.wiktionary.org/wiki/grandmother"
+  ],
+  [
+   "K is the wife of A’s brother. S is A’s husband. How is K related to S?",
+   "Wife of his brother-in-law",
+   "From S, follow the chain to his wife A, then to A’s brother, then to K. A’s brother is S’s brother-in-law, and K is that man’s wife.",
+   "https://en.wiktionary.org/wiki/brother-in-law"
+  ]
+ ]
+};

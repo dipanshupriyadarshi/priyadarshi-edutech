@@ -67,7 +67,18 @@ else{let [t,opts,a,page,e]=qs[pos],done=pos<answers.length;
 el('small','Question '+(pos+1)+' of '+qs.length+(page?' · PDF page '+page:' · Topic practice'));el('h3',t);
 opts.forEach((o,j)=>{let x=el('button','ABCD'[j]+'.  '+o);x.className='peAnswer';x.disabled=done;if(done){if(j===a)x.classList.add('right');else if(j===answers[pos])x.classList.add('wrong')}x.onclick=()=>{if(pos!==answers.length)return;answers.push(j);stored=save('quiz:'+k,answers);draw()}});
 if(pos)nav('Previous',()=>{pos--;draw()});
-if(done){el('aside',(a===answers[pos]?'Correct. ':'Correct answer: '+opts[a]+'. ')+e);if(page)nav('View page '+page,()=>{d.close();if(!$('.daily-reader'))dailyRead(n,i);requestAnimationFrame(()=>$('#daily-page-'+(page-1))?.scrollIntoView({block:'start'}))});nav(pos+1===qs.length?'Results':'Next →',()=>{pos++;draw()},true)}
+if(done){el('aside',(a===answers[pos]?'Correct. ':'Correct answer: '+opts[a]+'. ')+e);
+ const detail=window.PEDailySteps?.[k]?.[pos];
+ if(detail&&detail[0]===t&&detail[1]===opts[a]&&detail[3].startsWith('https://')){
+  const box=el('section','');box.className='peSteps';box.style.cssText='margin-block:10px;line-height:1.55;overflow-wrap:anywhere';
+  el('strong','Worked solution',box);
+  el('p',detail[2],box);
+  const url=new URL(detail[3]);
+  const link=el('a','Concept reference · '+url.hostname.replace(/^www[.]/,'')+' ↗',box);
+  link.href=url.href;link.target='_blank';link.rel='noopener noreferrer';
+  link.style.cssText='color:inherit;text-decoration:underline;display:inline-block;padding:8px 0';
+ }
+ if(page)nav('View page '+page,()=>{d.close();if(!$('.daily-reader'))dailyRead(n,i);requestAnimationFrame(()=>$('#daily-page-'+(page-1))?.scrollIntoView({block:'start'}))});nav(pos+1===qs.length?'Results':'Next →',()=>{pos++;draw()},true)}
 }d.scrollTop=0;label()}draw()}
 }
 const db=()=>new Promise((ok,no)=>{let req=indexedDB.open('peStudyRecordings',1);req.onupgradeneeded=()=>req.result.createObjectStore('tracks');req.onsuccess=()=>ok(req.result);req.onerror=()=>no(req.error)});
@@ -96,5 +107,5 @@ window.peV2Ready=(async()=>{
   const link=document.createElement('link');link.rel='modulepreload';link.href=file;document.head.append(link)
  }
  const load=src=>new Promise((resolve,reject)=>{const s=document.createElement('script');s.async=['portal-switch.js','economy-entry.js','day17-practice.js'].includes(src);s.src=src;s.onload=resolve;s.onerror=()=>reject(new Error(src+' failed to load'));document.head.append(s)});
- await Promise.all(['endgame-tests.js','endgame.js','day19-practice.js','day17-practice.js','offline.js','v2.js','hindi.js','evidence.js','v21.js','portal-switch.js','economy-entry.js'].map(src=>load(src+'?v=20261230-101').catch(e=>console.error(e.message))));
+ await Promise.all(['endgame-tests.js','endgame.js','day19-practice.js','day17-practice.js','offline.js','v2.js','hindi.js','evidence.js','v21.js','portal-switch.js','economy-entry.js'].map(src=>load(src+'?v=20261230-103').catch(e=>console.error(e.message))));
 })();
