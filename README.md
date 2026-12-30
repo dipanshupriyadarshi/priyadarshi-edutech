@@ -89,7 +89,13 @@ Open **Exam strategy → Smart revision** for a ten-question rapid review, repea
 
 Open [History & Culture](https://edutech.dipanshupriyadarshi.co.in/history/) from Study Notes. The separate collection includes 70 chapters, 2,735 practice questions in 912 groups, flashcards, timelines and a personal notebook. Existing subject cards remain in place. The four original PDFs load on demand. Open each online before offline reading. Use Save edited PDF for marked copies and My Notes → Export notes for journal backups. The History progress backup is separate from the journal. See [reader licenses](history/licenses.txt).
 
-**Dashboard → Master Reset → Reset everything** permanently clears this dedicated site's browser storage, including plans, progress, attempts, settings, personal notes, annotations, attached recordings and offline downloads. Close other tabs first. Export important data before confirming. Cancel leaves progress intact. The installed shell, original content, exported files, other devices and separate RRB site remain available. Use Reset dashboard for narrower statistics resets.
+**Dashboard → Backup & restore** opens the local recovery page. Select categories and download a private, unencrypted .pebackup archive. Save it outside browser storage. Choose it again to check the manifest, file hashes and selected records. Only use your own trusted files. Checksums detect damage, not authorship.
+
+**Master Reset** requires a matching backup for every selected record, typing RESET and a final confirmation. Close all other tabs and app windows first. Reset removes only recognised records in the selected groups. Manage downloadable course content separately under Offline & install. Use Reset dashboard for narrower statistics resets.
+
+**Restore** adds missing records and skips identical ones. A different record blocks its selected category and prevents any writes until deselected. On a new device, open the main site, let the worker activate and visit /reset.html. Close other tabs and select the file. If progress already exists, export the destination first. Do not clear browser data to resolve a conflict.
+
+See [V9.1 checks, limitations and rollback](AUDIT-V91.md).
 
 
 **रुक जाना नहीं | An initiative by [Dipanshu Priyadarshi](https://www.dipanshupriyadarshi.co.in)**
@@ -442,7 +448,7 @@ Official references: [GitHub Desktop](https://docs.github.com/en/desktop), [GitH
 
 Progress, question history, daily/Endgame checkboxes, chapter coverage, preferences and annotations are stored in the current browser on the current website origin. External test results are not synchronized.
 
-- **Device backup** exports local study progress/settings as JSON. A generic one-click restore of every key is not yet implemented.
+- **Backup & restore** accepts .pebackup archives and recognised keys from older priyadarshi-progress-v2 JSON files. Use the original feature’s importer for other formats.
 - **Annotation Backup & Restore** supports original export/import controls. Use them before clearing browser data or changing origin.
 - **Exam Mission Arena Settings** provides its separate game backup, import and reset.
 - Local audio attachments are stored separately from progress JSON. Preserve recordings independently if needed.
