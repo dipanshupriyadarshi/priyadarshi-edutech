@@ -1,62 +1,38 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Master Reset | Priyadarshi Edutech</title><link rel="icon" href="favicon.svg">
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Backup and recovery | Priyadarshi Edutech</title><link rel="icon" href="favicon.svg">
 <style>
-:root{color-scheme:light dark}body{margin:0;font:16px/1.55 system-ui;background:#f2f5fa;color:#17243b}header{background:#132541;color:white;padding:20px 4%;font-weight:750;font-size:21px}main{max-width:540px;margin:6vh auto;padding:clamp(18px,4vw,36px);border-radius:18px;background:white;box-shadow:0 8px 28px #13254112}h1{margin:0;font-size:28px}li{margin:6px 0}strong,#status{color:#ad2424}a,button{font:600 15px system-ui;display:inline-block;margin:6px 6px 0 0;background:#e4ecfb;color:#132541;padding:13px 18px;border-radius:10px;text-decoration:none;border:0;cursor:pointer}button{background:#b42328;color:white}button:disabled{opacity:.6} @media(prefers-color-scheme:dark){body{background:#091525;color:#edf4ff}main{background:#182941}strong,#status{color:#ffa69f}}
-</style>
-<header>Priyadarshi Edutech</header>
-<main><h1>Master Reset</h1><p><strong>This permanently erases all Edutech data in this browser on this site.</strong> Export important notes and backups first.</p>
-<ul><li>Daily targets, plans, study time, streaks and rewards</li><li>Attempts, performance, mistakes, revision and flashcard progress</li><li>Personal cards, notes, highlights, PDF edits, bookmarks and attached recordings</li><li>History &amp; Culture and Economy data, preferences and offline downloads</li></ul>
-<p>Original study material, exported files, other devices and the separate RRB JE site stay unchanged.</p>
-<p>Close other Edutech tabs and app windows first.</p>
-<a href="./" id="cancel">Cancel</a><button id="erase">Reset everything</button>
-<div role="status" id="status"></div></main>
-<script>
-const action=document.querySelector('#erase'),info=document.querySelector('#status');
-async function otherTabs(){
- const worker=navigator.serviceWorker?.controller;
- if(!worker)return false;
- return new Promise(resolve=>{
-  const channel=new MessageChannel();
-  const timeout=setTimeout(()=>resolve(true),3000);
-  channel.port1.onmessage=e=>{clearTimeout(timeout);resolve(e.data)};
-  worker.postMessage('pe-check-tabs',[channel.port2]);
- });
-}
-function clearAudio(){
- return new Promise((resolve,reject)=>{
-  const req=indexedDB.open('peStudyRecordings',1);
-  req.onupgradeneeded=()=>req.result.createObjectStore('tracks');
-  req.onerror=()=>reject(req.error);
-  req.onsuccess=()=>{
-   const db=req.result,tx=db.transaction('tracks','readwrite');
-   tx.oncomplete=()=>{db.close();resolve()};
-   tx.onabort=()=>{db.close();reject(tx.error)};
-   tx.objectStore('tracks').clear();
-  }
- });
-}
-action.onclick=async()=>{
- if(window!==top||action.disabled)return;
- if(location.pathname!=='/reset.html'){info.textContent='Use Master Reset on the dedicated Edutech domain.';return}
- action.disabled=true;
- document.querySelector('#cancel').hidden=true;
- document.querySelector('#cancel').style.display='none';
- info.textContent='Checking open windows…';
- try{
-  if(await otherTabs()){info.textContent='Close other Edutech tabs or app windows, then retry. If the app just updated, reload this page.';return}
-  info.textContent='Resetting…';
-  await clearAudio();
-  if(window.caches){
-   for(const k of await caches.keys()){
-    if(k.startsWith('pe-v2-offline-')||k.startsWith('history-v8-'+location.origin+'/history/'))await caches.delete(k);
-    if(k.startsWith('pe-v2-shell-')){
-     const c=await caches.open(k);
-     for(const r of await c.keys())if(/\/(history\/|economy\/[^/]+\.pdf$)/i.test(new URL(r.url).pathname))await c.delete(r);
-    }
-   }
-  }
-  sessionStorage.clear();sessionStorage.setItem('pe.resetAt',String(Date.now()));localStorage.clear();
-  location.replace('./');
- }catch(e){info.textContent='Reset incomplete. Some data may have been cleared. Check browser storage permissions and retry.'}
- finally{action.disabled=false;document.querySelector('#cancel').hidden=false;document.querySelector('#cancel').style.display=''}
-};
-</script></html>
+:root{color-scheme:light dark;--bg:#f1f5fa;--card:white;--ink:#142742;--sub:#435970;--line:#d6e1ef;--accent:#1256bf;--risk:#a32232}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui;overflow-wrap:anywhere}
+header{background:#132541;color:white;font-weight:700}header div,main{max-width:880px;margin:auto;padding:16px 4%}header div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}header a{color:#d3e8ff}
+h1,h2,p{margin:0 0 10px}h1{font-size:clamp(24px,4vw,32px)}h2,summary{font-size:19px;font-weight:700}p,small{color:var(--sub)}
+section,details{background:var(--card);padding:clamp(14px,3vw,24px);border:1px solid var(--line);border-radius:16px;margin:14px 0}
+button,input{max-width:100%;font:inherit;min-height:44px}button{border:0;border-radius:9px;padding:10px 18px;color:white;background:var(--accent);font-weight:650;margin:6px 0}button,summary,label{cursor:pointer}
+button:disabled{opacity:.52;cursor:default}label.row{display:grid;align-items:center;grid-template-columns:25px 1fr auto;column-gap:10px;border-top:1px solid var(--line);padding:6px 0}input[type=checkbox]{width:19px;accent-color:var(--accent)}
+input[type=text]{padding:8px;border:1px solid var(--line);border-radius:8px}
+#status{position:sticky;bottom:8px;padding:12px;background:#173762;color:white;box-shadow:0 3px 14px #10254122;border-radius:12px;white-space:pre-line}
+#erase{background:#ac2430}summary{color:var(--risk);padding:6px 0}#preview{white-space:pre-line;margin:8px 0}#capacity{font-size:14px}
+@media(max-width:540px){label.row{grid-template-columns:24px 1fr;gap:0 10px}small{grid-column:2}button{width:100%}}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1525;--ink:#f1f6ff;--sub:#c3d3e7;--line:#3c5069;--card:#15263b;--risk:#ffa4a9;--accent:#215fc3}}
+</style></head>
+<body><header><div>Priyadarshi Edutech <a href="./">Back to dashboard</a></div></header>
+<main><h1>Backup and recovery</h1>
+<p>Close other Edutech windows before continuing. Your records stay on this device. Backups are private, unencrypted files. Keep them somewhere safe and open only your own exports.</p>
+<section><h2>1. Choose what to protect</h2>
+<p id="capacity"></p><div id="list"></div>
+<p>Counts refer to stored records. A personal PDF has a file and a book record. Other portals, unrecognised keys and downloadable study caches stay untouched.</p>
+<button id="save" disabled>Download selected backup</button></section>
+<section><h2>2. Check a saved file or restore</h2>
+<p>Choose a .pebackup file or an older Edutech progress JSON. Previewing changes nothing. Restore adds missing records and skips identical ones. If records differ, deselect that category to continue.</p>
+<label for="file">Choose your backup</label><br><input type="file" id="file" accept=".pebackup,.json" disabled>
+<div id="preview"></div><button disabled id="restore">Restore selected data</button></section>
+<details id="danger"><summary>Master Reset</summary>
+<p>Only the categories selected above will be erased. Download the backup, then choose it in step 2. The file must match all current records in those categories. Legacy JSON cannot authorise a reset.</p>
+<p>Reset is permanent on this device. Offline study downloads are managed separately under Offline &amp; install.</p>
+<label for="confirm">Type <b>RESET</b> to confirm</label><br><input type="text" id="confirm" autocomplete="off" spellcheck="false">
+<button disabled id="erase">Erase selected data</button></details>
+<div id="status" role="status" aria-live="polite">Reading device storage…</div>
+</main><script type="module" src="./recovery91.js"></script></body></html>

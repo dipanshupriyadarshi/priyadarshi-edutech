@@ -168,21 +168,210 @@ draw()}
 const norm=v=>String(v??'').normalize('NFKC').toLocaleLowerCase().replace(/[\p{P}\p{S}\s]+/gu,' ').trim();
 function fingerprint(q){return norm(q.question)+'\u001e'+Object.values(q.options||{}).map(norm).sort().join('\u001f')}
 let auditCache=null;
+// A numeric answer code alone cannot establish that both matching lists survived extraction.
+// Hold only the reviewed text and options. A repaired source automatically leaves this queue.
+const repairStems=new Map([
+ [
+  "E27-013",
+  [
+   "The nuclear energy in nuclear reactor is produced by",
+   {
+    "A": "Air pollution",
+    "B": "Water Pollution",
+    "C": "Thermal Pollution",
+    "D": "Noise Pollution"
+   }
+  ]
+ ],
+ [
+  "G15-039",
+  [
+   "Match List-I with List-II and select the correct answer from the codes given below the lists:\nList-I List-II (Projects) (Rivers)",
+   {
+    "A": "4 1 2 3",
+    "B": "4 1 3 2",
+    "C": "1 3 4 2",
+    "D": "3 4 2 1"
+   }
+  ]
+ ],
+ [
+  "G15-041",
+  [
+   "Match the following and select the correct answer from the codes given below :",
+   {
+    "A": "2 1 3 4",
+    "B": "1 2 4 3",
+    "C": "2 1 4 3",
+    "D": "1 2 3 4"
+   }
+  ]
+ ],
+ [
+  "G15-044",
+  [
+   "Match List-I and List-II and select the correct answer from the code given below :\nList- I List -II (Project) (Location)",
+   {
+    "A": "1 2 3 4",
+    "B": "4 3 2 1",
+    "C": "3 4 1 2",
+    "D": "4 1 3 2"
+   }
+  ]
+ ],
+ [
+  "G15-048",
+  [
+   "Match List–I with List–II and select the correct answer using the code given below the lists.\nList– I (Rivers) List– II (Dams)",
+   {
+    "A": "1 4 2 3",
+    "B": "2 1 4 3",
+    "C": "2 1 3 4",
+    "D": "1 3 4 2"
+   }
+  ]
+ ],
+ [
+  "G15-051",
+  [
+   "Match list I with list II and select the correct answer from the codes given below the lists :\nList- I List- II (Multipurpose Projects) (Rivers)",
+   {
+    "A": "4 2 3 1",
+    "B": "2 1 3 4",
+    "C": "4 1 3 2",
+    "D": "1 3 4 2"
+   }
+  ]
+ ],
+ [
+  "G15-057",
+  [
+   "Match the following :\nList I (Dams) List II (States)",
+   {
+    "A": "1 4 2 3",
+    "B": "2 4 3 1",
+    "C": "4 3 2 1",
+    "D": "1 2 3 4"
+   }
+  ]
+ ],
+ [
+  "G15-079",
+  [
+   "Match List-I and List-II and select the correct answer by using the codes given below:\nList-I List-II Multipurpose Project Related river",
+   {
+    "A": "3 2 1 4",
+    "B": "1 2 3 4",
+    "C": "3 4 2 1",
+    "D": "4 3 2 1"
+   }
+  ]
+ ],
+ [
+  "G15-083",
+  [
+   "Match List-I with List-II and select the correct answer by using the codes given below the lists :\nList-I List-II (Reservoir) (State)",
+   {
+    "A": "3 4 2 1",
+    "B": "1 2 3 4",
+    "C": "4 2 1 3",
+    "D": "1 4 2 3"
+   }
+  ]
+ ],
+ [
+  "G15-088",
+  [
+   "Match item of List-I with those of List-II and select your correct answer from the codes given below the\nlists :\nList-I List-II (Rivers) (Dams)",
+   {
+    "A": "3 4 1 2",
+    "B": "2 1 4 3",
+    "C": "1 2 3 4",
+    "D": "4 3 2 1"
+   }
+  ]
+ ],
+ [
+  "G15-092",
+  [
+   "Match List-I with the List-II and select the correct answer from the codes given below:\nList - I List - II (River Valley Project) (River)",
+   {
+    "A": "3 1 2 4",
+    "B": "2 3 4 1",
+    "C": "1 2 3 4",
+    "D": "4 1 2 3"
+   }
+  ]
+ ],
+ [
+  "G15-093",
+  [
+   "Match List-I with List-II and select the correct answer from the codes given below the lists:\nList-I List-II (River Valley Project) (River)",
+   {
+    "A": "1 4 3 2",
+    "B": "3 2 4 1",
+    "C": "3 1 2 4",
+    "D": "3 4 1 2"
+   }
+  ]
+ ],
+ [
+  "G15-096",
+  [
+   "Match List-I with List-II and select the correct answer using the codes given below the lists :\nList-I List-II (Dam) (River)",
+   {
+    "A": "1 2 3 4",
+    "B": "3 2 1 4",
+    "C": "2 3 1 4",
+    "D": "2 1 3 4"
+   }
+  ]
+ ],
+ [
+  "G15-100",
+  [
+   "Match the following :\nList-I (Major List - II (Beneficiary irrigation project) districts of irrigation projects)",
+   {
+    "A": "4 1 2 3",
+    "B": "1 4 2 3",
+    "C": "4 1 3 2",
+    "D": "1 2 3 4"
+   }
+  ]
+ ],
+ [
+  "G15-105",
+  [
+   "Match List-I with List-II and choose the correct answer from the code given below :\nList-I List-II (Interstate Water (No. of States Disputes) involved)",
+   {
+    "A": "(i) (ii) (iii) (iv)",
+    "B": "(iii) (ii) (i) (iv)",
+    "C": "(ii) (iii) (i) (iv)",
+    "D": "(iii) (ii) (iv) (i)"
+   }
+  ]
+ ]
+]);
+function repairReason(q){
+ const previous=repairStems.get(q.id);
+ if(!previous||q.question!==previous[0]||JSON.stringify(q.options)!==JSON.stringify(previous[1]))return '';
+ return q.id==='E27-013'?'The question asks about energy production but every option describes pollution. Check the original paper.':'The two matching lists are incomplete. Check the original source and restore both lists before scoring.';
+}
 function audit(){if(auditCache)return auditCache;let byFingerprint=new Map(),byStem=new Map(),issues=[],seen=new Set(),ids=0,missing=0,disputed=0,noExplanation=0,duplicateOptions=0,malformed=0;
-for(const q of BANK){let id=key(q),opt=Object.entries(q.options||{}),normalized=opt.map(([,v])=>norm(v)),unique=new Set(normalized);if(seen.has(id)){ids++;issues.push({type:'Duplicate ID',id})}seen.add(id);if(!q.question?.trim()||!q.subject||!q.topic||!q.id||opt.length<2||opt.some(([,v])=>!String(v).trim())){missing++;issues.push({type:'Missing content',id})}if(!valid(q)){disputed++;issues.push({type:'Disputed/unscored key',id,answer:q.answer})}if(!q.explanation?.trim()){noExplanation++;issues.push({type:'Missing explanation',id})}if(unique.size<opt.length){duplicateOptions++;issues.push({type:'Repeated option text',id})}if(opt.length<4||opt.some(([k])=>!['A','B','C','D','E'].includes(k))){malformed++;issues.push({type:'Unusual option structure',id})}let stem=norm(q.question),f=stem+'\u001e'+normalized.sort().join('\u001f'),a=byFingerprint.get(f)||[];a.push(q);byFingerprint.set(f,a);let items=byStem.get(stem)||[];items.push(q);byStem.set(stem,items)}
+for(const q of BANK){let id=key(q),opt=Object.entries(q.options||{}),normalized=opt.map(([,v])=>norm(v)),unique=new Set(normalized);if(seen.has(id)){ids++;issues.push({type:'Duplicate ID',id})}seen.add(id);const reason=repairReason(q);if(reason)issues.push({type:"Source repair",id,reason});if(!q.question?.trim()||!q.subject||!q.topic||!q.id||opt.length<2||opt.some(([,v])=>!String(v).trim())){missing++;issues.push({type:'Missing content',id})}if(!valid(q)){disputed++;issues.push({type:'Disputed/unscored key',id,answer:q.answer})}if(!q.explanation?.trim()){noExplanation++;issues.push({type:'Missing explanation',id})}if(unique.size<opt.length){duplicateOptions++;issues.push({type:'Repeated option text',id})}if(opt.length<4||opt.some(([k])=>!['A','B','C','D','E'].includes(k))){malformed++;issues.push({type:'Unusual option structure',id})}let stem=norm(q.question),f=stem+'\u001e'+normalized.sort().join('\u001f'),a=byFingerprint.get(f)||[];a.push(q);byFingerprint.set(f,a);let items=byStem.get(stem)||[];items.push(q);byStem.set(stem,items)}
 const duplicates=[...byFingerprint.values()].filter(a=>a.length>1),repeatedStems=[...byStem.values()].filter(a=>a.length>1),conflicts=duplicates.filter(a=>new Set(a.filter(valid).map(q=>norm(q.options[q.answer]))).size>1);
 auditCache={total:BANK.length,eligible:eligible.length,ids,missing,disputed,noExplanation,duplicateOptions,malformed,duplicates,repeatedStems,conflicts,issues,byFingerprint};return auditCache}
-let heldCache4;function heldIds(){if(heldCache4)return heldCache4;const a=audit();if(!a.held){a.held=new Set([...a.issues.filter(x=>['Duplicate ID','Missing content','Repeated option text','Unusual option structure'].includes(x.type)).map(x=>x.id),...a.conflicts.flatMap(g=>g.map(key))]);}return heldCache4=a.held}
+let heldCache4;function heldIds(){if(heldCache4)return heldCache4;const a=audit();if(!a.held){a.held=new Set([...a.issues.filter(x=>['Source repair','Duplicate ID','Missing content','Repeated option text','Unusual option structure'].includes(x.type)).map(x=>x.id),...a.conflicts.flatMap(g=>g.map(key))]);}return heldCache4=a.held}
 function safeQuestion(q){return valid(q)&&!heldIds().has(key(q))}
 function uniquePool(pool){let by=new Map();for(const q of pool){let f=fingerprint(q);if(!by.has(f))by.set(f,q)}return [...by.values()]}
 function quality(){let[d,b]=dialog('Question bank quality audit','Structural audit of every current bank record. Repeated exam questions and disputed answer keys are retained. A flagged item is a prompt for human verification, not a factual correction.');const a=audit(),g=row(b,'p21-grid');
-for(let [v,t] of [[a.total,'Bank records'],[evidenceById.size,'Source-linked PYQs'],[a.eligible,'Eligible answer keys'],[a.disputed,'Existing disputed keys'],[a.ids,'Duplicate IDs'],[a.missing,'Missing required content'],[a.noExplanation,'Missing explanations'],[a.duplicateOptions,'Repeated option text'],[a.malformed,'Unusual option structure'],[a.duplicates.length,'Same stem + option groups'],[a.repeatedStems.length,'Repeated-stem groups'],[a.conflicts.length,'Conflicting eligible keys in same item'],[eligible.filter(q=>heldIds().has(key(q))).length,'Held from new V2.1 sessions'],[Object.values(flagged).filter(Boolean).length,'Manually flagged']])stat(g,String(v),t);
-let controls=row(b),out=row(b,'');let type=select(controls,'Review category',['Conflicting keys','Exact repeated questions','Disputed keys','Source-linked PYQs','Missing explanations','Other structural issues','My flags'],'Conflicting keys',draw);
-btn(controls,'Export full audit IDs',()=>download('Edutech-question-integrity-'+day()+'.json',{checked:day(),counts:{total:a.total,sourceLinked:evidenceById.size,eligible:a.eligible,ids:a.ids,missing:a.missing,disputed:a.disputed,noExplanation:a.noExplanation,duplicateOptions:a.duplicateOptions,malformed:a.malformed,duplicateGroups:a.duplicates.length,repeatedStemGroups:a.repeatedStems.length,conflictGroups:a.conflicts.length,heldEligible:eligible.filter(q=>heldIds().has(key(q))).length},heldIDs:[...heldIds()],issues:a.issues,repeated:a.duplicates.map(g=>g.map(key)),conflicts:a.conflicts.map(g=>g.map(q=>({id:key(q),answer:q.answer,answerText:q.options[q.answer]}))),flags:flagged,warning:'Structural checks only; repeated past exam questions may be intentional.'}));
-function display(q,host){let item=row(host,'p21-item');add(item,'small',key(q)+' · '+q.exam+' · '+q.topic);add(item,'strong',q.question);add(item,'p',valid(q)?'Recorded answer: '+q.answer+' · '+q.options[q.answer]:'Original answer key: '+q.answer+' (not scored)');if(['Polity:P10-050','Modern History:O92-025'].includes(key(q))){add(item,'p','Source check: MPPSC 2019 final key (Set A, Q2) accepts C and D. The single-key source records are retained for historical traceability but held from new sessions.');let link=add(item,'a','Official final answer key ↗');link.href='https://mppsc.mp.gov.in/uploads/answer/SSE_Pre_2019_Final_Answer_Key_06_02_2020.pdf';link.target='_blank';link.rel='noopener noreferrer'}if(evidenceById.has(q.id)){add(item,'p',q.explanation);evidenceLinks(item,q)}check(item,'Flag for manual verification',flagged[key(q)],v=>{flagged[key(q)]=v;write('qualityFlags',flagged)})}
+for(let [v,t] of [[a.total,'Bank records'],[evidenceById.size,'Source-linked PYQs'],[a.eligible,'Eligible answer keys'],[a.disputed,'Existing disputed keys'],[a.ids,'Duplicate IDs'],[a.missing,'Missing required content'],[a.issues.filter(i=>i.type==='Source repair').length,'Source repair queue'],[a.noExplanation,'Missing explanations'],[a.duplicateOptions,'Repeated option text'],[a.malformed,'Unusual option structure'],[a.duplicates.length,'Same stem + option groups'],[a.repeatedStems.length,'Repeated-stem groups'],[a.conflicts.length,'Conflicting eligible keys in same item'],[eligible.filter(q=>heldIds().has(key(q))).length,'Held from new V2.1 sessions'],[Object.values(flagged).filter(Boolean).length,'Manually flagged']])stat(g,String(v),t);
+let controls=row(b),out=row(b,'');let type=select(controls,'Review category',['Conflicting keys','Source repair queue','Exact repeated questions','Disputed keys','Source-linked PYQs','Missing explanations','Other structural issues','My flags'],'Conflicting keys',draw);
+btn(controls,'Export full audit IDs',()=>download('Edutech-question-integrity-'+day()+'.json',{checked:day(),counts:{total:a.total,sourceRepair:a.issues.filter(i=>i.type==='Source repair').length,sourceLinked:evidenceById.size,eligible:a.eligible,ids:a.ids,missing:a.missing,disputed:a.disputed,noExplanation:a.noExplanation,duplicateOptions:a.duplicateOptions,malformed:a.malformed,duplicateGroups:a.duplicates.length,repeatedStemGroups:a.repeatedStems.length,conflictGroups:a.conflicts.length,heldEligible:eligible.filter(q=>heldIds().has(key(q))).length},heldIDs:[...heldIds()],issues:a.issues,repeated:a.duplicates.map(g=>g.map(key)),conflicts:a.conflicts.map(g=>g.map(q=>({id:key(q),answer:q.answer,answerText:q.options[q.answer]}))),flags:flagged,warning:'Structural checks only; repeated past exam questions may be intentional.'}));
+function display(q,host){let item=row(host,'p21-item');add(item,'small',key(q)+' · '+q.exam+' · '+q.topic);add(item,'strong',q.question);if(repairReason(q))add(item,'p',repairReason(q));add(item,'p',valid(q)?'Recorded answer: '+q.answer+' · '+q.options[q.answer]:'Original answer key: '+q.answer+' (not scored)');if(['Polity:P10-050','Modern History:O92-025'].includes(key(q))){add(item,'p','Source check: MPPSC 2019 final key (Set A, Q2) accepts C and D. The single-key source records are retained for historical traceability but held from new sessions.');let link=add(item,'a','Official final answer key ↗');link.href='https://mppsc.mp.gov.in/uploads/answer/SSE_Pre_2019_Final_Answer_Key_06_02_2020.pdf';link.target='_blank';link.rel='noopener noreferrer'}if(evidenceById.has(q.id)){add(item,'p',q.explanation);evidenceLinks(item,q)}check(item,'Flag for manual verification',flagged[key(q)],v=>{flagged[key(q)]=v;write('qualityFlags',flagged)})}
 function draw(){out.replaceChildren();let arr=type.value==='Conflicting keys'?a.conflicts:type.value==='Exact repeated questions'?a.duplicates:null;
 if(arr){add(out,'p',arr.length+' groups; grouped by normalized stem and option texts, regardless of choice order.','p21-muted');let j=0;function more(){for(const group of arr.slice(j,j+15)){let item=row(out,'p21-item');add(item,'strong',group.length+' source records');group.forEach(q=>display(q,item))}j+=15;if(j<arr.length){let b=btn(out,'More groups',()=>{b.remove();more()})}}more()}
-else{let pool=type.value==='Source-linked PYQs'?BANK.filter(q=>evidenceById.has(q.id)):type.value==='My flags'?BANK.filter(q=>flagged[key(q)]):type.value==='Disputed keys'?BANK.filter(q=>!valid(q)):type.value==='Missing explanations'?BANK.filter(q=>!q.explanation?.trim()):[...new Set(a.issues.filter(x=>!['Disputed/unscored key','Missing explanation'].includes(x.type)).map(x=>qsById.get(x.id)).filter(Boolean))];add(out,'p',pool.length+' records','p21-muted');let j=0;function more(){pool.slice(j,j+30).forEach(q=>display(q,out));j+=30;if(j<pool.length){let b=btn(out,'More records',()=>{b.remove();more()})}}more()}}
+else{let pool=type.value==='Source repair queue'?BANK.filter(repairReason):type.value==='Source-linked PYQs'?BANK.filter(q=>evidenceById.has(q.id)):type.value==='My flags'?BANK.filter(q=>flagged[key(q)]):type.value==='Disputed keys'?BANK.filter(q=>!valid(q)):type.value==='Missing explanations'?BANK.filter(q=>!q.explanation?.trim()):[...new Set(a.issues.filter(x=>!['Disputed/unscored key','Missing explanation'].includes(x.type)).map(x=>qsById.get(x.id)).filter(Boolean))];add(out,'p',pool.length+' records','p21-muted');let j=0;function more(){pool.slice(j,j+30).forEach(q=>display(q,out));j+=30;if(j<pool.length){let b=btn(out,'More records',()=>{b.remove();more()})}}more()}}
 draw()}
 function customTest(){let[d,b]=dialog('Custom practice & mock centre','Build a session from eligible existing PYQs. Structurally incomplete records, repeated option text and directly conflicting keys are held out of new V2.1 sessions pending source review. Optional deduplication affects only this session; originals remain intact.');
 let r=row(b),out=row(b,''),sub=select(r,'Subject',['All subjects',...bySub.keys()],'All subjects',reloadTopic),topic=select(r,'Topic',['All topics'],'All topics',draw),scope=select(r,'Question selection',['All eligible','Latest wrong','Unanswered','Bookmarked','Due revision'],'All eligible',draw),year=select(r,'Exam year',['All years',...Array.from(new Set(eligible.map(q=>analyticsYear(q)))).filter(x=>/^\d{4}$/.test(x)).sort().reverse()],'All years',draw);

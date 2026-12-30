@@ -4,6 +4,10 @@ const files=['evidence.js','studyHub.js','testReview.js','sheet.js','day19-pract
 const economyFiles=['economy/','economy/Priyadarshi_Edutech_Economy.pdf','economy/Curve_1.pdf','economy/Curve_2.pdf','economy/Curve_3.pdf','economy/Curve_4.pdf','economy/Curve_5.pdf','economy/Economy_All_Curves.pdf'];
 
 const href=f=>new URL(f,self.registration.scope).href;
+// Cache the recovery UI and storage modules together, even when upgrading an old install.
+const recovery=['reset.html','archive91.js','storage91.js','recovery91.js','v2.js'];
+files.push(...recovery.filter(f=>!files.includes(f)));
+const release=SHELL+'-recovery91';
 const pages=new Map([...files,...economyFiles].map(f=>[href(f),href(f)]));
 for(const f of ['./','economy/'])pages.set(href(f+'index.html'),href(f));
 for(const f of ['','pdf.js','worker.js','export.js','ancient.pdf','culture.pdf','medieval.pdf','modern.pdf']){
@@ -13,18 +17,20 @@ pages.set(href('history/index.html'),href('history/'));
 const pdfs=economyFiles.slice(1).map(href);
 // Share one handle across concurrent shell requests. Retry transient storage errors.
 let opened;
-const shell=()=>opened??=caches.open(SHELL).catch(err=>{opened=null;throw err});
+const shell=()=>opened??=caches.open(release).catch(err=>{opened=null;throw err});
 // Keep the dashboard layout and its dynamically imported card on the same release.
 const layoutKeys=new Set(['economy/languages.js','evidence.js','studyHub.js','testReview.js','sheet.js','day19-practice.js','endgame-tests.js','endgame.js','omr.js','reading.js','dashboard8.js','inspiration.js','focus96.js','offline.js','flashcards.js','v21.js','library9.js'].map(href));
-const source=key=>layoutKeys.has(key)?key+'?layout='+SHELL:key;
+const source=key=>layoutKeys.has(key)?key+'?layout='+release:key;
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await shell();
  // Reuse only unchanged resources from the exact previous release.
  const previous='pe-v2-shell-20261230-108'
- const old=(await caches.keys()).includes(previous)?await caches.open(previous):null
+ const installed=await caches.keys();
+ const prior=[SHELL,previous+'-recovery91',previous].find(k=>installed.includes(k));
+ const old=prior?await caches.open(prior):null
  await Promise.all([...files,'economy/'].map(async f=>{
-  if(f==='./'||layoutKeys.has(href(f))){
-   const response=await fetch(f==='./'?href('./?arena='+SHELL):source(href(f)),{cache:'reload'});
+  if(f==='./'||layoutKeys.has(href(f))||recovery.includes(f)){
+   const response=await fetch(f==='./'?href('./?arena='+release):recovery.includes(f)?href(f+'?release='+release):source(href(f)),{cache:'reload'});
    if(response.status!==200)throw Error('Dashboard update unavailable');
    return c.put(href(f),response);
   }
@@ -36,7 +42,7 @@ self.addEventListener('install',e=>e.waitUntil((async()=>{
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
  const c=await shell();
  for(const k of await caches.keys()){
-  if(!k.startsWith('pe-v2-shell-')||k===SHELL)continue;
+  if(!k.startsWith('pe-v2-shell-')||k===release)continue;
   const old=await caches.open(k);
   try{
    for(const key of [...pdfs,...['ancient','culture','medieval','modern'].map(n=>href('history/'+n+'.pdf'))]){const hit=await old.match(key);if(hit&&hit.status===200&&!await c.match(key))await c.put(key,hit)}

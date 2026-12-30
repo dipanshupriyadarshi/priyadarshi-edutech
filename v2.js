@@ -157,10 +157,6 @@ function audioTools(box,n,i){
  let bookmarks=row(r,'v2-row');function refresh(){bookmarks.replaceChildren();for(let t of audioMarks[k]||[]){button(bookmarks,clock(t),()=>{a.currentTime=t});button(bookmarks,'×',()=>{audioMarks[k]=audioMarks[k].filter(x=>x!==t);put('audioMarks',audioMarks);refresh()}).setAttribute('aria-label','Remove '+clock(t)+' bookmark')}}refresh();
  select(r,'Sleep timer',['Sleep off','15 min','30 min','60 min'],'Sleep off',v=>{clearTimeout(sleep);if(parseInt(v))sleep=setTimeout(()=>{if(box.isConnected)a.pause()},parseInt(v)*60000)})
 }
-function localBackup(){let [d,b]=dialog('Device backup');text(b,'Export study settings, progress, PYQ history and annotations stored in this browser. Audio files attached locally are stored separately and are not included.');
- button(b,'Export progress backup',()=>{let x={};for(let i=0;i<localStorage.length;i++){let k=localStorage.key(i);if(/^(bpsc|priyadarshi|edutech\.|pe\.|pe2:|peStudy)/i.test(k))x[k]=localStorage.getItem(k)}let u=URL.createObjectURL(new Blob([JSON.stringify({format:'priyadarshi-progress-v2',data:x},null,2)],{type:'application/json'})),a=node('a');a.href=u;a.download='Priyadarshi-progress-'+date()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),10000)});
- text(b,'Cloud synchronization requires an authorized backend and Google OAuth configuration. It is not currently connected.');
-}
 function streak(){
  let n=0;
  for(let i=0;i<366;i++){
@@ -227,9 +223,9 @@ function dashboard(){
  if($s('.v2-dashboard'))return;const hero=$s('.hero');if(!hero)return;let x=today(),box=node('section','v2-dashboard');
  text(box,'Your study dashboard','h2');text(box,'Activity recorded on this device from V2 onward. Existing revision history is preserved.');
  drawMetrics(row(box,'v2-metrics'));
- let bar=row(box);button(bar,'Daily targets',()=>dailyHome());button(bar,'Revision due · '+due().length,notebook);button(bar,'Study insights',insights);button(bar,'Search · Ctrl+K',search);button(bar,'Reading preferences',showPreferences);button(bar,'Reading notebook',studyNotebook);button(bar,'Device backup',localBackup);if(window.peOffline)button(bar,'Offline & install',()=>window.peOffline());
+ let bar=row(box);button(bar,'Daily targets',()=>dailyHome());button(bar,'Revision due · '+due().length,notebook);button(bar,'Study insights',insights);button(bar,'Search · Ctrl+K',search);button(bar,'Reading preferences',showPreferences);button(bar,'Reading notebook',studyNotebook);button(bar,'Backup & restore',()=>location.assign('reset.html'));if(window.peOffline)button(bar,'Offline & install',()=>window.peOffline());
  button(bar,'Reset dashboard',resetDashboard);
- button(bar,'Master Reset',()=>location.assign('reset.html')).style.borderColor='#fb998b';
+ button(bar,'Master Reset',()=>location.assign('reset.html#danger')).style.borderColor='#fb998b';
  hero.after(box)
 }
 renderHome=function(...args){readKey=null;flush();let res=baseHome.apply(this,args);dashboard();return res};
