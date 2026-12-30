@@ -11,7 +11,7 @@ Day 19 has Bihar Special (8 pages), Geography (10) and Maths (5). The lazy packa
 - Open Days 6, 12 or 18 and choose Digital OMR. The earlier test controls remain available. Detailed reports cover attempts in this reader. Time between interactions is an estimate, and topic groupings are editorial. Review missed questions against the original paper, retry them or use cards.
 - In OMR tools, print the supplied template, fill it and photograph it straight on. Select the four corners in the order shown. Check the full review grid before saving. The experimental reader treats multiple marks as blanks. It does not upload photos or sync external results.
 - Study diary, Universal search and Exam Command Centre use this browser's records. Chapters now include photo notes, comparison, quick revision and a small Hindi glossary. Translation links require internet. Photos consume browser storage. Back up important originals separately.
-- The release 99 app shell includes the study and OMR modules. Save the desired day for offline use before disconnecting.
+- The release 100 app shell includes the study and OMR modules. Save the desired day for offline use before disconnecting.
 
 ### Audit scope
 
@@ -292,9 +292,10 @@ Follow the existing day-wise subject notes, original PDF downloads, audio lectur
 | 13 | History · Science · Current Affairs | Subject-wise |
 | 14–17 | Bihar Special History · Geography · Current Affairs | Subject-wise |
 | 18 | History + Bihar History · Science + Geography · Current Affairs | Separate cumulative/combined section |
-| 19–28 | 30 empty original session destinations at the inspection date | Awaiting original tests |
+| 19 | Bihar Geography (Bihar Special) · Geography · Current Affairs | Subject-wise, 60 questions each |
+| 20–28 | 27 empty original session destinations at the inspection date | Awaiting original tests |
 
-All 28 days and 84 sessions were inspected during V2.0; 54 individual original test URLs and embedded destinations were verified. Endgame-only subjects receive extra test-only rows. Existing Maths and other materials remain unchanged. History and Bihar Special History are never interchanged. Sixteen separately numbered D-CABS tests are inventoried, but not assigned to daily rows without confirmed day/session identity.
+All 28 days and 84 sessions were inspected during V2.0. After rechecking Days 19–28 on 30 December, 57 individual original test URLs and embedded destinations were verified. Endgame-only subjects receive extra test-only rows. Existing Maths and other materials remain unchanged. History and Bihar Special History are never interchanged. Sixteen separately numbered D-CABS tests are inventoried, but not assigned to daily rows without confirmed day/session identity.
 
 See [the complete 84-session mapping report](ENDGAME72-MAPPING.md) for original titles, links, subject codes, availability and verification details. Original online tests require internet; access or authentication remains with the source publisher.
 

@@ -3,7 +3,7 @@
 'use strict';
 const config=window.Endgame72Config;
 if(!config||!Array.isArray(config.tests))return;
-const allowed=new Set(['H','S','G','CA','BSH','H+BSH','S+G']),seen=new Set(),seenUrls=new Set();
+const allowed=new Set(['H','S','G','CA','BSH','BSG','H+BSH','S+G']),seen=new Set(),seenUrls=new Set();
 const tests=config.tests.filter(t=>{
  if(t.availability!=='available'||!t.verification.includes('destination HTTP 200')||!allowed.has(t.subjectCode)||!['subject-wise','combined'].includes(t.testType)||!Number.isInteger(t.day)||t.day<1||t.day>28||!t.title||seen.has(t.id)||seenUrls.has(t.url))return false;
  let u;try{u=new URL(t.url)}catch{return false}
@@ -90,7 +90,8 @@ function mount(n){
   const b=card.querySelector('button[onclick^="dailyRead"]'),m=b?.getAttribute('onclick')?.match(/^dailyRead\((\d+),(\d+)\)$/);
   if(!m||+m[1]!==n)continue;
   const subject=DAILY28[n]?.[+m[2]]?.subject;
-  const code=nameCode[String(subject).trim().toLowerCase()];
+  const normalized=String(subject).trim().toLowerCase();
+  const code=n===19&&normalized==='bihar special'?'BSG':nameCode[normalized];
   if(code&&!actual.has(code))actual.set(code,card);
  }
  const extra=new Map();
