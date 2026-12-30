@@ -431,3 +431,24 @@ export async function library(portal,questions,engine=historyEngine){
  page('Personal library');
  try{db=await connect(portal);if(!d.open){db.close();return}await shelf()}catch{report('Local storage is unavailable. Allow browser site data to use this library.')}
 }
+
+export async function findBooks(page,note,cancel,includePDF){
+ const db=await connect('BPSC')
+ try{
+  const books=await tx(db,'readonly',s=>s.getAll())
+  for(const b of books){
+   if(cancel())break
+   for(const [n,t] of Object.entries(b.notes))note(b.title+' · p. '+n,t)
+   for(const clip of b.clips)note(b.title+' · p. '+clip.page,clip.text)
+   if(!includePDF||cancel())continue
+   const pdf=await historyEngine(),file=await tx(db,'readonly',(s,f)=>f.get(b.id))
+   const doc=await pdf.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false,useWasm:false}).promise
+   try{
+    for(let i=1;i<=doc.numPages&&!cancel();i++){
+     const p=await doc.getPage(i)
+     const t=await p.getTextContent();page(b.title,t.items.map(x=>x.str).join(' '),i);p.cleanup()
+    }
+   }finally{await doc.destroy()}
+  }
+ }finally{db.close()}
+}

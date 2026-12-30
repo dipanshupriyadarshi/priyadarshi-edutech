@@ -68,6 +68,15 @@ function testLine(t,host,n){
 function mount(n){
  const host=document.querySelector('.daily-shell:not(.test-split-shell)');if(!host||host.querySelector('.eg-summary'))return;
  const heading=host.querySelector('.daily-hero h2');if(!heading||!new RegExp('^Day\\s+'+n+'(?:\\D|$)').test(heading.textContent))return;
+ if([6,12].includes(n)&&TESTDAYS[n]?.docs){
+  const open=node('button','primary','Digital OMR · Review & scan')
+  open.onclick=async()=>{
+   const x=TESTDAYS[n]
+   const api=await import('./omr.js')
+   api.openPaper({day:n,id:'day'+n+'-A',answerKey:x.key.join(''),pdfData:x.docs[0].pdf})
+  }
+  host.querySelector('[onclick^="testStart"]')?.after(open)
+ }
  const ts=byDay(n);if(!ts.length)return;
  bar(n,host);
  const papers=ts.filter(t=>t.pdf);

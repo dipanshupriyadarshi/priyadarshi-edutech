@@ -310,6 +310,12 @@ function hindiHub(){
 }
 
 notePage=function(...a){stopSpeech();lastSelection='';let re=originalNotePage.apply(this,a),h=$('#noteContent'),s=noteSubject,n=NOTES[noteIndex];if(!h||!n||!notes[s])return re;let k=chapterKey(s,n);chapters[k]??={};chapters[k].visit=day();write('chapters',chapters);let tools=el('div','p21-row p21-chaptertools');h.before(tools);btn(tools,'Flashcards',()=>bCards(pyqNotes[s]?'PYQ notes':'Study notes',s,n.n+'. '+n.title),'primary');btn(tools,'Reader tools',async()=>{const m=await import('./readerPlus.js?v=3');if(h.isConnected)m.reader({host:h,text:()=>h.innerText})});
+hub98(null).then(fn=>{if(tools.isConnected)fn(tools,s,n,k,h)})
+btn(tools,'Quick revision test',()=>{
+ const linked=uniquePool(chapterQuestions(s,n).filter(safeQuestion)).slice(0,10)
+ if(linked.length)launch(null,linked,'test',linked.length)
+ else alert('No screened PYQs for this chapter. Use its study flashcards.')
+})
 btn(tools,'Highlight review',()=>{
  const [d,b]=dialog('Highlighted passages',s+' · '+n.title)
  const passages=[...new Set([...h.querySelectorAll('.annMark')].map(x=>x.textContent.trim()).filter(Boolean))]
@@ -551,10 +557,14 @@ function quiz31(bar){
  });
 }
 
+function hub98(nav){
+ return import('./studyHub.js').then(m=>m.install({nav,dialog,btn,row,day,add,get:get3,read,write,notes,entry:entries4,questions:questions4,
+  open:(s,j)=>{openNotes(s);notePage(j)},launch:(d,items)=>launch(d,items.map(x=>qsById.get(x.id))),goDaily:n=>dailyDay(n)}))
+}
 function ready3(){
- const [d,b]=dialog('My Exam Readiness','BPSC · Recorded on this device. Coverage refers to the Edutech library. No selection prediction.');
+ const [d,b]=dialog('BPSC Exam Command Centre · My Exam Readiness','BPSC · Recorded on this device. Coverage refers to the Edutech library. No selection prediction.');
  const ds=get3('pe.v2.days',{}),x=ds[day()]||{},ch=chapterStats(generalNotes),c=coverage(eligible),due=dueQuestions().filter(safeQuestion);
- const latest=summary.at(-1),goal=get3('pe.v2.prefs',{}).goal;
+ const latest=summary.at(-1),goal=get3('pe.v5.BPSC.exam',get3('pe.v2.prefs',{}).goal);
  const daysLeft=goal?Math.round((Date.parse(goal)-Date.parse(day()))/86400000):NaN;
  if(Number.isFinite(daysLeft))add(b,'strong',daysLeft>=0?daysLeft+' days to exam · '+goal:'Exam date passed · '+goal);
  const cards=row(b,'p21-grid');
@@ -571,6 +581,16 @@ function ready3(){
  btn(actions,'Study goals',()=>jump(d,planner));btn(actions,'Exam date',()=>jump(d,()=>document.querySelector('.v2-dashboard button[data-insights]')?.click()));
  btn(actions,'Revision cards',()=>jump(d,()=>cards3([...new Set([...due,...wrong])]))).disabled=!wrong.length&&!due.length;
  btn(actions,'PYQ trends',()=>jump(d,trends3));
+ const screened=eligible.filter(safeQuestion)
+ const mastered=screened.filter(q=>attempts[key(q)]?.r>=2&&existingStatus(q)==='right').length
+ meter(b,mastered,screened.length,'PYQ mastery · at least two correct attempts and latest correct')
+ const getReview=get3("pe.v2.review",{});const active=screened.filter(q=>getReview[key(q)])
+ if(active.length)meter(b,active.length-due.length,active.length,'Scheduled reviews not yet due')
+ const score=100*(ch.done/ch.total+mastered/Math.max(1,screened.length)+c.r/Math.max(1,c.answered))/3
+ add(b,'p','Study readiness · '+Math.round(score)+'/100 · Mean of chapter coverage, mastery and latest PYQ accuracy. Unattempted metrics count as zero.')
+ btn(actions,'Backlog & focus',()=>jump(d,()=>[...root.querySelectorAll('button')].find(x=>x.textContent==='Today & focus')?.click()))
+ const weak=ranked().filter(x=>x.c.w).slice(0,3)
+ if(weak.length)add(b,'p','Priority topics · '+weak.map(x=>x.g.topic+' ('+x.c.w+' wrong)').join(' · '))
  priorities31(d,b);
  const chart=row(b,''),opts=row(b);
  function draw(n){
@@ -581,7 +601,7 @@ function ready3(){
   const total=series.reduce((sum,k)=>sum+(ds[k]?.n||0),0),right=series.reduce((sum,k)=>sum+(ds[k]?.right||0),0);
   add(chart,'p',series[0]+' to '+day()+' · '+total+' attempts · '+percent(right,total)+' accuracy');
  }
- btn(opts,'7 days',()=>draw(7));btn(opts,'30 days',()=>draw(30));draw(7);
+ btn(opts,'7 days',()=>draw(7));btn(opts,'15 days',()=>draw(15));btn(opts,'30 days',()=>draw(30));draw(7);
  btn(opts,'12 weeks',()=>{chart.replaceChildren();calendar31(chart,ds)});
  add(b,'h3','Study coverage');for(const [s,ns] of Object.entries(generalNotes))meter(b,ns.filter(n=>chapters[chapterKey(s,n)]?.done).length,ns.length,s);
  const econ=get3('economyRevisionChecksV1',{});meter(b,Object.values(econ).filter(Boolean).length,360,'Economy · revision points');
@@ -914,7 +934,7 @@ function homeCoverage4(){
  return {answered,r,n:eligible.length}
 }
 function dashboard(){if($('.p21-overview')){arrangeHome();return}if(!$('.v2-dashboard'))return;let box=el('section','p21-panel p21-overview');let h=row(box,'p21-head');add(h,'h2','Preparation centre');add(h,'span','V9.0','p21-pill');add(box,'p','Your actual study progress, personalized priorities and exam practice. This device only.','p21-muted');let ch=chapterStats(generalNotes),c=homeCoverage4(),g=row(box,'p21-grid'),due=dueQuestions();stat(g,ch.done+'/'+ch.total,'Study chapters completed');stat(g,c.answered.toLocaleString()+'/'+c.n.toLocaleString(),'Eligible PYQs answered');stat(g,percent(c.r,c.answered),'Latest recorded accuracy');stat(g,String(due.length),'Revision due');
-next31(box);let nav=row(box);
+next31(box);let nav=row(box);hub98(nav);
  btn(nav,'Today & focus',async()=>{
   const {openStudy}=await import('./focus96.js')
   const [d,b]=dialog('Today & focus')
@@ -928,7 +948,7 @@ next31(box);let nav=row(box);
  },'primary')
  btn(nav,'BPSC Exam War Room',warRoom,'primary');btn(nav,'Score simulator',scoreLab);btn(nav,'Flashcards',()=>bCards(),'primary');btn(nav,'Exam strategy',strategy5);
  const insight=[...root.querySelectorAll('.v2-dashboard button')].find(x=>x.textContent==='Study insights');if(insight)insight.dataset.insights='1';
- btn(nav,'My Exam Readiness',ready3,'primary');btn(nav,'Exam challenges',challenges3);for(const name of ['Revision book','Mistake notebook','PYQ trends'])btn(nav,name,()=>show4(name));if(hindi)btn(nav,'हिंदी अध्ययन',hindiHub);
+ btn(nav,'Exam Command Centre · My Exam Readiness',ready3,'primary');btn(nav,'Exam challenges',challenges3);for(const name of ['Revision book','Mistake notebook','PYQ trends'])btn(nav,name,()=>show4(name));if(hindi)btn(nav,'हिंदी अध्ययन',hindiHub);
  const last=read('lastChapter',null);if(last&&notes[last.s]?.[last.j])btn(nav,'Continue reading · '+last.s,()=>{openNotes(last.s);notePage(last.j)});
  btn(nav,'Study planner',planner,'primary');btn(nav,'Performance intelligence',analytics);btn(nav,'Syllabus tracker',syllabus);btn(nav,'Custom mock & practice',customTest);btn(nav,'Question bank audit',quality);btn(nav,'Global content search',globalSearch);btn(nav,'Lecture mini player',openMini);let next=nextDaily();if(next)btn(nav,'Continue Day '+String(next).padStart(2,'0'),()=>dailyDay(next));$('.v2-dashboard').after(box);arrangeHome();
  const hero=root.querySelector(':scope > .hero');

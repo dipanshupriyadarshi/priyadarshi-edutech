@@ -6,6 +6,21 @@
 
 Day 19 has Bihar Special (8 pages), Geography (10) and Maths (5). The lazy package contains the original PDFs with compressed reader previews. The first two subjects have mobile AAC lectures. Local revision includes 50, 50 and 5 original practice items respectively, separate from publisher tests. Save the day under Offline & install before disconnecting.
 
+## Study tools and site audit · 30 December 2026
+
+- Open Days 6, 12 or 18 and choose Digital OMR. The earlier test controls remain available. Detailed reports cover attempts in this reader. Time between interactions is an estimate, and topic groupings are editorial. Review missed questions against the original paper, retry them or use cards.
+- In OMR tools, print the supplied template, fill it and photograph it straight on. Select the four corners in the order shown. Check the full review grid before saving. The experimental reader treats multiple marks as blanks. It does not upload photos or sync external results.
+- Study diary, Universal search and Exam Command Centre use this browser's records. Chapters now include photo notes, comparison, quick revision and a small Hindi glossary. Translation links require internet. Photos consume browser storage. Back up important originals separately.
+- The release 99 app shell includes the study and OMR modules. Save the desired day for offline use before disconnecting.
+
+### Audit scope
+
+The 28-day planner shows 19 available days. The three Day 19 PDFs matched the uploaded files byte for byte. The repository check covered referenced planner data, 32 audio paths and shell entries. The home, History, Economy, manifest and service worker URLs responded successfully. The main HTML is about 12.4 MB uncompressed. Cold loading on constrained devices remains a performance consideration.
+
+Chromium checks covered the Day 18 and 19 layouts at 320, 390, 768 and 1440 CSS pixels, local scoring and review on the three combined tests, a synthetic 150-mark scan, search, diary, chapter tools and an offline reload after saving Day 19. Physical cameras, every browser, every external login and all question facts were outside this check.
+
+The existing bank audit found 15,689 records, 15,296 answer-key eligible, 393 disputed, zero duplicate IDs, four missing-content flags, 29 repeated-option flags and 3,470 missing explanations. These categories can overlap. Preserve the source bank while reviewing flagged items. The 105 Day 19 practice questions are supplementary and have not had an independent subject review.
+
 ## आज की प्रेरणा · Dashboard
 
 The top section order is Practice smarter → आज की प्रेरणा → Exam Mission Arena, followed by your personal sections. The heading stays the same all day. A Hindi thought changes at **06:00 and 18:00 India time**. The evening thought stays until 06:00. Both dashboards use the same 90-entry, 45-day cycle with 63 illustrated portraits. These are Hindi interpretations, not verbatim quotations. Each source link is separate from the suggested study exercise. The portraits are AI illustrations, not archival photographs. The schedule uses the device clock and works offline after the updated shell is cached.
