@@ -4,9 +4,9 @@
 
 In Preparation centre → Question bank audit, select **Source-linked PYQs** in Review category to see the reviewed items together. In practice, references appear after answering. In a timed test they appear after finishing. Open the linked publication for the supporting facts. The publishers do not certify the exam keys. Notes flag historical classifications and discrepancies without modifying scores.
 
-The main bank contains 15,689 PYQs. Of the 3,470 initially blank explanations, 1,319 now have source-linked explanations and 2,151 remain blank. Another 82 existing explanations have supplementary reasoning, bringing the total with references to 1,401.
+The main bank contains 15,689 PYQs. Of the 3,470 initially blank explanations, 1,542 now have source-linked explanations and 1,928 remain blank. Another 82 existing explanations have supplementary reasoning, bringing the total with references to 1,624.
 
-The latest two releases add 546 explanations (164 Indian Geography and 382 World Geography), including 13 questions with disputed keys. References include SCERT Bihar, UNGEGN material, FAO, NOAA, WMO, Britannica, government pages and Wikipedia. Historical boundaries, missing maps and conflicting keys are flagged where identified. The scoring keys are unchanged. Remaining gaps include 1,399 Indian Geography, 485 World Geography and 267 Environment questions.
+This release adds 223 explanations covering 86 Indian Geography questions on river projects and 137 Environment questions in chapters 24–28. The original scoring keys are preserved. Notes flag incomplete stems, historical figures and key conflicts. Remaining gaps include 1,313 Indian Geography, 485 World Geography and 130 Environment questions. Fourteen river-project items are missing their matching lists.
 
 The app caches the explanation text. External references require connectivity. Each entry in evidence.js checks the question ID, stem, options and key before adding material. Recheck affected entries after any question-bank changes.
 
