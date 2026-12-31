@@ -737,6 +737,7 @@ const MissionBPSC=(()=>{
  const shortFamily=f=>FAMILY_SHORT[f]||f;
  const primary=FAMILIES[0], rounds=f=>f===primary?20:2;
  const slot=(f,sub)=>f===primary?sub:FAMILIES.indexOf(f)+'|'+sub;
+ const dailyLimit=(family,sub)=>family===primary&&sub==='Modern History'?78:50;
  const batch=(ids,start,n)=>Array.from({length:n},(_,i)=>ids[(start+i)%ids.length]);
  function normalizeArena(v){
   const out=arenaFresh();
@@ -756,7 +757,11 @@ const MissionBPSC=(()=>{
   for(const f of FAMILIES)for(const [sub,ids] of Object.entries(CAT[f])){
    const name=slot(f,sub),t=p.dual?p.subjects?.[name]:p.family===f?p.subjects?.[sub]:null;
    if(!t||!Number.isSafeInteger(t.start)||t.start<0)continue;
-   const cur=out.cursors[f][sub],n=Math.min(p.dual?50:20,ids.length,rounds(f)*ids.length-t.start);
+   const cur=out.cursors[f][sub];
+   // Keep credit for a completed pre-update batch. Open batches expand in the same order.
+   const limit=p.dual?dailyLimit(f,sub):20;
+   const previousSize=limit===78&&cur===t.start+50?50:limit;
+   const n=Math.min(previousSize,ids.length,rounds(f)*ids.length-t.start);
    if(n<=0||cur!==t.start&&cur!==t.start+n)continue;
    const list=batch(ids,t.start,n),answers={};
    for(const id of list)if(typeof t.answers?.[id]==='boolean')answers[id]=t.answers[id];
@@ -789,7 +794,7 @@ const MissionBPSC=(()=>{
     if(!unlockedSubject(f,sub))continue;
     if(same&&prev.independent&&!old)continue;
     if(same&&old?.committed){subjects[name]=old;continue}
-    const n=Math.min(50,ids.length,rounds(f)*ids.length-start);
+    const n=Math.min(dailyLimit(f,sub),ids.length,rounds(f)*ids.length-start);
     if(n<=0)continue;
     const list=batch(ids,start,n),answers={};
     if(old?.start===start)for(const id of list)if(own(old.answers,id))answers[id]=old.answers[id];
@@ -877,7 +882,7 @@ const MissionBPSC=(()=>{
    <span class="mb-badge">${FAMILIES.filter(mastered).length}/${FAMILIES.length} mastered</span></div>
    <div class="mb-level-grid">${levels}</div></section>
    <section class="mb-panel"><div class="mb-panel-head"><div><h2>${dd(p.date)} · ${escM(caption(p))}</h2>
-   <p>50 distinct PYQs per active subject, or fewer when the bank or remaining target is smaller. Finish each batch to advance.</p></div>
+   <p>BPSC Modern History: 78 PYQs daily. Other active subjects: 50 each, or fewer if the bank or remaining target is smaller. Finish each batch to advance.</p></div>
    <span class="mb-badge">${n.done}/${n.subjects} subjects</span></div>
    ${n.total?`<div class="mb-arena-total"><div><strong>${n.answered}/${n.total}</strong><span>Today’s PYQs</span></div>
    ${bar(n.answered,n.total)}<button class="mb-action" onclick="MissionBPSC.startNext()" ${planComplete(p)?'disabled':''}>${planComplete(p)?'✓ All targets complete':'Continue daily challenge →'}</button></div>`:'Choose Review above for optional practice.'}</section>${panels}`;
@@ -1023,7 +1028,7 @@ const MissionBPSC=(()=>{
  async function shareCard(id){let c=cardById(id);if(!c)return;try{let blob=await makeCard(c),file=new File([blob],'Mission_'+(c.exam||'BPSC').replace(/[^a-z0-9]+/gi,'_')+'_'+c.streak+'_Days.png',{type:'image/png'});if(navigator.share&&navigator.canShare?.({files:[file]})){await navigator.share({title:'Mission '+(c.exam||'BPSC')+' — '+c.streak+' days',text:'Priyadarshi Edutech · रुक जाना नहीं',files:[file]})}else{download(blob,file.name);alert('Card downloaded. Share it through WhatsApp or Instagram.')}}catch(e){if(e.name!=='AbortError'){try{await downloadCard(id)}catch{}}}}
  function install(){
   document.documentElement?.style?.setProperty?.('--mission-art','url("'+ART+'")');
-  const originalExamPractice=anExamPractice;anExamPractice=function(...args){return '<section class="mb-analysis-link"><div><strong>Exam Mission Arena</strong><small>50 per subject · BPSC 20 rounds · other exams 2 rounds</small></div><button class="mb-action" onclick="MissionBPSC.open(\'arena\')">Open missions →</button></section>'+originalExamPractice(...args)};
+  const originalExamPractice=anExamPractice;anExamPractice=function(...args){return '<section class="mb-analysis-link"><div><strong>Exam Mission Arena</strong><small>BPSC Modern History 78 · Others up to 50 · BPSC 20 rounds · other exams 2 rounds</small></div><button class="mb-action" onclick="MissionBPSC.open(\'arena\')">Open missions →</button></section>'+originalExamPractice(...args)};
   const origHome=renderHome;renderHome=function(){resetReader();pageVisible=false;origHome();let a=$('app');let first=a.firstElementChild;if(first)first.insertAdjacentHTML('afterend',dashboardHTML());else a.insertAdjacentHTML('afterbegin',dashboardHTML())};
   const origPick=pick;pick=function(a){let q=list[i],k=q&&key(q),prior=q&&history[k],eligible=q&&!done&&mode==='practice'&&valid(q)&&own(q.options,a)&&!(elims[k]||[]).includes(a),news=[];if(eligible)news=recordMissionAnswer(k,a===q.answer);origPick(a);if(eligible){let r=recordQuestions([{id:k,right:a===q.answer,revised:prior==='wrong'&&a===q.answer}]);if(news.length)feedback([...news,...r.news],'Mission progress recorded')}};
   const origFinish=finish;finish=function(auto=false){if(done)return;let entries=list.filter(q=>valid(q)&&own(q.options,answers[key(q)])).map(q=>({id:key(q),right:answers[key(q)]===q.answer,revised:history[key(q)]==='wrong'&&answers[key(q)]===q.answer})),total=list.filter(valid).length,id='pyq:'+hash(list.map(key)),wasTest=mode==='test',pending=S.pendingBoss,bossWeek=wasTest&&pending&&pending.hash===hash(list.map(key))?pending.week:null;origFinish(auto);if(done){if(wasTest)recordTest(id,entries,total,bossWeek);else recordQuestions(entries);resetReader()}};
