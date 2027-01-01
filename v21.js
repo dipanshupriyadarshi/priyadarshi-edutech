@@ -1757,6 +1757,62 @@ const review115=new Map();
   if(links.length)evidenceById.set(id,entry);
  }
 }
+// Source-bound annotations. Do not change a recorded answer or release a held key.
+const repairs121=new Map();
+{
+ const originals=new Map(BANK.map(q=>[q.id,q]));
+ function annotate(id,expected,answer,note,links,stem,options){
+  const q=originals.get(id),review=review115.get(id);
+  if(!q||q.answer!==answer||!q.question.startsWith(expected)||(stem&&!review))return;
+  const old=evidenceById.get(id)||geographyNotes.get(id);
+  const original=old?.original??q.explanation;
+  if(stem){q.question=stem;q.options=options}
+  const unique=new Map([...(old?.links||[]),...links].map(x=>[x[1],x]));
+  const entry={...old,original,links:[...unique.values()],text:note,notice:review?'Reference only':''};
+  if(geographyNotes.has(id))geographyNotes.set(id,entry);
+  evidenceById.set(id,entry);
+  q.explanation=(review?'Reference only · ':'')+note;
+  repairs121.set(id,{note,links,layout:!!stem})
+ }
+ annotate('M27-047','With reference to Tulsidas','D',
+ 'The paper copy restores the four options. Geetawali is not the name given for his wife in the Bihar lesson, which names Ratnavali. That lesson describes Rajapur under Banda, while some keys use the later district boundary. Check the commission key for this sitting before scoring.',
+ [['RO/ARO General Studies · paper copy, Q84','https://www.careerpower.in/blog/wp-content/uploads/2024/12/18150739/UPPSC-RO-ARO-Question-Paper-1-General-Studies-2024.pdf#page=20'],['Bihar education portal · Tulsidas','https://bepclots.bihar.gov.in/wp-content/uploads/2021/07/chapter-3.pdf#page=1']],
+ 'Which statements about Tulsidas are correct?\n1. His birthplace was Rajapur in Banda district.\n2. His wife was named Geetawali.',
+ {A:'Only statement 2',B:'Both statements',C:'Only statement 1',D:'Neither statement'});
+ annotate('G14-003','Given below are two statements','A',
+ 'Seasonal flows make storing water in tanks useful between rains. Relief and bedrock also affect irrigation. The secondary transcription lists four choices. Before scoring, verify the original paper and how its key treats the causal link.',
+ [['UP Lower Subordinate 2015 · secondary transcription','https://smritipyq.in/uppsc/indian-geography/irrigation-and-canals/q2']],
+ 'Assertion (A) · Ponds are a major irrigation source in peninsular India.\nReason (R) · Most rivers in the peninsula are seasonal.',
+ {A:'Both statements are true and R explains A',B:'Both statements are true but R does not explain A',C:'A is true and R is false',D:'A is false and R is true'});
+ annotate('O81-004','The Congress Ministries','D',
+ 'The ministries resigned over India being drawn into the Second World War without consulting Indian representatives. The three explanations in the question omit this reason. These choices were reconstructed from the embedded stem and need the original booklet for scoring.',
+ [['Commission on Centre-State Relations · vol. I','https://interstatecouncil.gov.in/wp-content/uploads/2015/06/volume1.pdf#page=74']],
+ 'Why did Congress ministries resign in 1939?',
+ {A:'Congress could not form governments in four other provinces',B:'The Congress left wing prevented the ministries from working',C:'Communal disturbances were widespread in the provinces',D:'None of these reasons'});
+ annotate('O41-004','When did Vasco-da-Gama','C','The landing at Kappad near Kozhikode on the Malabar coast marks the arrival in India in 1498. The question asks for the landing year, so use the destination rather than the start of the voyage.',[['Kerala Tourism · Kappad','https://www.keralatourism.org/malabar/kappad-beach/91']]);
+ annotate('S06-142','The power of lens','D','Lens power equals 1/f when focal length f is in metres. A converging lens with f = 0.5 m has power +2 dioptres. Watts measure the rate of energy transfer, not optical power.',[['NCERT · Light, reflection and refraction','https://www.ncert.nic.in/textbook/pdf/jesc109.pdf#page=25']]);
+ annotate('P33-004','Under which one of the following Articles','A','Article 280 provides for the Finance Commission. The President constitutes it every fifth year or earlier. Remember the distinction between setting up the Commission and its recommendations on distributing tax revenue.',[['Finance Commission of India · constitutional mandate','https://fincomindia.nic.in/about-us']]);
+ annotate('S03-033','A truck, a car','C','Each vehicle loses the same kinetic energy. For a constant opposing force, the stopping distance is the energy lost divided by the force. Thus X = Y = Z. The fourth printed comparison is illegible and must be checked.',[['NCERT · Work, energy and power','https://ncert.nic.in/textbook/pdf/keph105.pdf#page=17']]);
+ annotate('G29-042','The first railway line','B','The first passenger service between Bombay and Thane began in 1853. The wording should distinguish passenger service from earlier industrial railways. Two options also repeat 1856. Verify the paper before scoring.',[['Indian Railways · early passenger service','https://rb.indianrailways.gov.in/public/ourOrganization/public/pdf/Diary%20of%20important%20signalling%20parameters%20and%20safety%20in%20railways_3adec5a6_1762857804016.pdf#page=5']]);
+}
+const reviewGuidance={
+ 'Repeated distractor':'Compare every repeated choice with the paper scan. Do not invent replacements.',
+ 'Key needs confirmation':'Locate the exact paper, series and final commission key. Check withdrawn questions.',
+ 'Ambiguous wording':'Compare the original Hindi and English wording and any commission clarification.',
+ 'Incomplete options':'Recover the missing code or matching columns from the booklet, then verify the key.',
+ 'Map missing':'Recover the labelled figure and confirm that all markers match the answer options.',
+ 'Outdated terminology':'Confirm exam-year terminology and include the current name separately.',
+ 'Historical data':'Match the exam year, unit and geographic boundaries to the historical data table.',
+ 'Conflicting records':'Preserve both source records and check whether the final key accepts multiple answers.',
+ 'Disputed code':'Recover the original matching grid and verify the order of the code.'
+};
+function reviewTask(q){
+ const row=review115.get(q.id),patch=repairs121.get(q.id);
+ if(!row||row.release)return '';
+ if(patch?.layout)return 'Reference layout repaired. Confirm booklet and final key before release.';
+ if(repairReason(q))return 'Question and options disagree. Recover both from the same original paper.';
+ return reviewGuidance[row.reason]||'Compare with the original paper and key.'
+}
 // Only relax comparisons for audited exact snapshots. Preserve signs, operators and exponents.
 function option115(q,v){
  return review115.get(q.id)?.reason==='Distinct notation'||q.id==='S06-103'&&review115.has(q.id)
@@ -2404,22 +2460,29 @@ const holdRows=BANK.filter(q=>held.has(key(q))).map(q=>({
 add(b,'p','New V2.1 practice and mock sets exclude held items. The total includes held items with disputed keys. New Mission Arena sets also exclude holds. Saved attempts and original keys are unchanged.','p21-muted');
 for(let [v,t] of [[a.total,'Bank records'],[evidenceById.size,'Source-linked PYQs'],[a.eligible,'Single answer keys'],[reviews.length,'Original key reviews'],[restored.length,'Restored from prior holds'],[pending.length,'Prior holds still under review'],[held.size,'All holds'],[eligible.filter(safeQuestion).length,'Available for V2.1 sets'],[a.disputed,'Existing disputed keys'],[a.ids,'Duplicate IDs'],[a.missing,'Missing required content'],[a.issues.filter(i=>i.type==='Source repair').length,'Source repair queue'],[a.noExplanation,'Missing explanations'],[a.duplicateOptions,'Repeated option text'],[a.malformed,'Unusual option structure'],[a.duplicates.length,'Same stem + option groups'],[a.repeatedStems.length,'Repeated-stem groups'],[a.conflicts.length,'Conflicting eligible keys in same item'],[eligible.filter(q=>heldIds().has(key(q))).length,'Held from new V2.1 sessions'],[Object.values(flagged).filter(Boolean).length,'Manually flagged']])stat(g,String(v),t);
 const reasons115=new Map([...new Set(pending.map(q=>review115.get(q.id).reason))].sort().map(reason=>['Review · '+reason,pending.filter(q=>review115.get(q.id).reason===reason)]));
+reasons115.set('Repaired layout · verify key',pending.filter(q=>repairs121.get(q.id)?.layout));
+reasons115.set('Source notes added',BANK.filter(q=>repairs121.has(q.id)));
+reasons115.set('Short unlinked explanations',BANK.filter(q=>!evidenceById.has(q.id)&&!held.has(key(q))&&q.explanation?.trim().length<36));
+const find121=input(b,'Question ID or exam','search','',()=>draw());
+find121.oninput=()=>draw();
 let controls=row(b),out=row(b,'');let type=select(controls,'Review category',['Restored questions','Remaining reviews',...reasons115.keys(),'Original key reviews','All holds','Conflicting keys','Source repair queue','Exact repeated questions','Disputed keys','Source-linked PYQs','Missing explanations','Other structural issues','My flags'],'Remaining reviews',draw);
-btn(controls,'Export review decisions',()=>download('Edutech-review-115-'+day()+'.json',{checked:day(),records:batch.map(q=>{const r=review115.get(q.id);return{id:key(q),exam:q.exam,page:r.page,reason:r.reason,source:r.url,status:safeQuestion(q)?'Restored':'Reference only',originalKey:q.answer,originalQuestion:r.stem,originalOptions:r.opts,question:q.question,options:q.options,explanation:q.explanation}})}));
+btn(controls,'Export review decisions',()=>download('Edutech-review-115-'+day()+'.json',{checked:day(),records:batch.map(q=>{const r=review115.get(q.id);return{id:key(q),exam:q.exam,page:r.page,reason:r.reason,nextCheck:reviewTask(q),sources:evidenceById.get(q.id)?.links||[],source:r.url,status:safeQuestion(q)?'Restored':'Reference only',originalKey:q.answer,originalQuestion:r.stem,originalOptions:r.opts,question:q.question,options:q.options,explanation:q.explanation}})}));
 btn(controls,'Export hold reasons',()=>download('Edutech-holds-'+day()+'.json',{checked:day(),scope:'New V2.1 sets',records:holdRows}));
 btn(controls,'Export full audit IDs',()=>download('Edutech-question-integrity-'+day()+'.json',{checked:day(),counts:{total:a.total,sourceRepair:a.issues.filter(i=>i.type==='Source repair').length,sourceLinked:evidenceById.size,eligible:a.eligible,ids:a.ids,missing:a.missing,disputed:a.disputed,noExplanation:a.noExplanation,duplicateOptions:a.duplicateOptions,malformed:a.malformed,duplicateGroups:a.duplicates.length,repeatedStemGroups:a.repeatedStems.length,conflictGroups:a.conflicts.length,heldEligible:eligible.filter(q=>heldIds().has(key(q))).length},holdRows,heldIDs:[...heldIds()],issues:a.issues,repeated:a.duplicates.map(g=>g.map(key)),conflicts:a.conflicts.map(g=>g.map(q=>({id:key(q),answer:q.answer,answerText:q.options[q.answer]}))),flags:flagged,warning:'Structural checks only; repeated past exam questions may be intentional.'}));
 function display(q,host){let item=row(host,'p21-item');add(item,'small',key(q)+' · '+q.exam+' · '+q.topic);add(item,'strong',q.question);
 const reviewItem=review115.get(q.id);
+if(reviewTask(q))add(item,'p','Next check · '+reviewTask(q));
 if(reviewItem){
  add(item,'small','PYQ p. '+reviewItem.page+' · '+reviewItem.reason);
  if(safeQuestion(q))add(item,'strong','Restored to V2.1 practice');
  add(item,'p',Object.entries(q.options).map(([k,v])=>k+'. '+(v||'[missing]')).join('   ·   '));
  if(!geographyNotes.has(q.id)&&!evidenceById.has(q.id))add(item,'p',q.explanation);
 }
+if(!reviewItem&&!evidenceById.has(q.id)&&q.explanation)add(item,'p',q.explanation);
 if(held.has(key(q)))add(item,'strong','Reference only · '+holdRows.find(x=>x.id===key(q)).reasons.join(' · '));if(repairReason(q))add(item,'p',repairReason(q));add(item,'p',valid(q)?'Recorded answer: '+q.answer+' · '+q.options[q.answer]:'Original answer key: '+q.answer+' (not scored)');if(['Polity:P10-050','Modern History:O92-025'].includes(key(q))){add(item,'p','Source check: MPPSC 2019 final key (Set A, Q2) accepts C and D. The single-key source records are retained for historical traceability but held from new sessions.');let link=add(item,'a','Official final answer key ↗');link.href='https://mppsc.mp.gov.in/uploads/answer/SSE_Pre_2019_Final_Answer_Key_06_02_2020.pdf';link.target='_blank';link.rel='noopener noreferrer'}if(geographyNotes.has(q.id)&&!evidenceById.has(q.id))add(item,'p',q.explanation);if(evidenceById.has(q.id)){add(item,'p',q.explanation);evidenceLinks(item,q)}check(item,'Flag for manual verification',flagged[key(q)],v=>{flagged[key(q)]=v;write('qualityFlags',flagged)})}
-function draw(){out.replaceChildren();let arr=type.value==='Conflicting keys'?a.conflicts:type.value==='Exact repeated questions'?a.duplicates:null;
-if(arr){add(out,'p',arr.length+' groups; grouped by normalized stem and option texts, regardless of choice order.','p21-muted');let j=0;function more(){for(const group of arr.slice(j,j+15)){let item=row(out,'p21-item');add(item,'strong',group.length+' source records');group.forEach(q=>display(q,item))}j+=15;if(j<arr.length){let b=btn(out,'More groups',()=>{b.remove();more()})}}more()}
-else{let pool=reasons115.has(type.value)?reasons115.get(type.value):type.value==='Restored questions'?restored:type.value==='Remaining reviews'?pending:type.value==='Original key reviews'?reviews:type.value==='All holds'?BANK.filter(q=>held.has(key(q))):type.value==='Source repair queue'?BANK.filter(repairReason):type.value==='Source-linked PYQs'?BANK.filter(q=>evidenceById.has(q.id)):type.value==='My flags'?BANK.filter(q=>flagged[key(q)]):type.value==='Disputed keys'?BANK.filter(q=>!valid(q)):type.value==='Missing explanations'?BANK.filter(q=>!q.explanation?.trim()):[...new Set(a.issues.filter(x=>!['Disputed/unscored key','Missing explanation'].includes(x.type)).map(x=>qsById.get(x.id)).filter(Boolean))];add(out,'p',pool.length+' records','p21-muted');let j=0;function more(){pool.slice(j,j+30).forEach(q=>display(q,out));j+=30;if(j<pool.length){let b=btn(out,'More records',()=>{b.remove();more()})}}more()}}
+function draw(){out.replaceChildren();const query=find121.value.trim().toLowerCase(),matches=q=>!query||[key(q),q.exam,q.question].join(' ').toLowerCase().includes(query);let arr=type.value==='Conflicting keys'?a.conflicts:type.value==='Exact repeated questions'?a.duplicates:null;
+if(arr){arr=arr.filter(group=>group.some(matches));add(out,'p',arr.length+' groups; grouped by normalized stem and option texts, regardless of choice order.','p21-muted');let j=0;function more(){for(const group of arr.slice(j,j+15)){let item=row(out,'p21-item');add(item,'strong',group.length+' source records');group.forEach(q=>display(q,item))}j+=15;if(j<arr.length){let b=btn(out,'More groups',()=>{b.remove();more()})}}more()}
+else{let pool=reasons115.has(type.value)?reasons115.get(type.value):type.value==='Restored questions'?restored:type.value==='Remaining reviews'?pending:type.value==='Original key reviews'?reviews:type.value==='All holds'?BANK.filter(q=>held.has(key(q))):type.value==='Source repair queue'?BANK.filter(repairReason):type.value==='Source-linked PYQs'?BANK.filter(q=>evidenceById.has(q.id)):type.value==='My flags'?BANK.filter(q=>flagged[key(q)]):type.value==='Disputed keys'?BANK.filter(q=>!valid(q)):type.value==='Missing explanations'?BANK.filter(q=>!q.explanation?.trim()):[...new Set(a.issues.filter(x=>!['Disputed/unscored key','Missing explanation'].includes(x.type)).map(x=>qsById.get(x.id)).filter(Boolean))];pool=pool.filter(matches);add(out,'p',pool.length+' records','p21-muted');let j=0;function more(){pool.slice(j,j+30).forEach(q=>display(q,out));j+=30;if(j<pool.length){let b=btn(out,'More records',()=>{b.remove();more()})}}more()}}
 draw()}
 function customTest(){let[d,b]=dialog('Custom practice & mock centre','Build a session from eligible existing PYQs. Structurally incomplete records, repeated option text and directly conflicting keys are held out of new V2.1 sessions pending source review. Optional deduplication affects only this session; originals remain intact.');
 let r=row(b),out=row(b,''),sub=select(r,'Subject',['All subjects',...bySub.keys()],'All subjects',reloadTopic),topic=select(r,'Topic',['All topics'],'All topics',draw),scope=select(r,'Question selection',['All eligible','Latest wrong','Unanswered','Bookmarked','Due revision'],'All eligible',draw),year=select(r,'Exam year',['All years',...Array.from(new Set(eligible.map(q=>analyticsYear(q)))).filter(x=>/^\d{4}$/.test(x)).sort().reverse()],'All years',draw);
@@ -2848,7 +2911,7 @@ function ready3(){
  stat(cards,String(due.length),'Due for revision · screened PYQs');
  stat(cards,latest?Number(latest.score).toFixed(2)+' / '+latest.n:'—',latest?'Latest mock · '+latest.date:'No completed mock yet');
  meter(b,Math.floor((x.sec||0)/60),prefs.minutes||90,'Study minutes today');
- meter(b,x.n||0,prefs.questions||30,'PYQ attempts today');
+ meter(b,x.n||0,prefs.questions||30,'Personal study goal · all PYQ attempts');
  const wrong=eligible.filter(q=>existingStatus(q)==='wrong'&&safeQuestion(q)),repeat=wrong.filter(q=>{let a=attempts[key(q)];return a&&a.n-a.r>=2});
  const rec=due.length?due:repeat.length?repeat:wrong.length?wrong:eligible.filter(q=>!existingStatus(q)&&safeQuestion(q));
  const actions=row(b,'v3-bar');
@@ -2861,8 +2924,13 @@ function ready3(){
  meter(b,mastered,screened.length,'Repeat accuracy · at least two correct attempts and latest correct')
  const getReview=get3("pe.v2.review",{});const active=screened.filter(q=>getReview[key(q)])
  if(active.length)meter(b,active.length-due.length,active.length,'Scheduled reviews not yet due')
- const score=100*(ch.done/ch.total+mastered/Math.max(1,screened.length)+c.r/Math.max(1,c.answered))/3
- add(b,'p','Study readiness · '+Math.round(score)+'/100 · Mean of chapter coverage, mastery and latest PYQ accuracy. Unattempted metrics count as zero.')
+ const scoreRow=add(b,'p','Calculating study readiness…');
+ const challengeRow=add(b,'p','');
+ import('./road.js').then(({studyIndicator})=>{
+  const result=studyIndicator();
+  scoreRow.textContent='Study readiness · '+result.label;
+  challengeRow.textContent=result.daily+' · Extra practice counts toward distance only.'
+ }).catch(()=>{scoreRow.textContent='Study readiness unavailable. Reopen after updating the app.'})
  btn(actions,'Backlog & focus',()=>jump(d,()=>[...root.querySelectorAll('button')].find(x=>x.textContent==='Today & focus')?.click()))
  const weak=ranked().filter(x=>x.c.w).slice(0,3)
  if(weak.length)add(b,'p','Priority topics · '+weak.map(x=>x.g.topic+' ('+x.c.w+' wrong)').join(' · '))
@@ -3061,17 +3129,19 @@ function study3(tools,k,s){
 function warRoom(){
  const [d,b]=dialog('BPSC Exam War Room','Your personal target date. Change it to match your exam. Countdown runs to the start of that day in India.')
  const dateKey='pe.v5.BPSC.exam'
- let target=get3(dateKey,'')||get3('pe.v2.prefs',{}).goal||'2027-01-17'
+ let target=get3(dateKey,'')||get3('pe.v2.prefs',{}).goal||''
  const r=row(b),out=add(b,'section',''),clock=add(out,'h3'),body=add(out,'div')
- const field=input(r,'Target date','date',target,v=>{if(!v)return;target=v;try{localStorage.setItem(dateKey,JSON.stringify(v))}catch{alert('Date is temporary. Storage unavailable.')}draw()})
+ const field=input(r,'Target date','date',target,v=>{target=v;try{localStorage.setItem(dateKey,JSON.stringify(v))}catch{alert('Date is temporary. Storage unavailable.')}draw()})
  const period=select(r,'Revision mode',['Auto','15 days','7 days','24 hours'],'Auto',()=>draw())
  function tick(){
+  if(!target){clock.textContent='Choose your exam date';return}
   const t=Math.ceil((Date.parse(target+'T00:00:00+05:30')-Date.now())/1000)
   clock.textContent=t>0?Math.floor(t/86400)+' days · '+[Math.floor(t/3600)%24,Math.floor(t/60)%60,t%60].map(v=>String(v).padStart(2,'0')).join(':'):t>-86400?'Exam day':'Update your target date'
  }
  const timer=setInterval(tick,1000);d.addEventListener('close',()=>clearInterval(timer))
  function draw(){
   tick();body.replaceChildren()
+  if(!target){add(body,'p','Set your own target date to build this revision plan.');return}
   const days=Math.max(1,Math.ceil((Date.parse(target)-Date.parse(day()))/86400000))
   const span=Math.min(days,period.value==='Auto'?days:period.value==='24 hours'?1:parseInt(period.value))
   const ch=chapterStats(generalNotes),left=Math.max(0,ch.total-ch.done),today=get3('pe.v2.days',{})[day()]||{}
