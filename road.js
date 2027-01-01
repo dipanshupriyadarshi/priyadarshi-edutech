@@ -75,13 +75,16 @@ function progress(state,date){
   }
  }
  const plan=state.arena?.plan;
- if(plan?.date===date)for(const t of Object.values(plan.subjects)){check+=Object.keys(t.answers).length;target+=t.ids.length}
+ if(plan?.date===date)for(const t of Object.values(plan.subjects||{})){
+  const ids=Array.isArray(t.ids)?t.ids:[];
+  check+=ids.filter(id=>typeof t.answers?.[id]==='boolean').length;target+=ids.length
+ }
  const mocks=new Set(Object.keys(state.bosses||{}).map(x=>x.slice(-10)));
  for(const [k,d] of Object.entries(days))if(k<=date&&Object.values(d.tests||{}).some(t=>t.total===50&&t.attempted===50)){
   const day=new Date(k+'T00:00:00Z');day.setUTCDate(day.getUTCDate()-(day.getUTCDay()+6)%7);mocks.add(day.toISOString().slice(0,10))
  }
  const {level}=route(total);
- return {total,today,right,check,target,nitro:today>0&&right/today>=.9,best,level,boost:today>0&&right/today>.8,mocks:mocks.size,fuel:Math.min(100,today/5+20*mocks.size)};
+ return {total,today,right,check,target,nitro:today>0&&right/today>=.9,best,level,boost:today>0&&right/today>.8,mocks:mocks.size,fuel:target?Math.floor(100*check/target):0};
 }
 function repairs(date){
  if(typeof BANK==='undefined'||typeof key!=='function')return 0;
@@ -303,7 +306,7 @@ function missionStats(state,date,p){
  ['Pace',5,timed>=10&&sec>0?Math.min(1,48*timed/sec):null]
  ];
  const weight=marks.reduce((a,[,w,r])=>a+(r==null?0:w),0);
- const score=weight&&answers?Math.round(100*marks.reduce((a,[,w,r])=>a+w*(r||0),0)/weight):null;
+ const score=weight&&count>=30&&tests.length?Math.round(100*marks.reduce((a,[,w,r])=>a+w*(r||0),0)/weight):null;
  const sunday=new Date(date+'T00:00:00Z').getUTCDay()===0;
  let seed=today,all=[...fresh,...rest];
  for(let i=0;i<Math.min(120,all.length);i++){
@@ -327,21 +330,31 @@ function missionStats(state,date,p){
  const recent=Object.entries(days[date]?.q||{}).filter(([k])=>!k.startsWith('daily-test:'));
  let chain=0;
  for(const [,v] of recent)chain=v&1?chain+1:0;
- return {prior,weak,marks,score,weight,active,tasks,due:due.length,chain,tests:tests.length,hasPrior:!!days[yesterday]}
+ return {prior,weak,marks,score,weight,count,active,tasks,due:due.length,chain,tests:tests.length,hasPrior:!!days[yesterday]}
 }
+function scoreLabel(s){
+ if(!s.count)return 'Awaiting practice';
+ if(s.score==null)return 'Building evidence · '+s.count+' distinct PYQs · '+s.tests+' mocks. Needs 30 PYQs and one submitted mock of 50+ questions.';
+ return (s.count<100||s.tests<3||s.weight<100?'Provisional · ':'')+s.score+'/100 · '+s.count+' distinct PYQs · '+s.tests+' mocks · '+s.weight+'% of weights available'
+}
+export function studyIndicator(){
+ const date=localDate(),state=read('priyadarshiMissionBPSC.v1'),p=progress(state,date);
+ return {label:scoreLabel(missionStats(state,date,p)),daily:assignedLabel(p)}
+}
+function assignedLabel(p){return p.target?'Daily Challenge · '+p.check+'/'+p.target+(p.check===p.target?' · Complete':''):'Open Mission Arena for today’s assignment'}
 function rivals(p,stats){
- const target=p.target||500,scale=Math.max(1,target,p.today,stats.prior);
- const z=n=>5.35+Math.max(-2.5,26*(n-p.today)/scale);
- const refs=[[-3.62,z(target),0,0,'#31ee9a']];
- if(stats.hasPrior)refs.push([3.62,z(stats.prior),0,1,'#f8faff']);
+ // Green compares assigned work. White compares total distance with yesterday.
+ const refs=[];
+ if(p.target)refs.push([-3.62,5.35+26*(1-p.check/p.target),0,0,'#31ee9a']);
+ if(stats.hasPrior)refs.push([3.62,5.35+Math.max(-2.5,26*(stats.prior-p.today)/Math.max(1,p.today,stats.prior)),0,1,'#f8faff']);
  return refs
 }
 function racers(get,p,stats){
- const goal=p.target||500,prior=stats.prior,max=Math.max(goal,p.today,prior,1);
- get('#raceText').textContent=(p.today>=goal?'Goal reached · '+fmt(p.today-goal)+' extra':fmt(goal-p.today)+' to goal')+
- (stats.hasPrior?' · '+(p.today>=prior?'+':'')+fmt(p.today-prior)+' vs yesterday':' · No record yesterday');
+ const goal=p.target,prior=stats.prior,max=Math.max(goal,p.today,prior,1);
+ get('#raceText').textContent=assignedLabel(p)+(goal&&p.check<goal?' · '+fmt(goal-p.check)+' remaining':'')+
+ (stats.hasPrior?' · All practice '+(p.today>=prior?'+':'')+fmt(p.today-prior)+' vs yesterday':' · No record yesterday');
  const lanes=get('#lanes');lanes.replaceChildren();
- for(const [label,n,color] of [['You',p.today,'#ff735e'],['Daily goal',goal,'#52e6b0'],['Yesterday',prior,'#eef6ff']]){
+ for(const [label,n,color] of [['Assigned',p.check,'#ff735e'],['Target',goal,'#52e6b0'],['All today',p.today,'#ffbf68'],['Yesterday',prior,'#eef6ff']]){
   const row=document.createElement('div');row.className='track';
   row.innerHTML='<span>'+label+'</span><div><i></i></div><b>'+fmt(n)+'</b>';
   const car=row.querySelector('i');car.style.color=color;car.style.left='calc('+n/max*100+'% - '+n/max*32+'px)';lanes.append(row)
@@ -353,7 +366,7 @@ function adviser(get,stats,p,exit){
   const row=document.createElement('div');row.className='rating';
   row.innerHTML='<span>'+label+' · '+w+'%</span><progress max="100" value="'+Math.round((v||0)*100)+'"></progress><b>'+(v==null?'—':Math.round(v*100)+'%')+'</b>';out.append(row)
  }
- get('#score').textContent=stats.score==null?'Awaiting practice':stats.score+'/100 · '+stats.weight+'% of score weights available';
+ get('#score').textContent=scoreLabel(stats);
  const weak=stats.weak;
  get('#coach').textContent=[stats.due?stats.due+(stats.due===1?' review due.':' reviews due.'):'',weak?'Focus on '+weak.title+' ('+weak.ok+'/'+weak.n+' first answers correct).':'Weak topics appear after 10 distinct answers in a topic.',stats.active+' of 7 daily targets complete.',stats.tests?'':'Take a 50-question mock for mock accuracy.'].filter(Boolean).join(' ');
  const buttons=get('#runs');buttons.replaceChildren();
@@ -606,9 +619,10 @@ export function mountRoad(host){
  function save(){try{localStorage.setItem(garage,JSON.stringify({...prefs,paint,sport}))}catch{get('#notice').textContent='Garage preferences are temporary on this device.'}}
  root.innerHTML='<style>'+style+'</style>'+ `
  <article aria-label="Road to Success">
- <header><div><small>Mission BPSC &nbsp; / &nbsp; Road to Success 3.0</small><h2 id="city"></h2></div>
+ <header><div><small>Mission BPSC &nbsp; / &nbsp; Road to Success 3.1</small><h2 id="city"></h2></div>
  <div class="tools"><span id="engine"></span><button id="play"></button><button id="full">Full screen</button></div></header>
- <div class="scene"><canvas aria-label="Bihar highway with your car"></canvas>
+ <div class="row guide" id="shortcuts"><b id="assigned"></b><div class="tools"><button id="arena4" class="primary">Daily Challenge →</button><button id="rev4">Revision</button><button id="toggle4" aria-expanded="true">Collapse game</button></div></div>
+ <div id="game4"><div class="scene"><canvas aria-label="Bihar highway with your car"></canvas>
  <div class="hud"><small>Journey</small><div><strong id="km"></strong> km</div><span id="week"></span></div>
  <div class="speed"><small id="turbo">Parked</small><div><strong id="mph">0</strong> km/h</div><span id="fuel"></span></div></div>
  <div class="info"><div class="row"><b id="daily"></b><span id="next"></span></div>
@@ -629,13 +643,13 @@ export function mountRoad(host){
  <div><small>Exam clock</small><b id="clock"></b><span id="pace"></span></div>
  </div>
  <div class="row guide"><b id="gps"></b><button id="go">Plan journey</button></div>
- <div class="grid3">
- <section><small>Race against yourself</small><h3>Today’s PYQs</h3><div id="lanes"></div><div id="raceText"></div><p>Choose Self race for a green target car and a white car for yesterday when available. Your car holds the centre lane. The comparison includes all Mission PYQs.</p><p id="chain"></p>
+ <details id="coaching"><summary>Self race · Exam readiness · Study co-pilot</summary><div class="grid3">
+ <section><small>Race against yourself</small><h3>Today’s PYQs</h3><div id="lanes"></div><div id="raceText"></div><p>Choose Self race for a green target car and a white car for yesterday when available. Your car holds the centre lane. Green uses assigned answers only. White compares all distinct attempts. Extra practice adds distance, never challenge credit.</p><p id="chain"></p>
  <details><summary>Exam readiness</summary><h3 id="score"></h3><div id="ratings"></div>
- <p>Practice indicator only. Missing measures are excluded and available weights are rescaled. Coverage and accuracy use recorded eligible attempts. Mastery uses tracked revision items. Mock accuracy uses up to five recent tests of at least 50 questions. Consistency counts completed targets over seven days. Pace compares average active time with 48 seconds after 10 timed attempts.</p></details></section>
+ <p>Practice indicator only. Scores start after 30 distinct PYQs and one 50+ question mock. Provisional until 100 PYQs, three mocks and all measures. Missing measures are excluded and available weights are rescaled. Coverage and accuracy use recorded eligible attempts. Mastery uses tracked revision items. Mock accuracy uses up to five recent tests of at least 50 questions. Consistency counts completed targets over seven days. Pace compares average active time with 48 seconds after 10 timed attempts.</p></details></section>
  <section><small>Study co-pilot</small><h3>Next challenge</h3><p id="coach"></p><div id="runs"></div><p>Gold suggests the next session. Timed sets use test mode. Other challenges open practice. Replays earn no extra distance for the same PYQ today.</p></section>
  </div>
- <details id="stops"><summary>Destination scenes · Bihar</summary><div class="tools"><select aria-label="Reached destination" id="place"></select><button id="replay">Replay arrival</button></div><div id="arrival"></div><p>Original illustrations of the journey. Reach each stop to unlock its scene.</p></details>
+ </details><details id="stops"><summary>Destination scenes · Bihar</summary><div class="tools"><select aria-label="Reached destination" id="place"></select><button id="replay">Replay arrival</button></div><div id="arrival"></div><p>Original illustrations of the journey. Reach each stop to unlock its scene.</p></details>
  <details id="journey"><summary>Bihar journey map</summary>
  <div class="route"><div><div id="map" aria-label="Bihar route"></div><p>Illustrative route · Gold ring marks your position. Select a stop to check the distance.</p></div>
  <div><p id="pin" aria-live="polite"></p><ol></ol></div></div></details>
@@ -654,11 +668,12 @@ export function mountRoad(host){
  <div id="perks"></div><p id="balance"></p>
  <p>Road credits unlock equipment automatically. Each 100 lifetime PYQs earns one credit. Your Mission coins stay in the Arena. Model and paint controls are beside the steering buttons.</p></details>
  <details><summary>How the journey works</summary>
- <p>Today’s first answer per PYQ sets accuracy. Fuel adds 20 points per qualifying mock week to today’s progress toward 500. Revision health is the share of tracked questions mastered or scheduled for later. Due questions lower it until reviewed.</p>
+ <p>Today’s first answer per PYQ sets accuracy. Fuel measures assigned answers divided by today’s target. All distinct Mission practice adds distance. Revision health is the share of tracked questions mastered or scheduled for later. Due questions lower it until reviewed.</p>
  <p>Every distinct Mission PYQ answered today adds 0.1 km. Repeat it tomorrow for fresh credit. Daily test papers are excluded. Driving replays your progress without adding distance. Your car parks on days without answers.</p>
  <p>500 PYQs = 50 km · 350 km per checkpoint. Bhagalpur is halfway between Darbhanga and Bodh Gaya. Reaching BIPARD at 13,500 km is a game milestone. A 7-day Mission streak unlocks the GT. A 30-day streak opens the monsoon night drive.</p>
- <p>Above 80% today unlocks turbo. Each week with a completed 50-question mock or Boss Battle adds 20 fuel points, capped at 100. Improving on first attempts in a weak topic earns the gold spoiler. Complete a Smart Revision cycle for a trophy.</p>
- <p id="notice"></p></details></article>`;
+ <p>Above 80% today unlocks turbo. Completed 50-question mocks and Boss Battles earn a weekly badge. Improving on first attempts in a weak topic earns the gold spoiler. Complete a Smart Revision cycle for a trophy.</p>
+ <p id="notice"></p></details></div></article>`;
+ get('#coaching').open=!matchMedia('(max-width:760px)').matches;
  const canvas=get('canvas'),c=canvas.getContext('2d'),model=get('#model'),weather=get('#weather');
  get('#color').selectedIndex=colors.indexOf(paint);
  const kit={model:0,plate:'BR 01 BPSC',rims:'#d4e8ef',stripe:false,cockpit:false};
@@ -693,7 +708,7 @@ export function mountRoad(host){
   }
  }
  function planning(){
-  const fallback=read('pe.v2.prefs').goal;
+  const saved=read('pe.v5.BPSC.exam'),fallback=typeof saved==='string'?saved:read('pe.v2.prefs').goal;
   const goal=prefs.exam||fallback||'';
   exam.value=Number.isFinite(dayStamp(goal))?goal:'';
   buffer.value=String([7,14,30].includes(prefs.reserve)?prefs.reserve:0);
@@ -761,16 +776,16 @@ export function mountRoad(host){
   date=localDate();const state=snapshot=read('priyadarshiMissionBPSC.v1');
   p=progress(state,date);upgrade=repairs(date);trophy=Object.keys(read('pe.v2.mastery117')).length;
   const {total,today,level,best,boost}=p,{finish,span,earned}=route(total);
-  customize();instruments();expedition();
+  get('#assigned').textContent=assignedLabel(p);customize();instruments();expedition();
   if(best>=30&&weather.options.length===4)weather.add(new Option('Monsoon night','storm'));
   get('#city').textContent=finish?'🏆 '+cities[level]+' · Finish':cities[level]+' → '+cities[level+1];
   get('#km').textContent=(total/10).toLocaleString('en-IN',{maximumFractionDigits:1});
   get('#week').textContent='Checkpoint '+Math.floor(total/3500);
   get('#fuel').textContent='Fuel '+Math.floor(p.fuel)+'%';
-  get('#daily').textContent='Today · '+today+' PYQs  /  '+(today/10).toFixed(1)+' km';
+  get('#daily').textContent='All practice · '+today+' PYQs  /  '+(today/10).toFixed(1)+' km';
   get('#next').textContent=finish?'BIPARD reached':((span-earned)/10).toLocaleString('en-IN')+' km to '+cities[level+1];
   get('progress').max=span;get('progress').value=earned;
-  get('#status').textContent=(today?Math.round(100*p.right/today)+'% accuracy · ':'')+'Daily challenge '+p.check+' · Best streak '+best+' days'+(p.nitro?' · Nitro unlocked':boost?' · Turbo unlocked':'');
+  get('#status').textContent=(today?Math.round(100*p.right/today)+'% accuracy · ':'')+assignedLabel(p)+' · Best streak '+best+' days'+(p.nitro?' · Nitro unlocked':boost?' · Turbo unlocked':'');
   get('#awards').textContent=(upgrade?'Gold spoiler · ':'')+'🏆 '+trophy+' mastered · '+p.mocks+' mock weeks';
 
   if(total!==seen){drive=today&&!reduced&&!prefs.paused?12:0;seen=total}
@@ -788,7 +803,7 @@ export function mountRoad(host){
  }
  function render(){
   cancelAnimationFrame(frame);
-  if(!visible||!el.isConnected||document.hidden)return;
+  if(!visible||!el.isConnected||document.hidden||get('#game4').hidden)return;
   const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
   const ratio=Math.min(devicePixelRatio||1,1.75);
   if(canvas.width!==Math.round(w*ratio)||canvas.height!==Math.round(h*ratio)){
@@ -808,25 +823,33 @@ export function mountRoad(host){
  function steer(dir){if(kit.race)return;lane=clamp(lane+dir,-1,1);if(reduced)x=lane;render()}
  get('#left').onclick=()=>steer(-1);get('#right').onclick=()=>steer(1);
  root.onkeydown=e=>{if(!['SELECT','INPUT'].includes(e.target.tagName)&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();steer(e.key==='ArrowLeft'?-1:1)}};
- get('#play').onclick=()=>{drive=drive?0:12;prefs.paused=!drive;save();update()};
+ get('#play').onclick=()=>{fold(false);drive=drive?0:12;prefs.paused=!drive;save();update()};
  get('#color').onchange=e=>{paint=colors[e.target.selectedIndex];save();render();studio()};
  model.onchange=()=>{prefs.model=model.selectedIndex;showroom()};
  weather.onchange=()=>{scene=weather.value;update()};
+ function fold(flag){
+  get('#game4').hidden=flag;get('#toggle4').textContent=flag?'Show game':'Collapse game';
+  get('#toggle4').setAttribute('aria-expanded',String(!flag));if(flag)cancelAnimationFrame(frame);else render()
+ }
+ get('#toggle4').onclick=()=>{prefs.folded=!get('#game4').hidden;fold(prefs.folded);save()};
+ get('#arena4').onclick=()=>get('#study').click();
+ get('#rev4').onclick=async()=>{await exit();[...host.querySelectorAll('button')].find(b=>b.textContent.trim()==='Smart revision & mastery')?.click()};
  function full(){get('#full').textContent=document.fullscreenElement===el||el.classList.contains('wide')?'Exit full screen':'Full screen'}
  async function exit(){el.classList.remove('wide');if(document.fullscreenElement===el)await document.exitFullscreen();full()}
  get('#full').onclick=async()=>{
   if(document.fullscreenElement===el||el.classList.contains('wide'))return exit();
+  fold(false);
   try{await el.requestFullscreen()}catch{el.classList.add('wide')}full()
  };
  el.onfullscreenchange=full;
  root.addEventListener('keydown',e=>{if(e.key==='Escape')exit()});
  get('#study').onclick=async()=>{await exit();arena.querySelector('.mb-open')?.click()};
- refresh();arena.after(el);
+ refresh();arena.after(el);fold(!!prefs.folded);
  const resize=new ResizeObserver(render);resize.observe(canvas);const fit=new ResizeObserver(studio);fit.observe(get("#studio"));
  const io=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible&&date!==localDate())refresh();else render()});io.observe(el);
  function wake(){if(document.hidden)cancelAnimationFrame(frame);else refresh()}
  document.addEventListener('visibilitychange',wake);
- const clock=setInterval(()=>{if(!document.hidden&&visible){if(date!==localDate())refresh();else update()}},60000);
+ const clock=setInterval(()=>{if(!document.hidden){if(date!==localDate())refresh();else if(visible)update()}},60000);
  function sync(e){if(['pe.v2.review','pe.v2.mastery117','pe.v2.prefs','priyadarshiMissionBPSC.v1'].includes(e.key))refresh()}
  window.addEventListener('storage',sync);
  const cleanup=new MutationObserver(()=>{if(!el.isConnected){
