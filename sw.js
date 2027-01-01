@@ -1,5 +1,5 @@
 /* Serve the installed shell immediately. Refresh in the background. */
-const SHELL='pe-v2-shell-20270101-119',OFFLINE='pe-v2-offline-v1';
+const SHELL='pe-v2-shell-20270101-120-current',OFFLINE='pe-v2-offline-v1';
 const files=['evidence.js','studyHub.js','testReview.js','sheet.js','day19-practice.js','focus96.js','portraits0.webp','portraits1.webp','portraits2.webp','portraits3.webp','portraits4.webp','portraits5.webp','inspiration.js','authors.webp','history/pdf.js','history/worker.js','watermark.js','history/export.js','library9.js','road.js','dashboard8.js','omr.js','savePDF.js','reset.html','./','favicon.ico','favicon.svg','favicon-32.png','apple-touch-icon.png','economy/languages.js','reading.js','daily-questions.js','day17-practice.js','endgame-tests.js','endgame.js','v2.js','studyPlan.js','readerPlus.js','flashcards.js','study4.js','hindi.js','v21.js','portal-switch.js','economy-entry.js','offline.js','manifest.webmanifest','icon-192.png','icon-512.png','edutech-assets/item129.jpeg','edutech-assets/item1.ttf','edutech-assets/item2.ttf','edutech-assets/item3.ttf','edutech-assets/item4.ttf','edutech-assets/item5.ttf','edutech-assets/item6.ttf'];
 const economyFiles=['economy/','economy/Priyadarshi_Edutech_Economy.pdf','economy/Curve_1.pdf','economy/Curve_2.pdf','economy/Curve_3.pdf','economy/Curve_4.pdf','economy/Curve_5.pdf','economy/Economy_All_Curves.pdf'];
 
@@ -19,12 +19,12 @@ const pdfs=economyFiles.slice(1).map(href);
 let opened;
 const shell=()=>opened??=caches.open(release).catch(err=>{opened=null;throw err});
 // Keep the dashboard layout and its dynamically imported card on the same release.
-const layoutKeys=new Set(['economy/languages.js','evidence.js','studyHub.js','testReview.js','sheet.js','day19-practice.js','endgame-tests.js','endgame.js','omr.js','reading.js','road.js','dashboard8.js','inspiration.js','focus96.js','offline.js','flashcards.js','v21.js','library9.js'].map(href));
+const layoutKeys=new Set(['portal-switch.js','economy/languages.js','evidence.js','studyHub.js','testReview.js','sheet.js','day19-practice.js','endgame-tests.js','endgame.js','omr.js','reading.js','road.js','dashboard8.js','inspiration.js','focus96.js','offline.js','flashcards.js','v21.js','library9.js'].map(href));
 const source=key=>layoutKeys.has(key)?key+'?layout='+release:key;
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const c=await shell();
  // Reuse only unchanged resources from the exact previous release.
- const previous='pe-v2-shell-20261230-110'
+ const previous='pe-v2-shell-20270101-119'
  const installed=await caches.keys();
  const prior=[SHELL,previous+'-recovery91',previous].find(k=>installed.includes(k));
  const old=prior?await caches.open(prior):null
