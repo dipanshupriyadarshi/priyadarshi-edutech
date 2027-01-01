@@ -28,6 +28,11 @@
     if(active){el.className='pe-exam-active';el.setAttribute('aria-current','page')}else{el.href=url;const arrow=document.createElement('span');arrow.textContent='→';arrow.setAttribute('aria-hidden','true');el.append(arrow)}
     nav.append(el);
   });
+  if(!rrb){
+    const student=document.createElement('a');
+    student.href='./student.html';student.textContent='Student profile';
+    nav.append(student);
+  }
   header.after(nav);
   const foot=document.querySelector('body > footer');
   if(foot && !rrb && !foot.querySelector('.pe-policy-links')){
@@ -59,4 +64,5 @@ window.peSummaryTools=function(host,exam,counts){
  file.onchange=async()=>{try{const f=file.files[0];if(!f||f.size>4096)throw Error();const x=JSON.parse(await f.text());if(!check(x))throw Error();const {version,exam,time,completed,total,correct,answered}=x;localStorage.setItem(id,JSON.stringify({version,exam,time,completed,total,correct,answered}));show(x)}catch{out.textContent='Could not load summary. Use a valid '+other+' progress file and enable local storage.'}finally{file.value=''}};
  elem('button','Remove imported summary').onclick=()=>{if(confirm('Remove only the imported summary from this device?')){localStorage.removeItem(id);out.textContent='Imported summary removed.'}};
 };
+
 
