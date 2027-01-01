@@ -47,15 +47,37 @@ for(let e of ['pointerdown','keydown','scroll','touchstart'])document.addEventLi
 window.addEventListener('pagehide',flush);document.addEventListener('visibilitychange',flush);
 const intervals=[1,3,7,15,30],reasons=['Unclassified','Conceptual mistake','Careless error','Elimination mistake','Two close options','Missing fact','Incorrect guess'];
 function details(q){return attempt[key(q)]??={sec:0}}
-function due(){return Object.entries(review).filter(([k,v])=>questions.has(k)&&v.due<=date()).sort((a,b)=>a[1].due.localeCompare(b[1].due)).map(([k])=>questions.get(k))}
+function due(){return Object.entries(review).filter(([k,v])=>questions.has(k)&&v.due<=date()&&(!window.PriyadarshiV21?.canReview||window.PriyadarshiV21.canReview(k))).sort((a,b)=>a[1].due.localeCompare(b[1].due)).map(([k])=>questions.get(k))}
+const mastery117=get('mastery117',{});
 function schedule(q,weak,m){
- let k=key(q),old=review[k];if(!old&&!weak)return;
- if(!weak&&old.due>date())return;
- let step=weak?0:(old?.step??-1)+1;
- if(step>=intervals.length){delete review[k];return}
- review[k]={step,due:date(intervals[step]),reason:old?.reason||'Unclassified'};
+ const k=key(q),old=review[k],todayKey=date();
+ if(weak&&mastery117[k]){delete mastery117[k];put('mastery117',mastery117)}
+ if(!weak&&!old)return;
+ if(!weak&&old.due>todayKey)return;
+ const step=weak?0:(old.step??0)+1;
+ if(step>=intervals.length){
+  mastery117[k]=todayKey;put('mastery117',mastery117);delete review[k];return
+ }
+ const anchor=weak?todayKey:old.anchor;
+ let due=date(intervals[step]-(!weak?intervals[step-1]:0));
+ if(anchor){
+  const d=new Date(anchor+'T00:00:00Z');
+  if(Number.isFinite(d.getTime())){
+   d.setUTCDate(d.getUTCDate()+intervals[step]);
+   due=d.toISOString().slice(0,10);
+  }
+ }
+ // A late review can earn one checkpoint per calendar day.
+ if(due<=todayKey)due=date(1);
+ review[k]={step,anchor,due,reason:old?.reason||'Unclassified'};
  if(m?.conf==='Guess'&&answers[k]!==q.answer&&!old?.reason)review[k].reason='Incorrect guess';
 }
+window.PEQueueReview117=k=>{
+ if(!questions.has(k)||review[k]||mastery117[k]||!window.PriyadarshiV21?.canReview(k))return false;
+ review[k]={step:0,anchor:date(),due:date(1),reason:'Unclassified'};
+ if(put('review',review))return true;
+ delete review[k];return false;
+};
 function record(q){
  let k=key(q),m=details(q),a=answers[k];if(!valid(q)||!a||m.logged)return;
  m.logged=true;let correct=a===q.answer,x=today();x.n++;if(x.restart)x.afterReset=true;if(correct)x.right++;
@@ -69,7 +91,7 @@ setInterval(()=>{
 },1000);
 window.addEventListener('scroll',()=>{if(readKey&&($s('.daily-reader')||$s('#noteContent'))){positions[readKey]=window.scrollY;dirty=true}},{passive:true});
 function dialog(title){let d=node('dialog','v2-dlg'),h=row(d);text(h,title,'h2');button(h,'Close',()=>d.close());let body=row(d,'v2-body');document.body.append(d);d.onclose=()=>d.remove();d.showModal();return [d,body]}
-function launch(d,qs,test=false){if(!qs.length)return;if(session?.ids?.length&&!session.done&&!confirm('Replace the unfinished PYQ session? Existing bookmarks, progress and history stay saved.'))return;d.close();begin(test?'test':'practice',qs,test?Math.max(1,Math.ceil(qs.length*.8)):0,1/3);window.scrollTo(0,0)}
+function launch(d,qs,test=false){if(window.PriyadarshiV21?.canReview)qs=qs.filter(q=>window.PriyadarshiV21.canReview(key(q)));if(!qs.length){alert('No eligible questions for practice.');return}if(session?.ids?.length&&!session.done&&!confirm('Replace the unfinished PYQ session? Existing bookmarks, progress and history stay saved.'))return;d.close();begin(test?'test':'practice',qs,test?Math.max(1,Math.ceil(qs.length*.8)):0,1/3);window.scrollTo(0,0)}
 window.peStudyReason4=(k,reason)=>{
  if(!questions.has(k)||!reasons.includes(reason))return;
  review[k]??={step:0,due:date(1)};
@@ -96,7 +118,7 @@ render=function(){
 };
 function notebook(){
  let [d,body]=dialog('Smart revision & mistake notebook'),all=[...new Set([...due(),...library('wrong'),...Object.keys(review).map(k=>questions.get(k)).filter(Boolean)])],controls=row(body);
- text(body,'Recall intervals: 1, 3, 7, 15 and 30 days. A wrong or doubtful response restarts the schedule.');
+ text(body,'Review on days 1, 3, 7, 15 and 30 after a miss, guess or doubtful answer. Late reviews advance once a day.');
  button(controls,'Revise due · '+due().length,()=>launch(d,due()),'primary').disabled=!due().length;
  button(controls,'Retry wrong · '+library('wrong').length,()=>launch(d,library('wrong'))).disabled=!library('wrong').length;
  let output=row(body,'');function draw(f){output.replaceChildren();let q=all.filter(x=>f==='All mistakes'||(review[key(x)]?.reason||'Unclassified')===f);if(!q.length){text(output,'Nothing in this category yet.');return}let j=0;function more(){q.slice(j,j+20).forEach(x=>{let item=row(output,'v2-item');text(item,x.subject+' · '+x.topic+' · '+(review[key(x)]?.due?'Due '+review[key(x)].due:'Earlier mistake'),'small');text(item,x.question);let r=row(item);reasonControl(r,x);button(r,'Retry',()=>launch(d,[x]))});j+=20;if(j<q.length){let b=button(output,'More',()=>{b.remove();more()})}}more()}
