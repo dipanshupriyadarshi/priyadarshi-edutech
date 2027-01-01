@@ -3,9 +3,9 @@
 'use strict';
 const config=window.Endgame72Config;
 if(!config||!Array.isArray(config.tests))return;
-const allowed=new Set(['H','S','G','CA','BSH','BSG','H+BSH','S+G']),seen=new Set(),seenUrls=new Set();
+const allowed=new Set(['H','S','G','CA','BSH','BSG','BS','BSE','P','H+BSH','S+G']),seen=new Set(),seenUrls=new Set();
 const tests=config.tests.filter(t=>{
- if(t.availability!=='available'||!t.verification.includes('destination HTTP 200')||!allowed.has(t.subjectCode)||!['subject-wise','combined'].includes(t.testType)||!Number.isInteger(t.day)||t.day<1||t.day>28||!t.title||seen.has(t.id)||seenUrls.has(t.url))return false;
+ if(t.availability!=='available'||!(t.verification.includes('destination HTTP 200')||t.embedStatus==='rendered'&&t.verification.startsWith('Embedded quiz opened and title verified'))||!allowed.has(t.subjectCode)||!['subject-wise','combined'].includes(t.testType)||!Number.isInteger(t.day)||t.day<1||t.day>28||!t.title||seen.has(t.id)||seenUrls.has(t.url))return false;
  let u;try{u=new URL(t.url)}catch{return false}
  if(u.protocol!=='https:'||u.host!=='sites.google.com'||!u.pathname.startsWith('/view/endgame72/subject-')||u.search||u.hash||!u.pathname.endsWith('/'+t.session.toLowerCase()+'-day-'+String(t.day).padStart(2,'0')))return false;
  seen.add(t.id);seenUrls.add(t.url);return true;
@@ -91,7 +91,7 @@ function mount(n){
   if(!m||+m[1]!==n)continue;
   const subject=DAILY28[n]?.[+m[2]]?.subject;
   const normalized=String(subject).trim().toLowerCase();
-  const code=n===19&&normalized==='bihar special'?'BSG':nameCode[normalized];
+  const code=normalized==='bihar special'?({19:'BSG',20:'BSG',21:'BS',22:'BSE'}[n]||'BSH'):normalized==='polity'?'P':nameCode[normalized];
   if(code&&!actual.has(code))actual.set(code,card);
  }
  const extra=new Map();
