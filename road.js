@@ -8,10 +8,56 @@ function route(total){
  const span=finish?1:marks[level+1]-marks[level];
  return {level,finish,span,earned:finish?span:total-marks[level]};
 }
+const finishCount=marks[marks.length-1],fmt=n=>n.toLocaleString('en-IN'),dayMs=86400000;
+function dayStamp(s){
+ if(!/^\d{4}-\d\d-\d\d$/.test(s))return NaN;
+ const v=Date.parse(s);
+ return Number.isFinite(v)&&new Date(v).toISOString().startsWith(s)?v/dayMs:NaN
+}
+function studyPlan(state,date,goal,p,reserve){
+ const now=dayStamp(date),end=dayStamp(goal),days=end-now;
+ const remain=Math.max(0,finishCount-p.total);
+ let week=0;
+ for(const [k,d] of Object.entries(state.days||{})){
+  const age=now-dayStamp(k);
+  if(age>=1&&age<=7)week+=Math.max(0,(d.archive?.attempted||0)-(d.archive?.mastery?.['BPSC Mock Test']?.n||0))+Object.keys(d.q||{}).filter(id=>!id.startsWith('daily-test:')).length;
+ }
+ const pace=week/7,studyDays=days-reserve;
+ const need=studyDays>0?Math.ceil(remain/studyDays):null;
+ const eta=pace&&remain?new Date((now+Math.ceil(remain/pace)-1)*dayMs).toISOString().slice(0,10):'';
+ return {remain,days,studyDays,need,eta,pace,buffer:studyDays*500-remain}
+}
+// Schematic, with separated Gaya stops for touch access.
+const stops=[[140,133],[193,174],[266,197],[54,232],[83,93],[157,63],[250,53],[410,139],[145,264],[250,268],[384,239]];
+function drawRoute(get,p,selected){
+ const {level,finish,earned,span}=route(p.total);
+ const a=stops[level],b=stops[level+1]||a;
+ const pos=a.map((n,i)=>n+(b[i]-n)*earned/span);
+ const map=get('#map'),coords=points=>points.map(v=>v.join(',')).join(' ');
+ map.innerHTML='<svg viewBox="0 0 470 314" aria-hidden="true"><path fill="#163f4a" stroke="#47767b" stroke-width="2" d="M18 84L46 16 95 46 126 28 183 41 238 15 303 34 350 24 382 47 456 40 439 107 463 140 415 179 425 260 351 266 315 243 277 290 185 288 133 304 112 272 29 267 12 214 38 173 9 144Z"/><path stroke="#328db4" stroke-width="9" fill="none" d="M12 145 Q88 108 160 142 T303 147 T460 133"/><polyline fill="none" stroke="#9cb8c6" stroke-width="3" stroke-dasharray="5 6" points="'+coords(stops)+'"/><polyline fill="none" stroke="#5eecd1" stroke-width="5" points="'+coords([...stops.slice(0,level+1),pos])+'"/><circle cx="'+pos[0]+'" cy="'+pos[1]+'" r="22" stroke="#ffdb7a" fill="#ffc55c38" stroke-width="3"/></svg>';
+ stops.forEach(([x,y],i)=>{
+  const button=document.createElement('button');button.textContent=i+1;button.title=cities[i];button.setAttribute('aria-label','View '+cities[i]);
+  button.style.left=x/4.7+'%';button.style.top=y/3.14+'%';
+  button.className=i<=level?'earned':'';
+  button.onclick=()=>pick(i);map.append(button)
+ });
+ const list=get('ol');list.replaceChildren();
+ cities.forEach((name,i)=>{
+  const li=document.createElement('li'),button=document.createElement('button');
+  button.textContent=(i<=level?'✓ ':'')+(i+1)+'. '+name;button.onclick=()=>pick(i);li.append(button);list.append(li)
+ });
+ function pick(i){
+  for(const parent of [map,list])parent.querySelectorAll('button').forEach((btn,j)=>btn.setAttribute('aria-pressed',String(i===j)));
+  const left=Math.max(0,marks[i]-p.total);
+  get('#pin').textContent=cities[i]+' · '+fmt(marks[i]/10)+' km · '+(left?fmt(left)+' PYQs remaining · '+Math.ceil(left/500)+' days at 500/day':'Reached');
+  get('#pin').dataset.index=i
+ }
+ pick(Number.isInteger(selected)?selected:finish?level:level+1)
+}
 const garage='pe.road.v1', clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 function read(k){try{return JSON.parse(localStorage.getItem(k))||{}}catch{return {}}}
 function progress(state,date){
- let total=0,run=0,best=0,prev,today=0,right=0,check=0;
+ let target=0,total=0,run=0,best=0,prev,today=0,right=0,check=0;
  const days=state.days||{};
  for(const k of Object.keys(days).sort()){
   if(k>date)continue;
@@ -29,13 +75,13 @@ function progress(state,date){
   }
  }
  const plan=state.arena?.plan;
- if(plan?.date===date)for(const t of Object.values(plan.subjects))check+=Object.keys(t.answers).length;
+ if(plan?.date===date)for(const t of Object.values(plan.subjects)){check+=Object.keys(t.answers).length;target+=t.ids.length}
  const mocks=new Set(Object.keys(state.bosses||{}).map(x=>x.slice(-10)));
  for(const [k,d] of Object.entries(days))if(k<=date&&Object.values(d.tests||{}).some(t=>t.total===50&&t.attempted===50)){
   const day=new Date(k+'T00:00:00Z');day.setUTCDate(day.getUTCDate()-(day.getUTCDay()+6)%7);mocks.add(day.toISOString().slice(0,10))
  }
  const {level}=route(total);
- return {total,today,right,check,best,level,boost:today>0&&right/today>.8,mocks:mocks.size,fuel:Math.min(100,today/5+20*mocks.size)};
+ return {total,today,right,check,target,nitro:today>0&&right/today>=.9,best,level,boost:today>0&&right/today>.8,mocks:mocks.size,fuel:Math.min(100,today/5+20*mocks.size)};
 }
 function repairs(date){
  if(typeof BANK==='undefined'||typeof key!=='function')return 0;
@@ -69,12 +115,28 @@ li{padding:9px;background:#172e48;border-radius:8px}li.current{color:#ffda87;bor
 :host(.wide){position:fixed;inset:0;z-index:2147483646}
 :host(:fullscreen) canvas,:host(.wide) canvas{height:clamp(265px,55dvh,820px)}
 @media(max-width:620px){header{gap:12px}.hud,.speed{padding:5px 8px;bottom:auto;top:7px}.hud{left:5px}.speed{right:5px}strong{font-size:16px}button,select{padding:7px 10px}footer .primary{margin:0;flex:1}canvas{height:293px}.info{padding-block:11px}.row{gap:4px}}
+
+.instruments{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(148px,100%),1fr));gap:1px;background:#294158}
+.instruments div{padding:14px;background:linear-gradient(130deg,#102941,#0a1e32);display:grid;gap:5px;align-content:start}
+.instruments small{color:#a4c5dc;font-size:10px}.instruments b{font-size:19px;font-variant-numeric:tabular-nums}.instruments span{font-size:12px;color:#96e8d7}
+meter{width:100%;height:12px;accent-color:#53dfbc}meter::-webkit-meter-optimum-value{background:#51dac2}
+.guide{padding:10px 16px;color:#87f2dc}.guide b{flex:1 1 170px}summary{padding:4px 0}details[open] summary{margin-bottom:12px}
+input:not([type=checkbox]){background:#132e49;color:#fff;border:1px solid #546f8b;border-radius:8px;min-height:42px;font-size:14px;padding:7px;color-scheme:dark;max-width:100%}
+label{max-width:100%}label select,label input:not([type=checkbox]){display:block;margin-top:5px}
+#map{position:relative;width:100%;aspect-ratio:470/314;background:radial-gradient(#1b394d,#07192d);border-radius:16px;overflow:hidden}
+#map svg{display:block;width:100%}#map button{position:absolute;transform:translate(-50%,-50%);width:clamp(28px,7.5%,42px);aspect-ratio:1;padding:0;min-height:0;border-radius:50%;border:1px solid #a5c4d6}
+#map .earned{background:#5ae7ce;color:#062436}
+.route{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:center}ol{grid-template-columns:1fr 1fr;margin:0}li{padding:0}li button{width:100%;height:100%;text-align:left;font-size:12px;padding:6px}
+.route button[aria-pressed=true]{border:2px solid #ffd887;background:#303850;color:white}
+#pin,#forecast,#perks{padding:13px;background:#16334a;border-radius:12px;color:#ffdfa0;margin:10px 0;line-height:1.7}
+#perks{display:flex;gap:8px;flex-wrap:wrap}#perks span{border-radius:7px;padding:5px 9px;background:#0a2036;font-size:12px}#perks .on{color:#78f2d4}
+@media(max-width:830px){.route{grid-template-columns:1fr}.instruments{grid-template-columns:1fr 1fr}.instruments div:last-child{grid-column:1/-1}.instruments b{font-size:16px}}
 @media print{:host{display:none}}
 `;
 
 // Pinhole projection, with world distances measured in metres.
-function landscape(c,w,h,t,lane,paint,sport,level,upgrade,night,rain){
- const H=h*.39,F=h*.91,X=w/2,scale=Math.min(1,w/h/1.65),yaw=Math.sin(t*.006)*.35;
+function landscape(c,w,h,t,lane,paint,sport,level,upgrade,night,rain,kit){
+ const H=h*.39,F=h*.91,X=w/2-(kit.cockpit?lane*h*.15:0),scale=Math.min(1,w/h/1.65),yaw=Math.sin(t*.006)*.35;
  function grad(y,b,a,z){let g=c.createLinearGradient(0,y,0,b);g.addColorStop(0,a);g.addColorStop(1,z);return g}
  function poly(fill,...pts){c.fillStyle=fill;c.beginPath();for(let p of pts)c.lineTo(...p);c.closePath();c.fill()}
  function box(x,y,a,b,color){c.fillStyle=color;c.fillRect(x,y,a,b)}
@@ -102,13 +164,15 @@ function landscape(c,w,h,t,lane,paint,sport,level,upgrade,night,rain){
  const point=(x,z,y=0)=>[X+F*scale*(x+curve(z))/z,H+F*(2.25-y)/z];
  function strip(a,b,z,d,color){poly(color,point(a,z),point(b,z),point(b,d),point(a,d))}
  const shift=t%3;
+ const asphalt=c.createLinearGradient(0,0,w,0);
+ [night?'#0c172b':'#293440',rain?'#768a99':night?'#324056':'#525d68',night?'#0c172b':'#293440'].forEach((s,i)=>asphalt.addColorStop(i/2,s));
  for(let i=75;i>=1;i--){
   const z=3*i-shift,d=z+3,k=i+Math.floor(t/3);
   if(d<3.2)continue;
   const near=Math.max(2.9,z),bridge=(Math.floor(k/30)+level)%3===1;
   strip(-500,500,near,d,bridge?(night?'#16435c':'#57aeba'):(night?['#183b39','#143636']:['#80ac5b','#78a34e'])[k%2]);
   strip(-6,6,near,d,k%2?'#f1dfbb':'#da5348');
-  strip(-5.65,5.65,near,d,night?'#1b283a':rain?'#435467':'#3a4555');
+  strip(-5.65,5.65,near,d,asphalt);
   for(const s of [-1,1]){
    strip(s*5.3,s*5.43,near,d,'#faf6df');
    if(k%3===0)strip(s*1.69,s*1.83,near,d,'#fff7df');
@@ -124,33 +188,102 @@ function landscape(c,w,h,t,lane,paint,sport,level,upgrade,night,rain){
     disc(tx+.35*r,ty-2.3*r,.55*r,night?'#1b4641':'#659c48')
    }
    if(k%7===0){
+    if(night||rain)strip(s*4.65,s*4.88,near,d,'#ffdc9060');
     box(x-u*.05,y-5*u,.1*u,5*u,'#324359');box(x-(s>0?u:0),y-5*u,u,.12*u,'#38475b');
     disc(x-s*u*.87,y-u*4.88,u*.13,'#fff3b0');if(night)disc(x-s*u*.87,y-u*4.88,u*.4,'#ffdb782f')
    }
   }
  }
- // Rear chase camera. Each cross-section defines a pair of body vertices.
- const cx=lane*2.05,base=5.1;
- const v=(x,z,y)=>point(cx+x,z+base,y),face=(color,...p)=>poly(color,...p.map(q=>v(...q)));
- const band=(color,a,b)=>face(color,[-a[0],a[1],a[2]],[...a],[...b],[-b[0],b[1],b[2]]);
- if(night)for(let s of [-1,1])face('#fff5bc25',[s*.4,3,.05],[s*1,3,.05],[s*3,15,.05],[0,15,.05]);
- band('#0007',[1.28,-.4,0],[1.25,4,0]);
- for(let s of [-1,1])face('#080f18',[s*.68,0,0],[s*1.03,0,0],[s*1.03,0,.56],[s*.68,0,.56]);
- const roof=sport?1.32:1.56;
- band(paint,[.75,3,roof],[.83,1.95,roof]);band('#ffffff55',[.75,3,roof],[.8,2.8,roof]);
- band(paint,[.83,1.95,roof],[1.07,.36,.98]);band(grad(h*.48,h*.65,'#9ec6dd','#142236'),[.75,1.92,roof-.04],[.93,.56,1.02]);
- band('#e8fbff40',[.75,1.78,roof-.07],[.8,1.56,roof-.13]);
- band(paint,[1.07,.38,1],[1.1,0,.86]);band('#fff8',[1.07,.38,1],[1.1,.3,.97]);
- band(paint,[1.1,0,.86],[1,0,.19]);band('#0004',[1.1,0,.86],[1,0,.19]);
- band('#0e1725',[1.08,-.02,.79],[1.03,-.02,.52]);band('#131b28',[1,-.04,.32],[.95,-.04,.14]);
- for(let s of [-1,1]){
-  const [x,y]=v(s*.72,-.06,.67);disc(x,y,h*.064,'#ff293638');
-  face('#ff3047',[s*.99,-.04,.74],[s*.36,-.04,.74],[s*.47,-.04,.61],[s*.94,-.04,.61]);
-  face('#ffbf96',[s*.93,-.06,.73],[s*.42,-.06,.73],[s*.47,-.06,.69],[s*.94,-.06,.69]);
-  const e=v(s*.76,-.05,.23);disc(...e,h*.013,upgrade?'#62ebff':'#adbdc9');disc(...e,h*.008,'#0b1323')
+ // Cars use longitudinal body sections in world coordinates. Render far faces first.
+ function vehicle(cx,z,kind,color,hero=false){
+  const high=kind===2,fast=kind===1||kind===3,wide=kind===3?1.12:high?1.08:1;
+  const roof=high?1.84:fast?1.23:1.49,top=high?.99:fast?.76:.88,back=high?.62:fast?2:1.65;
+  const v=(x,d,y)=>{
+   if(!kit.display)return point(cx+x*wide,z+d,y);
+   const a=kit.angle,xx=x*wide*Math.cos(a)+(d-2)*Math.sin(a),zz=(d-2)*Math.cos(a)-x*wide*Math.sin(a);
+   const s=Math.min(w/6.25,h/3.2)*12/(12+zz);
+   return [w/2+xx*s,h*.68-(y+zz*.18)*s]
+  };
+  const face=(fill,...pts)=>poly(fill,...pts.map(a=>v(...a)));
+  const panel=(fill,a,b)=>face(fill,[-a[0],a[1],a[2]],a,b,[-b[0],b[1],b[2]]);
+  const glass=grad(v(0,back,roof)[1],v(0,0,top)[1],night?'#497494':'#afdbef','#0c2236');
+  const shell=grad(v(0,0,top)[1],v(0,0,.16)[1],color,'#101a29');
+  panel('#0006',[1.24,-.27,0],[1.17,4.6,0]);
+  for(const s of [-1,1]){
+   for(const axle of [.68,3.58]){
+    const r=high?.39:.34;
+    face('#080f1b',[s*.68,axle-.3,.01],[s*1.02,axle-.3,.01],[s*1.02,axle-.3,.62],[s*.68,axle-.3,.62]);
+    if(hero){
+     const rim=(a,radius)=>v(s*1.032,axle+Math.cos(a)*radius,r+Math.sin(a)*radius);
+     for(const [radius,fill] of [[r,'#111821'],[r*.69,'#a9b8bf'],[r*.55,'#263546']])poly(fill,...Array.from({length:16},(_,i)=>rim(i*Math.PI/8,radius)));
+     for(let i=0;i<6;i++){const a=i*Math.PI/3+t/r;poly(kit.rims,rim(a,0),rim(a,r*.65),rim(a+.3,r*.65))}
+    }
+   }
+   face(shell,[s*1,.04,.28],[s*1.02,3.8,.32],[s*.97,4.18,top],[s*1.06,.4,top]);
+   face(glass,[s*1,.42,top],[s*.8,back,roof],[s*.73,3.1,roof],[s*.98,3.96,top]);
+   face(color,[s*.97,2.8,top],[s*1.26,2.68,top+.16],[s*1.19,2.78,top+.26],[s*.93,2.94,top+.24])
+  }
+  panel(color,[.96,4.25,top],[.74,3.05,roof]);
+  panel(color,[.74,3.05,roof],[.81,back,roof]);
+  panel('#ffffff59',[.74,3.05,roof],[.78,2.82,roof]);
+  if(hero&&kit.stripe)panel('#112231',[.15,3.04,roof+.005],[.15,back,roof+.005]);
+  panel(color,[.81,back,roof],[1.06,.25,top]);
+  panel(glass,[.75,back-.035,roof-.055],[.927,.39,top+.055]);
+  panel('#fff3',[.75,back-.045,roof-.09],[.79,back*.82,roof-.15]);
+  for(const s of [-1,1])face('#fff5',[s*.81,back,roof],[s*.77,back,roof],[s*.95,.37,top],[s*1.05,.28,top]);
+  panel(color,[1.06,.28,top],[1.02,0,top-.045]);
+  panel(shell,[1.02,0,top-.045],[.95,0,.18]);
+  panel('#111925',[1.01,-.015,top-.1],[.995,-.015,top-.325]);
+  panel('#0b1521',[.99,-.04,.32],[.94,-.04,.12]);
+  panel('#586477',[.92,-.06,.18],[.85,-.06,.135]);
+  for(const s of [-1,1]){
+   if(night)disc(...v(s*.77,0,top-.2),F*.32/z,'#ff282435');
+   for(const [dy,tint] of [[.135,'#ff303d'],[.22,'#ff5553']])
+    face(tint,[s*.98,-.04,top-dy],[s*(fast?.07:.44),-.04,top-dy],[s*(fast?.1:.5),-.04,top-dy-.045],[s*.92,-.04,top-dy-.056]);
+   disc(...v(s*.76,-.08,.23),F*.069/z,hero?kit.rims:'#9ba9bd');
+   disc(...v(s*.76,-.08,.23),F*.048/z,'#030812')
+  }
+  if(!hero)return;
+  if(kit.display){
+   const side=1;
+   face(shell,[side,.08,.28],[side,4.18,.28],[side,4.24,top],[side,.16,top]);
+   face('#ffffff77',[side,.13,top-.07],[side,4.2,top-.03],[side,4.2,top],[side,.13,top]);
+   face(color,[side,.26,top],[side,back,roof],[side,3.02,roof],[side,4.12,top]);
+   face(glass,[side,.54,top+.025],[side,back+.08,roof-.075],[side,2.94,roof-.075],[side,3.88,top+.025]);
+   face('#132439',[side,2.15,top],[side,2.2,roof],[side,2.32,roof],[side,2.28,top]);
+   for(const axle of [.72,3.5]){
+    const ring=(a,r)=>v(1.045,axle+Math.cos(a)*r,.39+Math.sin(a)*r);
+    for(const [radius,tint] of [[.457,'#111820'],[.4,'#080d13'],[.314,kit.rims],[.275,'#19232d']])poly(tint,...Array.from({length:32},(_,j)=>ring(j*Math.PI/16,radius)));
+    for(let j=0;j<8;j++)poly(kit.rims,ring(0,.01),ring(j*Math.PI/4,.29),ring(j*Math.PI/4+.19,.29));
+    disc(...v(1.045,axle,.39),h*.02,'#efbf62')
+   }
+  }
+  if(fast||upgrade){
+   for(const s of [-1,1])face('#202735',[s*.71,.18,top],[s*.76,.18,top],[s*.76,.18,top+.14],[s*.71,.18,top+.14]);
+   panel(upgrade?'#ffd263':'#142537',[1.1,.28,top+.16],[1.1,.07,top+.12])
+  }
+  panel('#fff4d5',[.34,-.08,.53],[.34,-.08,.32]);
+  c.fillStyle='#0a1726';c.font='bold '+Math.max(7,F*.135/z)+'px system-ui';c.textAlign='center';c.fillText(kit.plate,...v(0,-.1,.375),F*scale*.61/z)
  }
- if(sport||upgrade)band(upgrade?'#ffcc62':'#182032',[1.17,.25,1.08],[1.17,.1,1.02]);
- band('#fff1bd',[.31,-.05,.54],[.31,-.05,.32]);c.fillStyle='#101829';c.font='bold '+h*.028*scale+'px system-ui';c.textAlign='center';c.fillText('BPSC',...v(0,-.08,.37));
+ if(kit.display){
+  box(0,0,w,h,grad(0,h,'#1e415c','#091624'));
+  for(let i=-6;i<=6;i++)poly('#ffffff0d',[w/2+i*48,h*.6],[w/2+i*86,h],[w/2+i*86+2,h]);
+  vehicle(0,3,kit.model,paint,true);
+  return
+ }
+ const cars=[[-3.55,22,.26,2,'#68a8cb'],[3.55,41,.42,0,'#fbd071'],[0,62,.2,1,'#e4edef']];
+ const traffic=cars.map(([x,d,s,k,col])=>[x,8+((d-t*s)%76+76)%76,k,col]).sort((a,b)=>b[1]-a[1]);
+ for(const [x,z,k,col] of traffic){
+  if(z<13&&Math.abs(x-lane*2.5)<2.5)continue;
+  vehicle(x,z,k,col)
+ }
+ if(kit.cockpit){
+  const y=h*.89;
+  poly(paint,[0,h],[w*.17,y],[w*.83,y],[w,h]);
+  poly('#0d1725',[0,h],[0,h*.945],[w*.35,h*.918],[w,h*.945],[w,h]);
+  c.strokeStyle='#162235';c.lineWidth=h*.049;c.beginPath();c.arc(X,h*1.08,h*.24,0,Math.PI*2);c.stroke();
+  c.strokeStyle='#ffda78';c.lineWidth=h*.012;c.beginPath();c.arc(X,h*1.08,h*.24,4.64+lane*.42,4.78+lane*.42);c.stroke()
+ }else vehicle(lane*2.5,5.15,kit.model,paint,true);
  if(rain)for(let i=1;i<95;i++)box((i*.618%1)*w,((i*.819+t*.035)%1)*h,1,8,'#d5ecff75')
 }
 
@@ -159,15 +292,15 @@ export function mountRoad(host){
  const arena=host.querySelector(':scope > .mb-home');
  if(!arena||host.querySelector('pe-road'))return;
  const el=document.createElement('pe-road'),root=el.attachShadow({mode:'open'});
- const prefs=read(garage),get=s=>root.querySelector(s);
+ const prefs={...read(garage)},get=s=>root.querySelector(s);
  const colors=['#ff543c','#ffbf35','#00cfbd','#4199ff','#edeff4'];
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
- let date,p,upgrade,trophy,paint=colors.includes(prefs.paint)?prefs.paint:colors[0],sport=false,frame,visible=false;
+ let snapshot,due,date,p,upgrade,trophy,paint=colors.includes(prefs.paint)?prefs.paint:colors[0],sport=false,frame,visible=false;
  let lane=0,x=0,travel=0,last=0,drive=0,night,rain,scene='auto',seen=-1;
- function save(){try{localStorage.setItem(garage,JSON.stringify({paint,sport,paused:prefs.paused}))}catch{get('#notice').textContent='Garage preferences are temporary on this device.'}}
+ function save(){try{localStorage.setItem(garage,JSON.stringify({...prefs,paint,sport}))}catch{get('#notice').textContent='Garage preferences are temporary on this device.'}}
  root.innerHTML='<style>'+style+'</style>'+ `
  <article aria-label="Road to Success">
- <header><div><small>Mission BPSC &nbsp; / &nbsp; Road to Success</small><h2 id="city"></h2></div>
+ <header><div><small>Mission BPSC &nbsp; / &nbsp; Road to Success 2.0</small><h2 id="city"></h2></div>
  <div class="tools"><button id="play"></button><button id="full">Full screen</button></div></header>
  <div class="scene"><canvas aria-label="Bihar highway with your car"></canvas>
  <div class="hud"><small>Journey</small><div><strong id="km"></strong> km</div><span id="week"></span></div>
@@ -176,22 +309,111 @@ export function mountRoad(host){
  <progress aria-label="City progress" max="15000"></progress>
  <div class="row"><span id="status"></span><span id="awards"></span></div></div>
  <footer><button id="left" aria-label="Steer left">←</button><button id="right" aria-label="Steer right">→</button>
- <select aria-label="Car model" id="model"><option>Tourer</option><option>GT</option></select>
+ <select aria-label="Car model" id="model"><option>Tourer</option><option>GT</option><option>Trail SUV</option><option>Apex</option></select>
  <select aria-label="Car colour" id="color"><option>Coral</option><option>Gold</option><option>Jade</option><option>Blue</option><option>Pearl</option></select>
+ <select id="camera" aria-label="Camera"><option>Chase</option><option>Cockpit</option></select>
  <select aria-label="Scenery" id="weather"><option value="auto">Auto sky</option><option value="day">Day</option><option value="night">Night</option><option value="rain">Rain</option></select>
  <button class="primary" id="study">Open Mission Arena →</button></footer>
- <details><summary>Route map &amp; rewards</summary><ol></ol>
+ <div class="instruments" aria-label="Study performance">
+ <div><small>Accuracy</small><b id="acc"></b><meter min="0" max="100" id="am"></meter></div>
+ <div><small>Daily fuel</small><b id="tank"></b><meter min="0" max="100" id="tm"></meter></div>
+ <div><small>Revision health</small><b id="health"></b><meter min="0" max="100" id="hm"></meter></div>
+ <div><small>Odometer</small><b id="odo"></b><span>Lifetime PYQs</span></div>
+ <div><small>Exam clock</small><b id="clock"></b><span id="pace"></span></div>
+ </div>
+ <div class="row guide"><b id="gps"></b><button id="go">Plan journey</button></div>
+ <details id="journey"><summary>Bihar journey map</summary>
+ <div class="route"><div><div id="map" aria-label="Bihar route"></div><p>Illustrative route · Gold ring marks your position. Select a stop to check the distance.</p></div>
+ <div><p id="pin" aria-live="polite"></p><ol></ol></div></div></details>
+ <details id="calendar"><summary>Exam date &amp; daily plan</summary>
+ <div class="tools"><label>Target exam date <input type="date" id="exam" min="2000-01-01" max="2100-12-31"></label>
+ <label>Revision buffer <select id="buffer"><option value="0">None</option><option value="7">7 days</option><option value="14">14 days</option><option value="30">30 days</option></select></label>
+ <button id="resetDate">Use saved study date</button></div>
+ <p id="source"></p><div id="forecast" aria-live="polite"></div>
+ <p>The exam day and revision buffer are excluded. Forecasts use the last 7 complete days, including days off. These targets leave the Daily Challenge unchanged.</p></details>
+ <details id="workshop"><summary>Personal garage &amp; rewards</summary>
+ <canvas id="studio" aria-label="Garage car preview" style="height:205px;border-radius:14px"></canvas>
+ <label>Rotate preview <input id="turn" type="range" min="10" max="75" value="48"></label>
+ <div class="tools"><label>Number plate <input id="plate" maxlength="12" placeholder="BR 01 BPSC" autocomplete="off"></label>
+ <label>Alloys <select id="rim"><option>Silver</option><option>Graphite</option><option>Gold</option></select></label>
+ <label><input type="checkbox" id="stripe"> Racing stripe</label></div>
+ <div id="perks"></div><p id="balance"></p>
+ <p>Road credits unlock equipment automatically. Each 100 lifetime PYQs earns one credit. Your Mission coins stay in the Arena. Model and paint controls are beside the steering buttons.</p></details>
+ <details><summary>How the journey works</summary>
+ <p>Today’s first answer per PYQ sets accuracy. Fuel adds 20 points per qualifying mock week to today’s progress toward 500. Revision health is the share of tracked questions mastered or scheduled for later. Due questions lower it until reviewed.</p>
  <p>Every distinct Mission PYQ answered today adds 0.1 km. Repeat it tomorrow for fresh credit. Daily test papers are excluded. Driving replays your progress without adding distance. Your car parks on days without answers.</p>
  <p>500 PYQs = 50 km · 350 km per checkpoint. Bhagalpur is halfway between Darbhanga and Bodh Gaya. Reaching BIPARD at 13,500 km is a game milestone. A 7-day Mission streak unlocks the GT. A 30-day streak opens the monsoon night drive.</p>
  <p>Above 80% today unlocks turbo. Each week with a completed 50-question mock or Boss Battle adds 20 fuel points, capped at 100. Improving on first attempts in a weak topic earns the gold spoiler. Complete a Smart Revision cycle for a trophy.</p>
  <p id="notice"></p></details></article>`;
  const canvas=get('canvas'),c=canvas.getContext('2d'),model=get('#model'),weather=get('#weather');
  get('#color').selectedIndex=colors.indexOf(paint);
+ const kit={model:0,plate:'BR 01 BPSC',rims:'#d4e8ef',stripe:false,cockpit:false};
+ const exam=get('#exam'),buffer=get('#buffer'),rim=get('#rim'),plate=get('#plate'),stripe=get('#stripe');
+ function planning(){
+  const fallback=read('pe.v2.prefs').goal;
+  const goal=prefs.exam||fallback||'';
+  exam.value=Number.isFinite(dayStamp(goal))?goal:'';
+  buffer.value=String([7,14,30].includes(prefs.reserve)?prefs.reserve:0);
+  get('#source').textContent=prefs.exam?'Custom date for this journey':exam.value?'Using your saved study date':'Choose a date to calculate your daily pace.';
+  const {remain,days,studyDays,need,eta,pace,buffer:margin}=studyPlan(snapshot,date,exam.value,p,+buffer.value);
+  const done=remain===0,valid=Number.isFinite(days);
+  get('#clock').textContent=!valid?'Set date':days<0?'Date passed':days===0?'Exam today':fmt(days)+' days';
+  get('#pace').textContent=done?'BIPARD reached':need?fmt(need)+' PYQs per study day':'7-day pace · '+Math.round(pace)+'/day';
+  const msg=done?'BIPARD reached. Keep revising.':!valid?'Choose your exam date.':days<0?'This exam date has passed. Choose another date.':days===0?'Exam day · No new distance scheduled.':studyDays<=0?'Final revision window · '+fmt(remain)+' PYQs still on the route.':fmt(studyDays)+' study days · '+fmt(need)+' PYQs per day · '+(margin<0?fmt(-margin)+' PYQs above a 500/day schedule. Add '+fmt(need-500)+' per day to close the gap.':fmt(margin)+' PYQs of spare capacity at 500/day.');
+  get('#forecast').textContent=msg+' Last 7 days · '+Math.round(pace)+' PYQs/day.'+(done?'':eta?' Estimated finish · '+eta+'.':' A finish estimate needs completed study days.');
+  const left=Math.max(0,p.target-p.check);
+  get('#gps').textContent=valid&&days>=0&&studyDays<=0?'Final revision · '+due+' due':due?'Review '+due+' due first':left?'Next · '+left+' daily challenge PYQs left':done?'BIPARD reached':p.target?'Daily target done · '+cities[p.level+1]+' ahead':'Next stop · '+cities[p.level+1]+' · Open Mission Arena';
+ }
+ function instruments(){
+  const reviews=Object.values(read('pe.v2.review'));
+  due=reviews.filter(r=>r?.due<=date).length;
+  const tracked=trophy+reviews.length;
+  for(const [id,m,value] of [['acc','am',p.today?100*p.right/p.today:null],['tank','tm',p.fuel],['health','hm',tracked?100*(tracked-due)/tracked:null]]){
+   get('#'+id).textContent=value===null?'No data':Math.round(value)+'%';get('#'+m).value=value||0
+  }
+  get('#odo').textContent=fmt(p.total);
+  drawRoute(get,p,Number(get('#pin').dataset.index));planning()
+ }
+ function customize(){
+  const credits=Math.floor(p.total/100),access=[true,p.best>=7,credits>=5,p.best>=30];
+  const labels=['Tourer','GT','Trail SUV','Apex'];
+  const limits=['','7-day streak','5 credits','30-day streak'];
+  labels.forEach((name,i)=>{model.options[i].disabled=!access[i];model.options[i].textContent=name+(access[i]?'':' · '+limits[i])});
+  const chosen=prefs.model??(prefs.sport?1:0);
+  model.selectedIndex=kit.model=Number.isInteger(chosen)&&access[chosen]?chosen:0;
+  sport=kit.model===1||kit.model===3;
+  rim.options[2].disabled=credits<10;
+  rim.selectedIndex=[0,1,2].includes(prefs.rim)&&!(prefs.rim===2&&credits<10)?prefs.rim:0;
+  kit.rims=['#d4e8ef','#647c94','#ffcd55'][rim.selectedIndex];
+  stripe.disabled=credits<1;kit.stripe=stripe.checked=credits>=1&&!!prefs.stripe;
+  plate.value=String(prefs.plate||'').toUpperCase().replace(/[^A-Z0-9 -]/g,'').slice(0,12);kit.plate=plate.value.trim()||'BR 01 BPSC';
+  get('#balance').textContent=fmt(credits)+' road credits · '+fmt(snapshot.coins||0)+' Arena coins · '+fmt(trophy)+' revision trophies';
+  const perks=get('#perks');perks.replaceChildren();
+  for(const [name,active] of [['Stripe · 1 credit',credits>=1],['SUV · 5 credits',access[2]],['Gold alloys · 10 credits',credits>=10],['GT · 7 days',access[1]],['Apex & monsoon · 30 days',access[3]],['Gold spoiler · improve weak topics',upgrade],['Nitro · 90%+ accuracy',p.nitro]]){
+   const tag=document.createElement('span');tag.className=active?'on':'';tag.textContent=(active?'✓ ':'○ ')+name;perks.append(tag)
+  }
+ }
+ function studio(){
+  const surface=get('#studio'),w=surface.clientWidth,h=surface.clientHeight;
+  if(!w||!h)return;
+  surface.width=w*2;surface.height=h*2;const ctx=surface.getContext('2d');ctx.scale(2,2);
+  landscape(ctx,w,h,0,0,paint,sport,0,upgrade,false,false,{...kit,display:true,angle:Number(get('#turn').value)*Math.PI/180})
+ }
+ get('#turn').oninput=studio;get('#workshop').ontoggle=studio;
+ function showroom(){customize();save();render();studio()}
+ plate.oninput=()=>{prefs.plate=plate.value.toUpperCase().replace(/[^A-Z0-9 -]/g,'');showroom()};
+ rim.onchange=()=>{prefs.rim=rim.selectedIndex;showroom()};
+ stripe.onchange=()=>{prefs.stripe=stripe.checked;showroom()};
+ get('#camera').onchange=e=>{kit.cockpit=e.target.selectedIndex===1;render()};
+ get('#go').onclick=()=>{get('#calendar').open=true;exam.focus()};
+ exam.onchange=()=>{if(exam.value&&!exam.validity.valid){exam.reportValidity();return}prefs.exam=exam.value;save();planning()};
+ get('#resetDate').onclick=()=>{prefs.exam='';save();planning()};
+ buffer.onchange=()=>{prefs.reserve=+buffer.value;save();planning()};
  function refresh(){
-  date=localDate();const state=read('priyadarshiMissionBPSC.v1');
+  date=localDate();const state=snapshot=read('priyadarshiMissionBPSC.v1');
   p=progress(state,date);upgrade=repairs(date);trophy=Object.keys(read('pe.v2.mastery117')).length;
   const {total,today,level,best,boost}=p,{finish,span,earned}=route(total);
-  sport=best>=7&&!!prefs.sport;model.selectedIndex=+sport;model.options[1].disabled=best<7;model.options[1].textContent=best<7?'GT · 7-day streak':'GT';
+  customize();instruments();
   if(best>=30&&weather.options.length===4)weather.add(new Option('Monsoon night','storm'));
   get('#city').textContent=finish?'🏆 '+cities[level]+' · Finish':cities[level]+' → '+cities[level+1];
   get('#km').textContent=(total/10).toLocaleString('en-IN',{maximumFractionDigits:1});
@@ -200,9 +422,9 @@ export function mountRoad(host){
   get('#daily').textContent='Today · '+today+' PYQs  /  '+(today/10).toFixed(1)+' km';
   get('#next').textContent=finish?'BIPARD reached':((span-earned)/10).toLocaleString('en-IN')+' km to '+cities[level+1];
   get('progress').max=span;get('progress').value=earned;
-  get('#status').textContent=(today?Math.round(100*p.right/today)+'% accuracy · ':'')+'Daily challenge '+p.check+' · Best streak '+best+' days'+(boost?' · Turbo unlocked':'');
+  get('#status').textContent=(today?Math.round(100*p.right/today)+'% accuracy · ':'')+'Daily challenge '+p.check+' · Best streak '+best+' days'+(p.nitro?' · Nitro unlocked':boost?' · Turbo unlocked':'');
   get('#awards').textContent=(upgrade?'Gold spoiler · ':'')+'🏆 '+trophy+' mastered · '+p.mocks+' mock weeks';
-  get('ol').innerHTML=cities.map((name,i)=>'<li class="'+(i===level?'current':i<level?'done':'')+'">'+(i<level?'✓ ':i===level?'◆ ':'')+name+'<br>'+(marks[i]/10).toLocaleString('en-IN')+' km</li>').join('');
+
   if(total!==seen){drive=today&&!reduced&&!prefs.paused?12:0;seen=total}
   update()
  }
@@ -212,8 +434,8 @@ export function mountRoad(host){
   rain=scene==='rain'||scene==='storm'||scene==='auto'&&(p.level+Number(date.slice(-2)))%5===0;
   get('#play').textContent=drive?'Pause':p.today?'Replay drive':'Parked';
   get('#play').disabled=!p.today;
-  get('#mph').textContent=drive?(p.boost?120:80):0;
-  get('#turbo').textContent=drive?p.boost?'Turbo':'Cruise':'Parked';
+  get('#mph').textContent=drive?(p.nitro?145:p.boost?120:80):0;
+  get('#turbo').textContent=drive?p.nitro?'Nitro':p.boost?'Turbo':'Cruise':'Parked';
   render()
  }
  function render(){
@@ -225,22 +447,22 @@ export function mountRoad(host){
    canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio)
   }
   c.setTransform(ratio,0,0,ratio,0,0);
-  landscape(c,w,h,travel,x,paint,sport,p.level,upgrade,night,rain);
+  landscape(c,w,h,travel,x,paint,sport,p.level,upgrade,night,rain,kit);
   if(drive||x!==lane)frame=requestAnimationFrame(step)
  }
  function step(now){
   if(now-last<32){frame=requestAnimationFrame(step);return}
   const dt=Math.min(.05,(now-last)/1000);last=now;
   x+=clamp(lane-x,-dt*3,dt*3);
-  if(drive){travel+=dt*(p.boost?120:80)/3.6;drive=Math.max(0,drive-dt);if(!drive){update();return}}
+  if(drive){travel+=dt*(p.nitro?145:p.boost?120:80)/3.6;drive=Math.max(0,drive-dt);if(!drive){update();return}}
   render()
  }
  function steer(dir){lane=clamp(lane+dir,-1,1);if(reduced)x=lane;render()}
  get('#left').onclick=()=>steer(-1);get('#right').onclick=()=>steer(1);
- root.onkeydown=e=>{if(e.target.tagName!=='SELECT'&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();steer(e.key==='ArrowLeft'?-1:1)}};
+ root.onkeydown=e=>{if(!['SELECT','INPUT'].includes(e.target.tagName)&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();steer(e.key==='ArrowLeft'?-1:1)}};
  get('#play').onclick=()=>{drive=drive?0:12;prefs.paused=!drive;save();update()};
- get('#color').onchange=e=>{paint=colors[e.target.selectedIndex];save();render()};
- model.onchange=()=>{prefs.sport=sport=model.selectedIndex===1;save();render()};
+ get('#color').onchange=e=>{paint=colors[e.target.selectedIndex];save();render();studio()};
+ model.onchange=()=>{prefs.model=model.selectedIndex;showroom()};
  weather.onchange=()=>{scene=weather.value;update()};
  function full(){get('#full').textContent=document.fullscreenElement===el||el.classList.contains('wide')?'Exit full screen':'Full screen'}
  async function exit(){el.classList.remove('wide');if(document.fullscreenElement===el)await document.exitFullscreen();full()}
@@ -252,13 +474,15 @@ export function mountRoad(host){
  root.addEventListener('keydown',e=>{if(e.key==='Escape')exit()});
  get('#study').onclick=async()=>{await exit();arena.querySelector('.mb-open')?.click()};
  refresh();arena.after(el);
- const resize=new ResizeObserver(render);resize.observe(canvas);
- const io=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;render()});io.observe(el);
+ const resize=new ResizeObserver(render);resize.observe(canvas);const fit=new ResizeObserver(studio);fit.observe(get("#studio"));
+ const io=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(visible&&date!==localDate())refresh();else render()});io.observe(el);
  function wake(){if(document.hidden)cancelAnimationFrame(frame);else refresh()}
  document.addEventListener('visibilitychange',wake);
- const clock=setInterval(()=>{if(!document.hidden){if(date!==localDate())refresh();else update()}},60000);
+ const clock=setInterval(()=>{if(!document.hidden&&visible){if(date!==localDate())refresh();else update()}},60000);
+ function sync(e){if(['pe.v2.review','pe.v2.mastery117','pe.v2.prefs','priyadarshiMissionBPSC.v1'].includes(e.key))refresh()}
+ window.addEventListener('storage',sync);
  const cleanup=new MutationObserver(()=>{if(!el.isConnected){
-  cleanup.disconnect();resize.disconnect();io.disconnect();cancelAnimationFrame(frame);clearInterval(clock);document.removeEventListener('visibilitychange',wake)
+  cleanup.disconnect();fit.disconnect();resize.disconnect();io.disconnect();cancelAnimationFrame(frame);clearInterval(clock);document.removeEventListener('visibilitychange',wake)
  }});
  cleanup.observe(host,{childList:true})
 }
