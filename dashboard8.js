@@ -81,6 +81,9 @@ export function mount(hero,{portal,subjects,actions,nav}){
  else{const intro=node('div','');intro.append(...hero.childNodes);head.append(intro)}
  actions.forEach(([label,open],i)=>main.append(button(label,open,i?'':'d8-main')));
  head.append(main);hero.append(head,row);hero.classList.add('d8');host.classList.add('d8-home');
+ if(portal==='bpsc')import('./road.js').then(({mountRoad})=>{
+  if(hero.isConnected&&hero.parentElement===host)mountRoad(host)
+ }).catch(e=>console.warn('Road to Success unavailable',e));
  import('./inspiration.js').then(()=>{
   if(hero.isConnected&&hero.parentElement===host&&!host.querySelector(':scope > pe-inspiration')){
    hero.after(document.createElement('pe-inspiration'))
