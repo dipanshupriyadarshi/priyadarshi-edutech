@@ -1,5 +1,13 @@
 // Road to Success • isolated presentation. Never write to the study record.
-const cities=['Patna','Rajgir','Nalanda','Bodh Gaya','Sasaram','Vaishali','Muzaffarpur','Darbhanga','Bhagalpur','BPSC Selection'];
+const cities=['Patna','Rajgir','Nalanda','Sasaram','Vaishali','Muzaffarpur','Darbhanga','Bhagalpur','Bodh Gaya','Vishnupad Temple, Gaya','BIPARD'];
+// Keep the original finish and last three milestones. Bhagalpur is a midway stop.
+const marks=[0,15000,30000,45000,60000,75000,90000,97500,105000,120000,135000];
+function route(total){
+ const level=marks.filter(n=>n<=total).length-1;
+ const finish=level===marks.length-1;
+ const span=finish?1:marks[level+1]-marks[level];
+ return {level,finish,span,earned:finish?span:total-marks[level]};
+}
 const garage='pe.road.v1', clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 function read(k){try{return JSON.parse(localStorage.getItem(k))||{}}catch{return {}}}
 function progress(state,date){
@@ -26,7 +34,7 @@ function progress(state,date){
  for(const [k,d] of Object.entries(days))if(k<=date&&Object.values(d.tests||{}).some(t=>t.total===50&&t.attempted===50)){
   const day=new Date(k+'T00:00:00Z');day.setUTCDate(day.getUTCDate()-(day.getUTCDay()+6)%7);mocks.add(day.toISOString().slice(0,10))
  }
- const level=Math.min(9,Math.floor(total/15000));
+ const {level}=route(total);
  return {total,today,right,check,best,level,boost:today>0&&right/today>.8,mocks:mocks.size,fuel:Math.min(100,today/5+20*mocks.size)};
 }
 function repairs(date){
@@ -174,7 +182,7 @@ export function mountRoad(host){
  <button class="primary" id="study">Open Mission Arena →</button></footer>
  <details><summary>Route map &amp; rewards</summary><ol></ol>
  <p>Every distinct Mission PYQ answered today adds 0.1 km. Repeat it tomorrow for fresh credit. Daily test papers are excluded. Driving replays your progress without adding distance. Your car parks on days without answers.</p>
- <p>500 PYQs = 50 km · 350 km per checkpoint · 1,500 km per city. The finish at 13,500 km is a game milestone. A 7-day Mission streak unlocks the GT. A 30-day streak opens the monsoon night drive.</p>
+ <p>500 PYQs = 50 km · 350 km per checkpoint. Bhagalpur is halfway between Darbhanga and Bodh Gaya. Reaching BIPARD at 13,500 km is a game milestone. A 7-day Mission streak unlocks the GT. A 30-day streak opens the monsoon night drive.</p>
  <p>Above 80% today unlocks turbo. Each week with a completed 50-question mock or Boss Battle adds 20 fuel points, capped at 100. Improving on first attempts in a weak topic earns the gold spoiler. Complete a Smart Revision cycle for a trophy.</p>
  <p id="notice"></p></details></article>`;
  const canvas=get('canvas'),c=canvas.getContext('2d'),model=get('#model'),weather=get('#weather');
@@ -182,19 +190,19 @@ export function mountRoad(host){
  function refresh(){
   date=localDate();const state=read('priyadarshiMissionBPSC.v1');
   p=progress(state,date);upgrade=repairs(date);trophy=Object.keys(read('pe.v2.mastery117')).length;
-  const {total,today,level,best,boost}=p,finish=level===9;
+  const {total,today,level,best,boost}=p,{finish,span,earned}=route(total);
   sport=best>=7&&!!prefs.sport;model.selectedIndex=+sport;model.options[1].disabled=best<7;model.options[1].textContent=best<7?'GT · 7-day streak':'GT';
   if(best>=30&&weather.options.length===4)weather.add(new Option('Monsoon night','storm'));
-  get('#city').textContent=finish?'🏆 BPSC Selection · Finish':cities[level]+' → '+cities[level+1];
+  get('#city').textContent=finish?'🏆 '+cities[level]+' · Finish':cities[level]+' → '+cities[level+1];
   get('#km').textContent=(total/10).toLocaleString('en-IN',{maximumFractionDigits:1});
   get('#week').textContent='Checkpoint '+Math.floor(total/3500);
   get('#fuel').textContent='Fuel '+Math.floor(p.fuel)+'%';
   get('#daily').textContent='Today · '+today+' PYQs  /  '+(today/10).toFixed(1)+' km';
-  get('#next').textContent=finish?'Academy reached':((15000-total%15000)/10).toLocaleString('en-IN')+' km to '+cities[level+1];
-  get('progress').value=finish?15000:total%15000;
+  get('#next').textContent=finish?'BIPARD reached':((span-earned)/10).toLocaleString('en-IN')+' km to '+cities[level+1];
+  get('progress').max=span;get('progress').value=earned;
   get('#status').textContent=(today?Math.round(100*p.right/today)+'% accuracy · ':'')+'Daily challenge '+p.check+' · Best streak '+best+' days'+(boost?' · Turbo unlocked':'');
   get('#awards').textContent=(upgrade?'Gold spoiler · ':'')+'🏆 '+trophy+' mastered · '+p.mocks+' mock weeks';
-  get('ol').innerHTML=cities.map((name,i)=>'<li class="'+(i===level?'current':i<level?'done':'')+'">'+(i<level?'✓ ':i===level?'◆ ':'')+name+'<br>'+i*1500+' km</li>').join('');
+  get('ol').innerHTML=cities.map((name,i)=>'<li class="'+(i===level?'current':i<level?'done':'')+'">'+(i<level?'✓ ':i===level?'◆ ':'')+name+'<br>'+(marks[i]/10).toLocaleString('en-IN')+' km</li>').join('');
   if(total!==seen){drive=today&&!reduced&&!prefs.paused?12:0;seen=total}
   update()
  }
