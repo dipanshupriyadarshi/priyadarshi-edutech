@@ -22,6 +22,7 @@
   nav.className='pe-exam-switch';nav.setAttribute('aria-label','Choose exam portal');
   const label=document.createElement('span');label.className='pe-exam-label';label.textContent='Exam portal';nav.append(label);
   const portals=[['BPSC · General Studies','https://edutech.dipanshupriyadarshi.co.in/',!rrb],['RRB JE · Civil Engineering','https://dipanshupriyadarshi.github.io/rrb-je-ce/',rrb],['Current','https://dipanshupriyadarshi.github.io/priyadarshi-current-affairs/',false]];
+  portals.push(['Exam Calendar','https://edutech.dipanshupriyadarshi.co.in/exam-calendar/',false]);
   portals.forEach(([title,url,active])=>{
     const el=document.createElement(active?'span':'a');el.textContent=title;
     if(active){el.className='pe-exam-active';el.setAttribute('aria-current','page')}else{el.href=url;const arrow=document.createElement('span');arrow.textContent='→';arrow.setAttribute('aria-hidden','true');el.append(arrow)}
