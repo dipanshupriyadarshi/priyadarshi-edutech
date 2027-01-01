@@ -724,15 +724,29 @@ const MissionBPSC=(()=>{
  const FAMILY_ORDER=['BPSC (Bihar)','UPPSC / UP exams','UPSC (IAS)','MPPSC (MP)','JPSC (Jharkhand)','CGPSC (Chhattisgarh)','RPSC / RAS','UKPSC (Uttarakhand)'];
  const FAMILY_SHORT={'BPSC (Bihar)':'BPSC','JPSC (Jharkhand)':'JPSC','CGPSC (Chhattisgarh)':'CGPSC','RPSC / RAS':'RPSC / RAS','UKPSC (Uttarakhand)':'UKPSC','MPPSC (MP)':'MPPSC','UPSC (IAS)':'UPSC','UPPSC / UP exams':'UPPCS'};
  const SUB_ORDER=['Ancient History','Medieval History','Modern History','Polity','Indian Geography','World Geography','Physics','Chemistry','Biology','Environment','General Science'];
+ const excluded117=new Set('O56-031 E25-057 E27-013 G33-012 G36-003 G36-025 G37-014 G37-026 G38-002 G40-069 G41-031 G42-045 G43-013 G44-006 G47-017 G49-003 G49-031 G50-022 G50-031 G50-034 G50-049 G50-059 G51-014 G51-015 G51-016 G51-038 G51-039 G51-058 G51-083 G52-011 G52-016 G52-017 G52-018 G52-020 G52-029 G52-036 G52-046 G52-052 G52-057 G52-060 G52-062 G52-074 G52-087 G52-102 G53-011 G53-019 G54-005 G54-021 G54-025 G55-012 G55-023 G55-045 S03-033 S06-156 S10-041 S14-166 S43-035 P10-050 O81-004 O92-025 O92-233 O93-139 O94-076 A12-080 M27-047 G02-166 G03-002 G04-030 G04-038 G05-002 G05-003 G05-004 G05-024 G05-025 G05-028 G05-037 G05-051 G05-052 G05-053 G05-060 G05-064 G05-067 G07-009 G08-059 G08-120 G08-123 G09-008 G10-003 G10-046 G10-051 G11-004 G11-021 G13-002 G13-016 G13-024 G14-003 G14-004 G14-013 G15-039 G15-079 G16-021 G16-024 G17-001 G17-019 G18-019 G18-020 G18-035 G19-065 G20-002 G20-012 G20-013 G20-016 G20-020 G20-033 G20-051 G21-010 G21-011 G21-017 G21-079 G21-089 G21-099 G21-103 G22-017 G24-080 G25-025 G25-042 G26-019 G26-059 G27-013 G27-028 G27-049 G27-078 G29-001 G29-027 G29-042 G29-058 G29-075 G29-080 G29-108 G31-003 G31-004'.split(' '));
+ const previousCatalog={};
  const QMAP=new Map(BANK.map(q=>[key(q),q])),CAT={},FAMILIES=FAMILY_ORDER.filter(f=>{
   const buckets={};BANK.forEach(q=>{if(!valid(q)||!String(q.exam||'').split(' · ').some(ref=>anExamFamilyMap[ref]===f))return;let sub=anSubject(q);(buckets[sub]||(buckets[sub]=new Map())).set(key(q),q)});
   const sorted={};for(let sub of [...SUB_ORDER,...Object.keys(buckets).filter(s=>!SUB_ORDER.includes(s)).sort()])if(buckets[sub]?.size){
    // Deterministic persistent order, so end-of-bank rotation never drops a question.
    sorted[sub]=[...buckets[sub].keys()].sort((a,b)=>{const x=hashOne(f+'|'+sub+'|'+a),y=hashOne(f+'|'+sub+'|'+b);return x-y||a.localeCompare(b)});
-  }CAT[f]=sorted;return Object.keys(sorted).length>0
+  }
+  previousCatalog[f]={...sorted};
+  for(const sub of Object.keys(sorted)){
+   sorted[sub]=sorted[sub].filter(id=>!excluded117.has(QMAP.get(id).id));
+   if(!sorted[sub].length)delete sorted[sub];
+  }
+  CAT[f]=sorted;return Object.keys(sorted).length>0
  });
  function hashOne(s){let h=2166136261;for(let c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
- const arenaFresh=()=>({cursors:{},mastered:[],plan:null,focus:FAMILIES[0]});
+ function translate117(f,sub,x){
+  const old=previousCatalog[f][sub],ids=poolOf(f,sub);
+  if(!old?.length||old.length===ids.length)return x;
+  const keep=new Set(ids);
+  return Math.floor(x/old.length)*ids.length+old.slice(0,x%old.length).filter(id=>keep.has(id)).length;
+ }
+ const arenaFresh=()=>({catalog:117,cursors:{},mastered:[],plan:null,focus:FAMILIES[0]});
  const poolOf=(family,sub)=>CAT[family]?.[sub]||[];
  const shortFamily=f=>FAMILY_SHORT[f]||f;
  const primary=FAMILIES[0], rounds=f=>f===primary?20:2;
@@ -746,7 +760,7 @@ const MissionBPSC=(()=>{
    const m=out.cursors[f]={};
    for(const sub of Object.keys(CAT[f])){
     const x=v.cursors?.[f]?.[sub];
-    m[sub]=Number.isSafeInteger(x)&&x>=0&&x<=1e8?x:0;
+    m[sub]=Number.isSafeInteger(x)&&x>=0&&x<=1e8?(v.catalog===117?x:translate117(f,sub,x)):0;
    }
   }
   out.mastered=FAMILIES.filter(f=>Object.entries(CAT[f]).every(([sub,ids])=>out.cursors[f][sub]>=rounds(f)*ids.length));
@@ -755,9 +769,24 @@ const MissionBPSC=(()=>{
   // Rebuild lists from the trusted bank. Keep partial answers and already credited batches.
   const subjects={};
   for(const f of FAMILIES)for(const [sub,ids] of Object.entries(CAT[f])){
-   const name=slot(f,sub),t=p.dual?p.subjects?.[name]:p.family===f?p.subjects?.[sub]:null;
+   const name=slot(f,sub);let t=p.dual?p.subjects?.[name]:p.family===f?p.subjects?.[sub]:null;
    if(!t||!Number.isSafeInteger(t.start)||t.start<0)continue;
    const cur=out.cursors[f][sub];
+   if(v.catalog!==117||t.legacy117){
+    const original=previousCatalog[f][sub],pos=t.legacy117?t.originalStart:t.start;
+    if(!Number.isSafeInteger(pos)||pos<0)continue;
+    const priorN=Math.min(p.dual?dailyLimit(f,sub):20,original.length,rounds(f)*original.length-pos);
+    const savedEnd=t.legacy117?t.originalEnd:v.cursors?.[f]?.[sub];
+    if(priorN>0&&(savedEnd===pos+priorN||priorN>50&&savedEnd===pos+50)&&cur===translate117(f,sub,savedEnd)){
+     const oldIds=batch(original,pos,savedEnd-pos);
+     if(oldIds.every(id=>typeof t.answers?.[id]==='boolean')){
+      subjects[name]={family:f,sub,start:translate117(f,sub,pos),ids:oldIds,answers:Object.fromEntries(oldIds.map(id=>[id,t.answers[id]])),committed:true,legacy117:true,originalStart:pos,originalEnd:savedEnd};
+      continue;
+     }
+    }
+    if(t.legacy117)continue;
+    t={...t,start:translate117(f,sub,pos)};
+   }
    // Keep credit for a completed pre-update batch. Open batches expand in the same order.
    const limit=p.dual?dailyLimit(f,sub):20;
    const previousSize=limit===78&&cur===t.start+50?50:limit;
@@ -882,7 +911,7 @@ const MissionBPSC=(()=>{
    <span class="mb-badge">${FAMILIES.filter(mastered).length}/${FAMILIES.length} mastered</span></div>
    <div class="mb-level-grid">${levels}</div></section>
    <section class="mb-panel"><div class="mb-panel-head"><div><h2>${dd(p.date)} · ${escM(caption(p))}</h2>
-   <p>BPSC Modern History: 78 PYQs daily. Other active subjects: 50 each, or fewer if the bank or remaining target is smaller. Finish each batch to advance.</p></div>
+   <p>BPSC Modern History: 78 PYQs daily. Other active subjects: 50 each, or fewer if the bank or remaining target is smaller. Held questions are excluded from new sets. Finish each batch to advance.</p></div>
    <span class="mb-badge">${n.done}/${n.subjects} subjects</span></div>
    ${n.total?`<div class="mb-arena-total"><div><strong>${n.answered}/${n.total}</strong><span>Today’s PYQs</span></div>
    ${bar(n.answered,n.total)}<button class="mb-action" onclick="MissionBPSC.startNext()" ${planComplete(p)?'disabled':''}>${planComplete(p)?'✓ All targets complete':'Continue daily challenge →'}</button></div>`:'Choose Review above for optional practice.'}</section>${panels}`;
