@@ -2071,7 +2071,69 @@ let ticks=0;setInterval(()=>{tickFocus();if(++ticks%10===0&&run&&!run.final)flus
 window.addEventListener('pagehide',()=>{tickFocus();flushRun()});
 const originalBegin=begin,originalPick=pick,originalFinish=finish,originalEliminate=eliminate,originalRender=render,originalHome=renderHome,originalNotePage=notePage,originalDailyRead=dailyRead;
 begin=function(...args){if(args[1]?.length){tickFocus();flushRun();run=newRun(args[0]);run.minutes=args[2];focusTime=Date.now();focusId=null;flushRun()}return originalBegin.apply(this,args)};
-function addAttempt(q,answer,meta,kind,persist=true){if(!valid(q)||!Object.hasOwn(q.options,answer))return;const k=key(q);let a=attempts[k]??={n:0,r:0,sec:0,timed:0,sure:0,sureWrong:0,guess:0,guessRight:0,elim:0,cross:0,testWrong:0,last:''};let right=answer===q.answer;a.lastRight=right;a.lastConfidence=meta.conf||'Unrated';a.n++;if(right)a.r++;if(meta.sec>0){a.sec+=Math.round(meta.sec);a.timed++}if(meta.conf==='Sure'){a.sure++;if(!right)a.sureWrong++}if(meta.conf==='Guess'){a.guess++;if(right)a.guessRight++}if(meta.elim>0)a.elim++;if(meta.cross)a.cross++;if(kind==='test'&&!right)a.testWrong++;a.last=day();if(persist&&!write('attempts',attempts))storageWarning=true}
+// One first response per question per local day. Keep only the rolling 30 days.
+function first117(a,right,todayKey,cutoff){
+ const values=Array.isArray(a.first117)?a.first117.filter(x=>typeof x==='string'&&x.slice(0,10)>=cutoff&&x.slice(0,10)<=todayKey):[];
+ if(!values.some(x=>x.startsWith(todayKey)))values.push(todayKey+(right?'+':'-'));
+ a.first117=values;
+}
+function learning117(){
+ const [d,b]=dialog('Smart revision & mastery','Wrong, guessed or doubtful answers return on days 1, 3, 7, 15 and 30. Complete all five checks to master a question. A new mistake restarts the cycle.');
+ const reviews=get3('pe.v2.review',{}),master=get3('pe.v2.mastery117',{}),now=day(),cut=day(-29);
+ const all=eligible.filter(safeQuestion),bar=row(b),out=row(b,'');
+ const subject=select(bar,'Subject',['All subjects',...new Set(all.map(q=>q.subject))],'All subjects',draw);
+ const view=select(bar,'Show',['Due now','Upcoming','Learning','Mastered','New','All questions'],'Due now',draw);
+ const search=input(bar,'Question ID or words','search','',draw);search.oninput=draw;
+ function draw(){
+  out.replaceChildren();
+  const scoped=all.filter(q=>subject.value==='All subjects'||subject.value===q.subject);
+  const counts={'Due now':0,Upcoming:0,Learning:0,Mastered:0,New:0},topics=new Map(),items=[];
+  const query=search.value.trim().toLowerCase();
+  for(const q of scoped){
+   const id=key(q),a=attempts[id],r=reviews[id],state=r?(r.due<=now?'Due now':'Upcoming'):master[id]?'Mastered':a?.n||existingStatus(q)?'Learning':'New';
+   counts[state]++;
+   if((view.value==='All questions'||state===view.value)&&(!query||(id+' '+q.question+' '+q.topic).toLowerCase().includes(query)))items.push({q,state,r});
+   const first=a?.first117?.find?.(x=>typeof x==='string'&&x.slice(0,10)>=cut&&x.slice(0,10)<=now);
+   if(!first)continue;
+   const label=q.subject+' · '+q.topic;
+   if(!topics.has(label))topics.set(label,{label,n:0,miss:[]});
+   const group=topics.get(label);group.n++;if(first.endsWith('-'))group.miss.push(q);
+  }
+  const grid=row(out,'p21-grid');for(const [state,n] of Object.entries(counts))stat(grid,String(n),state);
+  add(out,'h3','Topics to revisit · 30 days');
+  add(out,'p','First answer per distinct question since this update. Topics below 60% with at least 10 questions are shown.','p21-muted');
+  const weak=[...topics.values()].filter(x=>x.n>=10&&x.miss.length/x.n>0.4).sort((a,b)=>b.miss.length/b.n-a.miss.length/a.n||b.n-a.n);
+  if(!weak.length)add(out,'p',[...topics.values()].some(x=>x.n>=10)?'No qualifying topic below 60%.':'Answer 10 different questions in one topic to see its result.');
+  for(const g of weak){
+   const item=row(out,'p21-item');add(item,'strong',g.label);
+   const n=g.n-g.miss.length;
+   add(item,'p',n+' / '+g.n+' correct · '+(100*n/g.n).toFixed(1)+'% · '+g.miss.length+' missed');
+   btn(item,'Practise '+Math.min(5,g.miss.length)+' missed',()=>launch(d,g.miss.slice(0,5)));
+  }
+  items.sort((a,b)=>(a.r?.due||'9999').localeCompare(b.r?.due||'9999'));
+  add(out,'h3',view.value+' · '+items.length);
+  if(!items.length){add(out,'p','No matches here. Choose another filter or subject.');return}
+  if(view.value==='Due now')btn(out,'Revise '+Math.min(20,items.length)+' due questions',()=>launch(d,items.slice(0,20).map(x=>x.q)),'primary');
+  let offset=0;
+  function more(){
+   for(const {q,state,r} of items.slice(offset,offset+20)){
+    const item=row(out,'p21-item'),id=key(q),a=attempts[id];
+    add(item,'small',id+' · '+q.topic);
+    add(item,'strong',q.question);
+    add(item,'p',state+(r?' · '+r.step+'/5 passed · Due '+r.due:master[id]?' · 5/5 passed on '+master[id]:'')+(a?' · '+a.r+'/'+a.n+' correct':''));
+    btn(item,'Practise',()=>launch(d,[q]));
+    if(state==='Learning'&&window.PEQueueReview117)btn(item,'Add to revision',()=>{
+     if(window.PEQueueReview117(id)){reviews[id]=get3('pe.v2.review',{})[id];draw()}
+     else alert('Could not schedule this question. Reopen the panel and check storage.');
+    });
+   }
+   offset+=20;if(offset<items.length){const next=btn(out,'Show more',()=>{next.remove();more()})}
+  }
+  more();
+ }
+ draw();
+}
+function addAttempt(q,answer,meta,kind,persist=true){if(!valid(q)||!Object.hasOwn(q.options,answer))return;const k=key(q);let a=attempts[k]??={n:0,r:0,sec:0,timed:0,sure:0,sureWrong:0,guess:0,guessRight:0,elim:0,cross:0,testWrong:0,last:''};let right=answer===q.answer;first117(a,right,day(),day(-29));a.lastRight=right;a.lastConfidence=meta.conf||'Unrated';a.n++;if(right)a.r++;if(meta.sec>0){a.sec+=Math.round(meta.sec);a.timed++}if(meta.conf==='Sure'){a.sure++;if(!right)a.sureWrong++}if(meta.conf==='Guess'){a.guess++;if(right)a.guessRight++}if(meta.elim>0)a.elim++;if(meta.cross)a.cross++;if(kind==='test'&&!right)a.testWrong++;a.last=day();if(persist&&!write('attempts',attempts))storageWarning=true}
 pick=function(a){let q=list[i],m=null,expected=q&&!done&&valid(q)&&Object.hasOwn(q.options,a)&&!(elims[key(q)]||[]).includes(a);if(expected){tickFocus();m=stateFor(q);m.conf=currentConfidence();m.elim=Math.max(m.elim,(elims[key(q)]||[]).length);m.cross=+(!!m.cross||(elims[key(q)]||[]).includes(q.answer))}
 let result=originalPick.apply(this,arguments);if(expected&&mode==='practice'&&answers[key(q)]===a&&!ensureRun().logged[key(q)]){run.logged[key(q)]=true;addAttempt(q,a,m,'practice');flushRun()}else if(expected)flushRun();return result};
 eliminate=function(a){let q=list[i];if(q&&!done&&valid(q)&&Object.hasOwn(q.options,a)){tickFocus();let m=stateFor(q);if(!(elims[key(q)]||[]).includes(a)){m.elim++;if(a===q.answer)m.cross=1}}let re=originalEliminate.apply(this,arguments);flushRun();return re};
@@ -2111,7 +2173,7 @@ function draw(){out.replaceChildren();let source=group.value==='General notes'?g
 draw()}
 function nextDaily(){const progress=dailyProgress(),endgame=window.Endgame72?.tests||[];let ep={};try{ep=JSON.parse(localStorage.getItem('pe.endgame72.completed.v1')||'{}')}catch{}for(let n=1;n<=28;n++){let available=(DAILY28[n]||[]).length,tests=endgame.filter(t=>t.day===n),pending=available&&DAILY28[n].some((x,i)=>!progress[n+':'+i]);if(pending||tests.some(t=>!ep[t.id]))return n}return null}
 function nextChapter(){let choices=Object.entries(generalNotes);for(const [s,a] of choices){let j=a.findIndex(n=>!chapters[chapterKey(s,n)]?.done);if(j>=0)return {s,j,n:a[j]}}return null}
-function dueQuestions(){let obj={};try{obj=JSON.parse(localStorage.getItem('pe.v2.review')||'{}')}catch{}return Object.entries(obj).filter(([k,m])=>m?.due<=day()&&validSet.has(k)).sort((a,b)=>a[1].due.localeCompare(b[1].due)).map(([k])=>qsById.get(k))}
+function dueQuestions(){let obj={};try{obj=JSON.parse(localStorage.getItem('pe.v2.review')||'{}')}catch{}return Object.entries(obj).filter(([k,m])=>m?.due<=day()&&validSet.has(k)&&safeQuestion(qsById.get(k))).sort((a,b)=>a[1].due.localeCompare(b[1].due)).map(([k])=>qsById.get(k))}
 function recommendations(){let due=dueQuestions().filter(safeQuestion),weak=ranked().filter(x=>x.c.w>0&&x.g.questions.some(q=>safeQuestion(q)&&existingStatus(q)==='wrong')),unseen=eligible.filter(q=>safeQuestion(q)&&!['right','wrong'].includes(existingStatus(q)));return {due,weak,unseen}}
 function planner(){let[d,b]=dialog('Personal study planner','Set a realistic daily goal. Recommended tasks are based on actual local progress, not a prediction. All task ticks are manual; original progress and test scores stay separate.');let r=row(b),out=row(b,'');const mins=input(r,'Daily study minutes','number',prefs.minutes,v=>{prefs.minutes=Math.max(15,Math.min(720,Number(v)||90));mins.value=prefs.minutes;write('prefs',prefs);draw()},15,720),qn=input(r,'Daily PYQ goal','number',prefs.questions,v=>{prefs.questions=Math.max(5,Math.min(300,Number(v)||30));qn.value=prefs.questions;write('prefs',prefs);draw()},5,300);let plans=plan[day()]??={};mins.oninput=()=>{let v=+mins.value;if(v>=15&&v<=720){prefs.minutes=v;write('prefs',prefs);draw()}};qn.oninput=()=>{let v=+qn.value;if(v>=5&&v<=300){prefs.questions=v;write('prefs',prefs);draw()}};mins.onchange=()=>{mins.value=prefs.minutes};qn.onchange=()=>{qn.value=prefs.questions};
 function draw(){out.replaceChildren();let days={};try{days=JSON.parse(localStorage.getItem('pe.v2.days')||'{}')}catch{}const today=days[day()]||{},m=Math.floor((today.sec||0)/60),n=today.n||0;meter(out,Math.min(m,prefs.minutes),prefs.minutes,'Active study minutes ('+m+' recorded)');meter(out,Math.min(n,prefs.questions),prefs.questions,'PYQ responses ('+n+' recorded)');let rec=recommendations(),next=nextDaily(),ch=nextChapter(),w=rec.weak[0],targets=[];
@@ -2339,7 +2401,7 @@ const holdRows=BANK.filter(q=>held.has(key(q))).map(q=>({
  reasons:[...screeningReasons(q),...a.issues.filter(x=>x.id===key(q)&&x.type!=='Missing explanation').map(x=>x.type),
  ...(a.conflicts.some(group=>group.includes(q))?['Conflicting keys']:[])]
 }));
-add(b,'p','New V2.1 practice and mock sets exclude held items. The total includes held items with disputed keys. Saved attempts, Mission Arena and original keys are unchanged.','p21-muted');
+add(b,'p','New V2.1 practice and mock sets exclude held items. The total includes held items with disputed keys. New Mission Arena sets also exclude holds. Saved attempts and original keys are unchanged.','p21-muted');
 for(let [v,t] of [[a.total,'Bank records'],[evidenceById.size,'Source-linked PYQs'],[a.eligible,'Single answer keys'],[reviews.length,'Original key reviews'],[restored.length,'Restored from prior holds'],[pending.length,'Prior holds still under review'],[held.size,'All holds'],[eligible.filter(safeQuestion).length,'Available for V2.1 sets'],[a.disputed,'Existing disputed keys'],[a.ids,'Duplicate IDs'],[a.missing,'Missing required content'],[a.issues.filter(i=>i.type==='Source repair').length,'Source repair queue'],[a.noExplanation,'Missing explanations'],[a.duplicateOptions,'Repeated option text'],[a.malformed,'Unusual option structure'],[a.duplicates.length,'Same stem + option groups'],[a.repeatedStems.length,'Repeated-stem groups'],[a.conflicts.length,'Conflicting eligible keys in same item'],[eligible.filter(q=>heldIds().has(key(q))).length,'Held from new V2.1 sessions'],[Object.values(flagged).filter(Boolean).length,'Manually flagged']])stat(g,String(v),t);
 const reasons115=new Map([...new Set(pending.map(q=>review115.get(q.id).reason))].sort().map(reason=>['Review · '+reason,pending.filter(q=>review115.get(q.id).reason===reason)]));
 let controls=row(b),out=row(b,'');let type=select(controls,'Review category',['Restored questions','Remaining reviews',...reasons115.keys(),'Original key reviews','All holds','Conflicting keys','Source repair queue','Exact repeated questions','Disputed keys','Source-linked PYQs','Missing explanations','Other structural issues','My flags'],'Remaining reviews',draw);
@@ -2796,7 +2858,7 @@ function ready3(){
  btn(actions,'PYQ trends',()=>jump(d,trends3));
  const screened=eligible.filter(safeQuestion)
  const mastered=screened.filter(q=>attempts[key(q)]?.r>=2&&existingStatus(q)==='right').length
- meter(b,mastered,screened.length,'PYQ mastery · at least two correct attempts and latest correct')
+ meter(b,mastered,screened.length,'Repeat accuracy · at least two correct attempts and latest correct')
  const getReview=get3("pe.v2.review",{});const active=screened.filter(q=>getReview[key(q)])
  if(active.length)meter(b,active.length-due.length,active.length,'Scheduled reviews not yet due')
  const score=100*(ch.done/ch.total+mastered/Math.max(1,screened.length)+c.r/Math.max(1,c.answered))/3
@@ -3163,7 +3225,7 @@ next31(box);let nav=row(box);hub98(nav);
  const insight=[...root.querySelectorAll('.v2-dashboard button')].find(x=>x.textContent==='Study insights');if(insight)insight.dataset.insights='1';
  btn(nav,'Exam Command Centre · My Exam Readiness',ready3,'primary');btn(nav,'Exam challenges',challenges3);for(const name of ['Revision book','Mistake notebook','PYQ trends'])btn(nav,name,()=>show4(name));if(hindi)btn(nav,'हिंदी अध्ययन',hindiHub);
  const last=read('lastChapter',null);if(last&&notes[last.s]?.[last.j])btn(nav,'Continue reading · '+last.s,()=>{openNotes(last.s);notePage(last.j)});
- btn(nav,'Study planner',planner,'primary');btn(nav,'Performance intelligence',analytics);btn(nav,'Syllabus tracker',syllabus);btn(nav,'Custom mock & practice',customTest);btn(nav,'Question bank audit',quality);btn(nav,'Explanation centre',explanationCentre);btn(nav,'Global content search',globalSearch);btn(nav,'Lecture mini player',openMini);let next=nextDaily();if(next)btn(nav,'Continue Day '+String(next).padStart(2,'0'),()=>dailyDay(next));$('.v2-dashboard').after(box);arrangeHome();
+ btn(nav,'Smart revision & mastery',learning117,'primary');btn(nav,'Study planner',planner);btn(nav,'Performance intelligence',analytics);btn(nav,'Syllabus tracker',syllabus);btn(nav,'Custom mock & practice',customTest);btn(nav,'Question bank audit',quality);btn(nav,'Explanation centre',explanationCentre);btn(nav,'Global content search',globalSearch);btn(nav,'Lecture mini player',openMini);let next=nextDaily();if(next)btn(nav,'Continue Day '+String(next).padStart(2,'0'),()=>dailyDay(next));$('.v2-dashboard').after(box);arrangeHome();
  const hero=root.querySelector(':scope > .hero');
  import('./dashboard8.js').then(({mount})=>{
   if(!hero?.isConnected)return;
@@ -3201,5 +3263,5 @@ body:has(.p21-overview){padding-bottom:calc(72px + env(safe-area-inset-bottom))}
 body:has(.p21-overview):not(:has(.p21-mini:not([hidden]))) .v3-dock{position:fixed;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));bottom:0;left:0;right:0;background:var(--paper);border-top:1px solid var(--line);z-index:40;padding:6px 3px calc(6px + env(safe-area-inset-bottom));gap:3px}
 .v3-dock button{padding:4px 1px;font-size:12px;min-height:44px}
 }`;
-window.PriyadarshiV21=Object.freeze({version:'2.1',auditSummary:()=>{const a=audit();return{allHolds:heldIds().size,keyReviews:BANK.filter(keyReview).length,sourceLinked:evidenceById.size,heldEligible:eligible.filter(q=>heldIds().has(key(q))).length,total:a.total,eligible:a.eligible,duplicateIds:a.ids,missingContent:a.missing,disputed:a.disputed,missingExplanations:a.noExplanation,repeatedOptions:a.duplicateOptions,unusualOptions:a.malformed,exactGroups:a.duplicates.length,repeatedStemGroups:a.repeatedStems.length,conflictingGroups:a.conflicts.length}},chapterCounts:()=>({general:chapterStats(generalNotes),pyq:chapterStats(pyqNotes)}),audioCount:audioFiles.length});
+window.PriyadarshiV21=Object.freeze({version:'2.1',canReview:id=>qsById.has(id)&&safeQuestion(qsById.get(id)),auditSummary:()=>{const a=audit();return{allHolds:heldIds().size,keyReviews:BANK.filter(keyReview).length,sourceLinked:evidenceById.size,heldEligible:eligible.filter(q=>heldIds().has(key(q))).length,total:a.total,eligible:a.eligible,duplicateIds:a.ids,missingContent:a.missing,disputed:a.disputed,missingExplanations:a.noExplanation,repeatedOptions:a.duplicateOptions,unusualOptions:a.malformed,exactGroups:a.duplicates.length,repeatedStemGroups:a.repeatedStems.length,conflictingGroups:a.conflicts.length}},chapterCounts:()=>({general:chapterStats(generalNotes),pyq:chapterStats(pyqNotes)}),audioCount:audioFiles.length});
 })();
