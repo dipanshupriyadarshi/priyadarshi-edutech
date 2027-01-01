@@ -29,6 +29,19 @@
     nav.append(el);
   });
   header.after(nav);
+  const foot=document.querySelector('body > footer');
+  if(foot && !rrb && !foot.querySelector('.pe-policy-links')){
+    const links=document.createElement('div');
+    links.className='pe-policy-links';
+    links.style.cssText='display:flex;justify-content:center;gap:8px 22px;flex-wrap:wrap;margin-top:10px';
+    for(const [path,title] of [['privacy.html','Privacy Policy'],['terms.html','Terms & Conditions']]){
+      const link=document.createElement('a');
+      link.href=path;link.textContent=title;
+      link.style.cssText='color:inherit;text-decoration:underline;text-underline-offset:3px;padding:6px 0';
+      links.append(link);
+    }
+    foot.append(links);
+  }
 })();
 
 /* Share only a dated summary when the student explicitly exports and imports it. */
@@ -46,3 +59,4 @@ window.peSummaryTools=function(host,exam,counts){
  file.onchange=async()=>{try{const f=file.files[0];if(!f||f.size>4096)throw Error();const x=JSON.parse(await f.text());if(!check(x))throw Error();const {version,exam,time,completed,total,correct,answered}=x;localStorage.setItem(id,JSON.stringify({version,exam,time,completed,total,correct,answered}));show(x)}catch{out.textContent='Could not load summary. Use a valid '+other+' progress file and enable local storage.'}finally{file.value=''}};
  elem('button','Remove imported summary').onclick=()=>{if(confirm('Remove only the imported summary from this device?')){localStorage.removeItem(id);out.textContent='Imported summary removed.'}};
 };
+
