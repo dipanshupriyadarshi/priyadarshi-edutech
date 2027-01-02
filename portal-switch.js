@@ -31,7 +31,9 @@
   if(!rrb){
     const student=document.createElement('a');
     student.href='./student.html';student.textContent='Student profile';
-    nav.append(student);
+    const workspace=document.createElement('a');workspace.href='./v50.html';workspace.textContent='V50 workspace';
+    nav.append(student,workspace);
+    try{if(sessionStorage.getItem('pe-autosync'))import('./pe-sync.js').catch(()=>{student.textContent='Student profile · sync unavailable'})}catch{}
   }
   header.after(nav);
   const foot=document.querySelector('body > footer');

@@ -15,6 +15,7 @@ export const databases={
 };
 export function owner(k){
   if(typeof k!=='string'||/\brrb\b/i.test(k))return;
+  if(k==='pe-premium-demo-v1')return 'progress';
   if(k==='priyaHistoryV2'||k==='pe.historyDark'||k.startsWith('priya:reader:')||k.startsWith('priya.notebook.v1.'))return 'history';
   if(/^economy(?:Theme|BlueOn|BlueStrength|RevisionChecksV1|Language)$|^pe\.v3\.economy\./.test(k))return 'economy';
   if(/^bpscAnnotation(?:Recovery)?V1:|^edutech\.notes\.practice\.v1\.|^pe\.v2\.excerpts$/.test(k))return 'notes';
@@ -124,3 +125,4 @@ export async function unpack(blob){
   validate(rows);
   return {rows,created:data.created,ignored:0,legacy:false};
 }
+
